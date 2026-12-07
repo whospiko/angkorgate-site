@@ -17,7 +17,7 @@ on:
       docs_url:
         description: "Public URL for docs (NEXT_PUBLIC_DOCS_URL & DOCS_BASE_URL)"
         required: false
-        default: "https://angkorgate-doc.vercel.app"
+        default: "https://angkorgate-site-doc.vercel.app"
       multi_arch:
         description: "Build both linux/amd64 and linux/arm64 (slower via QEMU)"
         type: boolean
@@ -60,7 +60,7 @@ jobs:
           SITE_URL="${{ github.event.inputs.site_url }}"
           DOCS_URL="${{ github.event.inputs.docs_url }}"
           echo "site_url=${SITE_URL:-https://angkorgate-web.vercel.app}" >> "$GITHUB_OUTPUT"
-          echo "docs_url=${DOCS_URL:-https://angkorgate-doc.vercel.app}" >> "$GITHUB_OUTPUT"
+          echo "docs_url=${DOCS_URL:-https://angkorgate-site-doc.vercel.app}" >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-qemu-action@v3
         if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.multi_arch == 'true'

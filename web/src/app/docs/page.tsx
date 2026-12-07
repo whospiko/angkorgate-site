@@ -35,7 +35,10 @@ export const metadata = {
 };
 
 const MPRESS_DOCS_URL =
-  process.env.NEXT_PUBLIC_DOCS_URL || "http://localhost:4173";
+  process.env.NEXT_PUBLIC_DOCS_URL ||
+  (process.env.NODE_ENV === "production"
+    ? "https://angkorgate-site-doc.vercel.app"
+    : "http://localhost:4173");
 
 const CORE_ENV_SNIPPET = `NODE_ENV=development
 PORT=8080

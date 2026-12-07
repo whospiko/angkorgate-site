@@ -17,7 +17,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 ARG NEXT_PUBLIC_SITE_URL=https://angkorgate-web.vercel.app
-ARG NEXT_PUBLIC_DOCS_URL=https://angkorgate-doc.vercel.app
+ARG NEXT_PUBLIC_DOCS_URL=https://angkorgate-site-doc.vercel.app
 
 ENV NEXT_TELEMETRY_DISABLED=1 \
     NEXT_STANDALONE=true \
