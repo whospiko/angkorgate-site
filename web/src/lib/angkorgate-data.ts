@@ -61,6 +61,21 @@ export const DOCKER_PERSISTENT_COMMANDS = `docker run -d --name angkorgate \\
   -e AG_BOOTSTRAP_ADMIN_PASSWORD=SuperSecretPassword123 \\
   angkorgate:latest start-dev --hostname=http://localhost:8080`;
 
+export const DOCKER_PROD_K8S_SNIPPET = `# 1. Docker Compose Production (PostgreSQL 16 + Redis 7 + angkorgate start)
+docker compose -f docker-compose.example.yaml up -d --build
+
+# 2. Kubernetes Multi-Replica Pod Env (replicas >= 2, stateless)
+# Run one-off TypeORM migration Job first, then set on Deployment pods:
+#   command: ["start", "--hostname=https://auth.example.com"]
+AG_SKIP_MIGRATIONS=true
+DB_TYPE=postgres
+REDIS_ENABLED=true
+TRUST_PROXY=true
+COOKIE_SECURE=true
+# Shared RS256 signing key from Kubernetes Secret (avoids split-brain JWKS):
+OIDC_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\\n...\\n-----END PRIVATE KEY-----"
+# Probes: GET /system/setup-status (readiness), GET /oidc/.well-known/openid-configuration (liveness)`;
+
 export const FEATURE_HIGHLIGHTS: FeatureItem[] = [
   {
     id: "oidc",

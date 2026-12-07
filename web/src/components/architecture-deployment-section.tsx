@@ -1,5 +1,12 @@
 import Image from "next/image";
-import { Container, Database, ServerCog, ShieldAlert } from "lucide-react";
+import {
+  Boxes,
+  Container,
+  Database,
+  ServerCog,
+  ShieldAlert,
+  SlidersHorizontal,
+} from "lucide-react";
 import {
   Accordion,
   AccordionContent,
@@ -15,11 +22,15 @@ const FAQS = [
   },
   {
     q: "Do I need PostgreSQL or Redis just to evaluate locally?",
-    a: "No. In default SQLite mode (DB_TYPE=sqlite, REDIS_ENABLED=false), DevBootstrapService automatically creates the schema, seeds 8 role accounts, 19 permissions, 9 OIDC scopes, and 3 OIDC apps (clinic-app, angkorgate-console, demo-app), while caching falls back to an in-memory LRU store.",
+    a: "No. Run docker run --rm -p 127.0.0.1:8080:8080 angkorgate:latest start-dev (or npm run dev) in default SQLite mode. DevBootstrapService automatically creates the schema, seeds 8 role accounts, 19 permissions, 9 OIDC scopes, and 3 OIDC apps (clinic-app, angkorgate-console, demo-app), while caching falls back to an in-memory LRU store.",
+  },
+  {
+    q: "How do I run multiple stateless replicas on Kubernetes without split-brain JWKS or migration races?",
+    a: "Provide a shared OIDC_PRIVATE_KEY (or OIDC_JWKS) via a Kubernetes Secret so all pods sign RS256 tokens with the same key, set AG_SKIP_MIGRATIONS=true on Deployment pods after a single Kubernetes migration Job finishes, enable REDIS_ENABLED=true, and set TRUST_PROXY=true and COOKIE_SECURE=true.",
   },
   {
     q: "How does AngkorGate handle RSA keys for OIDC RS256 signing?",
-    a: "If OIDC_PRIVATE_KEY and OIDC_JWKS are omitted, angkorgate-core automatically generates a 2048-bit RSA key pair on startup at angkorgate-core/oidc-keys/private.pem and serves the public keys at /oidc/jwks.",
+    a: "If OIDC_PRIVATE_KEY and OIDC_JWKS are omitted, angkorgate-core automatically generates a 2048-bit RSA key pair on startup at angkorgate-core/oidc-keys/private.pem (symlinked to /data/oidc-keys in Docker) and serves the public keys at /oidc/jwks.",
   },
   {
     q: "How do I test Magic Links and OTPs locally without SMTP or Twilio?",
@@ -43,8 +54,9 @@ export function ArchitectureDeploymentSection() {
             Zero-trust token lifecycle &amp; deployment
           </h2>
           <p className="text-base leading-relaxed text-muted-foreground">
-            From zero-config SQLite local development to PostgreSQL 16 and Redis
-            7 behind Nginx and Cloudflare Full (Strict) TLS.
+            From single-command Docker <code className="font-mono text-sm text-foreground">start-dev</code>{" "}
+            and SQLite to Docker Compose and stateless multi-replica Kubernetes
+            in production.
           </p>
         </div>
 
@@ -61,15 +73,15 @@ export function ArchitectureDeploymentSection() {
           </div>
         </div>
 
-        {/* Deployment Comparison */}
-        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        {/* 6-Card Deployment Grid (3x2 on desktop) */}
+        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           <Card className="osg-card-hover rounded-[8px] border border-border bg-background shadow-none">
             <CardHeader className="space-y-2">
               <div className="inline-flex size-9 items-center justify-center rounded-[6px] border border-[#cbf0f8] bg-[#e4f7fb] text-[#007b83] dark:border-[#25525e] dark:bg-[#183840] dark:text-[#24c1e0]">
                 <Container className="size-4" />
               </div>
               <CardTitle className="text-base font-medium">
-                Single-Command Docker
+                Single-Command Docker (start-dev &amp; start)
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 text-xs leading-relaxed text-muted-foreground">
@@ -82,7 +94,8 @@ export function ArchitectureDeploymentSection() {
               </p>
               <p>
                 Supports <code className="font-mono text-foreground">--hostname</code>,{" "}
-                <code className="font-mono text-foreground">-v angkorgate_data:/data</code>,
+                <code className="font-mono text-foreground">-v angkorgate_data:/data</code>,{" "}
+                <code className="font-mono text-foreground">AG_BOOTSTRAP_ADMIN_*</code>,
                 and <code className="font-mono text-foreground">start</code> for
                 production.
               </p>
@@ -125,19 +138,48 @@ export function ArchitectureDeploymentSection() {
                 <ServerCog className="size-4" />
               </div>
               <CardTitle className="text-base font-medium">
-                PostgreSQL 16 &amp; Redis 7
+                PostgreSQL 16 &amp; Redis 7 (Compose)
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 text-xs leading-relaxed text-muted-foreground">
               <p>
-                Switch <code className="font-mono text-foreground">DB_TYPE=postgres</code>{" "}
-                across 33 TypeORM migrations and set{" "}
-                <code className="font-mono text-foreground">REDIS_ENABLED=true</code>{" "}
-                for distributed refresh families and step-up sudo TTLs.
+                Boot the full stack with{" "}
+                <code className="font-mono text-foreground">
+                  docker-compose.example.yaml
+                </code>{" "}
+                (<code className="font-mono">postgres:16-alpine</code>,{" "}
+                <code className="font-mono">redis:7-alpine</code>, and{" "}
+                <code className="font-mono">angkorgate start</code>).
               </p>
               <p>
-                Runtime secrets stored in DB are encrypted at rest using{" "}
-                <code className="font-mono text-foreground">AES-256-GCM</code>.
+                Runs 33 TypeORM migrations and encrypts DB runtime secrets at
+                rest with <code className="font-mono text-foreground">AES-256-GCM</code>.
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="osg-card-hover rounded-[8px] border border-border bg-background shadow-none">
+            <CardHeader className="space-y-2">
+              <div className="inline-flex size-9 items-center justify-center rounded-[6px] border border-[#e4c6fb] bg-[#f3e8fd] text-[#7627bb] dark:border-[#4b336b] dark:bg-[#34234a] dark:text-[#d7aefb]">
+                <Boxes className="size-4" />
+              </div>
+              <CardTitle className="text-base font-medium">
+                Kubernetes Multi-Replica
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2 text-xs leading-relaxed text-muted-foreground">
+              <p>
+                Scale stateless <code className="font-mono text-foreground">angkorgate:latest start</code>{" "}
+                pods (<code className="font-mono">replicas &gt;= 2</code>) with a
+                shared <code className="font-mono text-foreground">OIDC_PRIVATE_KEY</code>{" "}
+                K8s Secret, <code className="font-mono text-foreground">REDIS_ENABLED=true</code>,
+                and <code className="font-mono text-foreground">TRUST_PROXY</code>.
+              </p>
+              <p>
+                Set <code className="font-mono text-foreground">AG_SKIP_MIGRATIONS=true</code>{" "}
+                after a dedicated K8s migration Job, with{" "}
+                <code className="font-mono text-foreground">/system/setup-status</code>{" "}
+                readiness probes.
               </p>
             </CardContent>
           </Card>
@@ -156,9 +198,8 @@ export function ArchitectureDeploymentSection() {
                 Route <code className="font-mono text-foreground">/oidc/</code>,{" "}
                 <code className="font-mono text-foreground">/api/</code>, and{" "}
                 <code className="font-mono text-foreground">/.well-known/</code>{" "}
-                to Core (<code className="font-mono">:8080</code>) and{" "}
-                <code className="font-mono text-foreground">/</code> to Console
-                with <code className="font-mono">oidc.proxy = true</code>.
+                to Core and <code className="font-mono text-foreground">/</code>{" "}
+                to Console with <code className="font-mono">oidc.proxy = true</code>.
               </p>
               <p>
                 Eliminates cross-origin cookie/CORS issues behind{" "}
@@ -166,6 +207,31 @@ export function ArchitectureDeploymentSection() {
                   OIDC_ISSUER=https://your-domain/oidc
                 </code>
                 .
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="osg-card-hover rounded-[8px] border border-border bg-background shadow-none">
+            <CardHeader className="space-y-2">
+              <div className="inline-flex size-9 items-center justify-center rounded-[6px] border border-[#fad2cf] bg-[#fce8e6] text-[#c5221f] dark:border-[#61312f] dark:bg-[#422120] dark:text-[#f28b82]">
+                <SlidersHorizontal className="size-4" />
+              </div>
+              <CardTitle className="text-base font-medium">
+                Pure-IAM vs Full ERP/HR Mode
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2 text-xs leading-relaxed text-muted-foreground">
+              <p>
+                Toggle{" "}
+                <code className="font-mono text-foreground">
+                  enableErpHrModules
+                </code>{" "}
+                in Content Management (<code className="font-mono">/settings/content</code>)
+                to run strictly as a lean SSO/OIDC gateway.
+              </p>
+              <p>
+                Or enable Staff Directory, Attendance (IP allowlist + GPS
+                geofence), Leave Queue, and Customer CRM anytime.
               </p>
             </CardContent>
           </Card>

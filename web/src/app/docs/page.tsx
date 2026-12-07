@@ -22,6 +22,7 @@ import { CopyButton } from "@/components/copy-button";
 import {
   DEV_ACCOUNTS,
   DOCKER_PERSISTENT_COMMANDS,
+  DOCKER_PROD_K8S_SNIPPET,
   DOCKER_QUICKSTART_COMMANDS,
   QUICKSTART_COMMANDS,
   REPO_URL,
@@ -124,6 +125,15 @@ export default function DocsHubPage() {
                   >
                     Open M-Press Docs
                     <ExternalLink className="size-3.5" />
+                  </a>
+                  <a
+                    href={`${MPRESS_DOCS_URL.replace(/\/+$/, "")}/installation/kubernetes/`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-[4px] border border-border bg-background px-3 text-xs font-medium text-primary transition-colors hover:bg-accent"
+                  >
+                    Kubernetes Deployment Guide
+                    <ExternalLink className="size-3" />
                   </a>
                   <p className="font-mono text-[11px] text-muted-foreground">
                     Serve locally: <code>cd doc &amp;&amp; mpress dev --port 4173</code>
@@ -266,10 +276,32 @@ export default function DocsHubPage() {
             </div>
 
             {/* Environment Variables & Deployment */}
-            <div id="deployment" className="scroll-mt-24 space-y-4">
-              <h2 className="text-2xl font-normal tracking-tight">
-                3. Environment Variables &amp; Reverse Proxy
-              </h2>
+            <div id="deployment" className="scroll-mt-24 space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-2xl font-normal tracking-tight">
+                  3. Docker Production (start), Kubernetes &amp; Environment
+                </h2>
+                <a
+                  href={`${MPRESS_DOCS_URL.replace(/\/+$/, "")}/installation/kubernetes/`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-[4px] border border-border bg-background px-3 py-1.5 text-xs font-medium text-primary hover:bg-accent"
+                >
+                  Full Kubernetes Guide
+                  <ExternalLink className="size-3.5" />
+                </a>
+              </div>
+
+              <div className="overflow-hidden rounded-[8px] border border-border bg-background">
+                <div className="flex items-center justify-between border-b border-border bg-[var(--surface-grey)] px-4 py-2 font-mono text-xs text-muted-foreground">
+                  <span>Docker Compose (start) &amp; Kubernetes Multi-Replica</span>
+                  <CopyButton value={DOCKER_PROD_K8S_SNIPPET} label="Copy" />
+                </div>
+                <pre className="overflow-x-auto p-4 font-mono text-xs leading-6">
+                  <code>{DOCKER_PROD_K8S_SNIPPET}</code>
+                </pre>
+              </div>
+
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="overflow-hidden rounded-[8px] border border-border bg-background">
                   <div className="flex items-center justify-between border-b border-border bg-[var(--surface-grey)] px-4 py-2 font-mono text-xs text-muted-foreground">
