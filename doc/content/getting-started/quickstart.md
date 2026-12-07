@@ -13,6 +13,45 @@ Get **AngkorGate Core** (`http://localhost:8080`) and **AngkorGate Console** (`h
 
 ## Boot the Platform
 
+Choose either **Single-Command Docker (`start-dev`)** for a Keycloak-style all-in-one container on `http://127.0.0.1:8080`, or **Local Source Dev** for live hot-reload across Core (`:8080`) and Console (`:4000`).
+
+@tabs
+[Docker (`start-dev`)]
+@steps
+### Build the unified image
+
+From the `angkorgate/` repository root, build `angkorgate:latest` (bundles Core, Console, SQLite, and an internal Nginx gateway on port `8080`):
+
+@terminal{title="Build & run single-command start-dev" frame="macos" prompt="$" comment="#"}
+$ git clone https://github.com/whospiko/angkorgate.git && cd angkorgate
+$ docker build -t angkorgate:latest .
+$ docker run --rm -p 127.0.0.1:8080:8080 angkorgate:latest start-dev
+@end
+
+### Optional: persist `/data` & customize bootstrap admin
+
+Mount `/data` to persist `/data/angkorgate.sqlite`, auto-generated secrets, and OIDC signing keys across restarts, and optionally pass `AG_BOOTSTRAP_ADMIN_EMAIL` / `AG_BOOTSTRAP_ADMIN_PASSWORD`:
+
+@terminal{title="Persistent Docker start-dev" frame="macos" prompt="$" comment="#"}
+$ docker run -d --name angkorgate \
+  -p 127.0.0.1:8080:8080 \
+  -v angkorgate_data:/data \
+  -e AG_BOOTSTRAP_ADMIN_EMAIL=admin@example.com \
+  -e AG_BOOTSTRAP_ADMIN_PASSWORD=SuperSecretPassword123 \
+  angkorgate:latest start-dev --hostname=http://localhost:8080
+@end
+
+### Verify the single-origin endpoints
+
+All UI, OIDC, and API routes are served cleanly from `http://127.0.0.1:8080`:
+- **Console & Login**: `http://127.0.0.1:8080/login`
+- **Admin Dashboard**: `http://127.0.0.1:8080/dashboard`
+- **Account Portal**: `http://127.0.0.1:8080/account`
+- **OIDC Discovery**: `http://127.0.0.1:8080/.well-known/openid-configuration` (redirects to `/oidc/.well-known/openid-configuration`)
+- **Swagger API**: `http://127.0.0.1:8080/api` (`GET /api-json` for OpenAPI 3.0 JSON)
+@end
+
+[Local Source (`npm run dev`)]
 @steps
 ### Run workspace setup
 
@@ -29,17 +68,15 @@ Environment files ready.
 
 Launch both `angkorgate-core` (NestJS on port `8080`) and `angkorgate-console` (Next.js on port `4000`) together in SQLite dev mode:
 
-@tabs
-[SQLite Dev Mode (Default)]
 @terminal{title="Start Core + Console (SQLite)" frame="macos" prompt="$" comment="#"}
 $ npm run dev
 @end
 
-[PostgreSQL Dev Mode]
+For PostgreSQL dev mode instead of SQLite:
+
 @terminal{title="Start Core + Console (PostgreSQL)" frame="macos" prompt="$" comment="#"}
 $ npm run migration:run
 $ npm run dev:postgres
-@end
 @end
 
 ### Verify the endpoints
@@ -57,6 +94,7 @@ Whenever you want a clean slate in non-production environments, reset the local 
 
 @terminal{title="Reset dev database" frame="macos" prompt="$" comment="#"}
 $ npm run migrate:fresh
+@end
 @end
 @end
 

@@ -36,8 +36,10 @@ AngkorGate splits configuration cleanly into **boot-time `.env` variables** (dat
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `CORE_API_URL` | `http://localhost:8080` | Server-side URL used by Next.js Server Actions & Route Handlers |
-| `NEXT_PUBLIC_CORE_API_URL` | `http://localhost:8080` | Browser-facing Core API URL for OAuth initiation |
+| `NEXT_PUBLIC_CORE_API_URL` | `http://localhost:8080` | Browser-facing Core API URL (defaults to `window.location.origin` in single-origin mode) |
 | `NEXT_PUBLIC_CONSOLE_URL` | `http://localhost:4000` | Public Console URL for post-authentication redirects |
+| `COOKIE_SECURE` | *(auto)* | Set `false` for plain HTTP local `start-dev` testing; `true` behind HTTPS |
+| `TRUST_PROXY` | `1` *(Docker)* | Enables Core proxy header trust (`X-Forwarded-Proto`, `X-Forwarded-Host`) |
 @end
 
 ## 24 Live Runtime Config Keys (`/settings/environment`)

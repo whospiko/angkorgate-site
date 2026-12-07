@@ -23,16 +23,14 @@ Self-Hosted IAM.
 @end
 
 @column
-@terminal{title="Clone & boot AngkorGate locally (SQLite dev mode)" frame="macos" prompt="$" comment="#"}
-# Clone repository & generate secrets + install dependencies
+@terminal{title="Clone & boot AngkorGate in one command" frame="macos" prompt="$" comment="#"}
+# Option A: Single-command Docker (Keycloak-style on :8080)
 $ git clone https://github.com/whospiko/angkorgate.git && cd angkorgate
-$ npm run setup
-Environment files ready.
+$ docker build -t angkorgate:latest .
+$ docker run --rm -p 127.0.0.1:8080:8080 angkorgate:latest start-dev
 
-# Start Core (:8080) + Console (:4000) together
-$ npm run dev
-AngkorGate Core running on http://localhost:8080
-AngkorGate Console running on http://localhost:4000
+# Option B: Local Node.js dev (Core :8080 + Console :4000)
+$ npm run setup && npm run dev
 @end
 @end
 @end
