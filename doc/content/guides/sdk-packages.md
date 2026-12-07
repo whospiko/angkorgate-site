@@ -1,0 +1,276 @@
+---
+title: Official SDKs & Packages
+description: Integrate AngkorGate IAM into Node.js, React, Next.js App Router, Express, and NestJS applications using the official packages.
+order: 1
+---
+
+AngkorGate ships five official TypeScript/JavaScript packages under `packages/`, built with `tsup` as dual ESM + CJS bundles with complete `.d.ts` declarations.
+
+## Package Ecosystem Overview
+
+| Package | Target Environment | Key Capabilities |
+| --- | --- | --- |
+| `@angkorgate/sdk` | Any JS/TS runtime (Node, Bun, Deno, Edge, Browsers) | **Zero runtime dependencies**. `AngkorGateClient`, local JWKS verification, OIDC PKCE helpers, RBAC helpers, `verifyWebhookSignature` |
+| `@angkorgate/react` | React 18 / 19 SPAs | `<AngkorGateProvider>`, `<Protect>`, `<UserButton>`, `<UserProfile>`, `<OidcCallback>`, `useAuth()`, `useAuthFetch()` |
+| `@angkorgate/nextjs` | Next.js 14+ App Router | `angkorgateMiddleware()`, `auth()`, `currentUser()`, `requireAuth()`, `withAngkorGateAuth()`, `verifyAngkorGateRequest()`, plus all React exports |
+| `@angkorgate/express` | Express 4.18+ / 5.x APIs | `createAngkorGateExpress()`, `angkorgateAuth()`, `requireRole()`, `requirePermission()`, `angkorgateWebhook()` |
+| `@angkorgate/nestjs` | NestJS 10+ Services | `AngkorGateModule.forRoot()` / `forRootAsync()`, `AngkorGateService`, Guards & Decorators (`@Public()`, `@Roles()`, `@RequirePermissions()`, `@AngkorGateWebhook()`) |
+
+@note{type="tip" title="Building all packages in the monorepo"}
+From the `angkorgate/` root directory, run `npm run build:packages` to compile all five packages to `dist/`, and `npm run test:packages` to run their test suites.
+@end
+
+## Quickstart by Framework
+
+@tabs
+[@angkorgate/sdk]
+```ts {title="server.ts"}
+import {
+  AngkorGateClient,
+  buildAuthorizationUrl,
+  exchangeAuthorizationCode,
+  hasRole,
+  verifyWebhookSignature,
+} from "@angkorgate/sdk";
+
+const client = new AngkorGateClient({
+  baseUrl: "http://localhost:8080",
+  clientId: "clinic-app",
+  clientSecret: process.env.ANGKORGATE_CLIENT_SECRET,
+  useJwks: true,
+  issuer: "http://localhost:8080/oidc",
+});
+
+// Verify a Bearer JWT or ag_live_ / ag_test_ API key
+const user = await client.verifyToken(token);
+if (hasRole(user, "ADMIN")) {
+  console.log("Authorized admin:", user.email);
+}
+
+// Start an OIDC PKCE flow
+const { url, transaction } = await buildAuthorizationUrl({
+  baseUrl: "http://localhost:8080",
+  clientId: "demo-app",
+  redirectUri: "http://localhost:3001/callback",
+  scope: "openid profile email roles offline_access",
+});
+
+// Verify HMAC webhook signature (X-AngkorGate-Signature)
+const valid = await verifyWebhookSignature(
+  rawBody,
+  signatureHeader,
+  process.env.ANGKORGATE_WEBHOOK_SECRET!
+);
+```
+
+[@angkorgate/react]
+```tsx {title="src/App.tsx"}
+import {
+  AngkorGateProvider,
+  AuthLoading,
+  Protect,
+  SignInButton,
+  SignedIn,
+  SignedOut,
+  UserButton,
+  UserProfile,
+} from "@angkorgate/react";
+
+export function App() {
+  return (
+    <AngkorGateProvider
+      clientId="demo-app"
+      baseUrl="http://localhost:8080"
+      consoleUrl="http://localhost:4000"
+    >
+      <AuthLoading>
+        <p>Checking session...</p>
+      </AuthLoading>
+
+      <SignedOut>
+        <SignInButton />
+      </SignedOut>
+
+      <SignedIn>
+        <UserButton showRoles />
+        <UserProfile showRoles showPermissions />
+        <Protect
+          allRoles={["DOCTOR"]}
+          allPermissions={["customer:read", "customer:write"]}
+          fallback={<p>Insufficient permissions</p>}
+        >
+          <ProtectedDashboard />
+        </Protect>
+      </SignedIn>
+    </AngkorGateProvider>
+  );
+}
+```
+
+[@angkorgate/nextjs]
+```ts {title="middleware.ts"}
+import { NextResponse } from "next/server";
+import { angkorgateMiddleware } from "@angkorgate/nextjs/server";
+
+export default angkorgateMiddleware({
+  protectedRoutes: ["/*"],
+  publicRoutes: ["/", "/pricing"],
+  loginPath: "/login",
+  callbackPath: "/callback",
+  afterSignInPath: "/dashboard",
+  afterAuth(auth, request) {
+    if (
+      auth.isAuthenticated &&
+      request.nextUrl.pathname.startsWith("/admin") &&
+      !auth.hasRole("ADMIN")
+    ) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+  },
+});
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+};
+```
+
+[@angkorgate/express]
+```ts {title="src/index.ts"}
+import express from "express";
+import { createAngkorGateExpress } from "@angkorgate/express";
+
+const app = express();
+app.use(
+  express.json({
+    verify: (req, _res, buf) => {
+      (req as express.Request & { rawBody?: Buffer }).rawBody = buf;
+    },
+  })
+);
+
+const ag = createAngkorGateExpress({
+  baseUrl: "http://localhost:8080",
+  useJwks: true,
+  webhookSecret: process.env.ANGKORGATE_WEBHOOK_SECRET,
+});
+
+app.get("/me", ag.auth, (req, res) => {
+  res.json({ user: req.authUser });
+});
+
+app.get("/admin", ag.auth, ag.requireRole("ADMIN"), (_req, res) => {
+  res.json({ ok: true });
+});
+
+app.post(
+  "/webhooks/angkorgate",
+  ag.webhook({
+    onEvent: async (event, _req, res) => {
+      res.json({ received: true, event: event.event });
+    },
+  })
+);
+```
+
+[@angkorgate/nestjs]
+```ts {title="src/patients.controller.ts"}
+import { Controller, Get, Post, Body, UseGuards } from "@nestjs/common";
+import {
+  AngkorGateAuthGuard,
+  AngkorGatePermissionsGuard,
+  AngkorGateRolesGuard,
+  AngkorGateService,
+  AngkorGateWebhook,
+  CurrentAuthUser,
+  Public,
+  RequireAllRoles,
+  RequirePermissions,
+  type AngkorGateUser,
+} from "@angkorgate/nestjs";
+
+@Controller("patients")
+@UseGuards(AngkorGateAuthGuard, AngkorGateRolesGuard, AngkorGatePermissionsGuard)
+export class PatientsController {
+  constructor(private readonly angkorGate: AngkorGateService) {}
+
+  @Get()
+  @RequirePermissions("customer:read")
+  listPatients(@CurrentAuthUser() user: AngkorGateUser) {
+    return this.angkorGate.listCustomers({ type: "PATIENT" });
+  }
+
+  @Post("webhooks")
+  @Public()
+  @AngkorGateWebhook()
+  handleWebhook(@Body() payload: Record<string, unknown>) {
+    return { received: true, event: payload.event };
+  }
+}
+```
+@end
+
+## Deep Dive: Next.js Server Helpers & Route Handlers
+
+In Next.js App Router, `@angkorgate/nextjs/server` supports both Server Components and Route Handlers with local WebCrypto RS256 JWKS verification, opaque token fallback, and transparent refresh-token rotation:
+
+@explained
+```tsx
+// app/dashboard/page.tsx
+import { auth, requireAuth } from "@angkorgate/nextjs/server"; // (1)
+
+export default async function DashboardPage() {
+  const session = await requireAuth({ // (2)
+    loginPath: "/login",
+    anyRole: ["ADMIN", "DOCTOR"],
+  });
+
+  const { user, hasAnyPermission } = await auth(); // (3)
+
+  return (
+    <div>
+      <h1>Welcome {user?.name ?? session.userId}</h1>
+      {hasAnyPermission(["customer:read", "customer:write"]) && <p>CRM Enabled</p>}
+    </div>
+  );
+}
+```
+
+(1) Import server-only helpers from `@angkorgate/nextjs/server`. Set `ANGKORGATE_URL` for internal Docker/VPC Core routing if different from `NEXT_PUBLIC_ANGKORGATE_URL`.
+
+(2) `requireAuth()` enforces authentication and optional RBAC roles/permissions before rendering, redirecting unauthenticated visitors to `loginPath`.
+
+(3) `auth()` reads the verified session and exposes `user`, `userId`, `hasRole()`, and `hasAnyPermission()`.
+@end
+
+For API Route Handlers, wrap handlers with `withAngkorGateAuth`:
+
+```ts {title="app/api/patients/[id]/route.ts"}
+import { NextResponse } from "next/server";
+import { withAngkorGateAuth } from "@angkorgate/nextjs/server";
+
+export const GET = withAngkorGateAuth<{ id: string }>(
+  async (_request, { userId, params, hasPermission }) => {
+    return NextResponse.json({
+      patientId: params.id,
+      requestedBy: userId,
+      canEdit: hasPermission("customer:write"),
+    });
+  },
+  {
+    roles: ["DOCTOR", "ADMIN"],
+    permission: "customer:read",
+  }
+);
+```
+
+## Resource Namespaces in `@angkorgate/sdk`
+
+`AngkorGateClient` exposes modular namespaces covering every AngkorGate Core module:
+
+- `client.auth` — Login, MFA, Passkeys, Magic Link / OTP, Step-Up, Sessions, OAuth linking
+- `client.oidc` — `/oidc/sso-session`, `/oidc/interaction/:uid*`, `/admin/oidc/settings`
+- `client.apps` & `client.scopes` — OIDC client apps, dual-secret rotation, scopes
+- `client.users` & `client.rbac` — Users, invites, roles, permissions, `GRANT`/`REVOKE` overrides
+- `client.apiKeys` & `client.webhooks` — Scoped API keys, webhook deliveries & retries
+- `client.audit` & `client.system` — Audit logs, health, branding, runtime config, cache purge
+- `client.customers` & `client.employees` — CRM and Workforce directories (when enabled)

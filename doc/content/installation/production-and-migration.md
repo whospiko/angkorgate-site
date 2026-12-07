@@ -1,0 +1,77 @@
+---
+title: Keycloak Migration & Hardening
+description: 4-step OIDC client wizard, 1-click Keycloak JSON import/export, zero-downtime dual-secret rotation, production hardening checklist, and troubleshooting.
+order: 4
+---
+
+AngkorGate simplifies migrating existing OIDC workloads from Keycloak and hardening self-hosted deployments for production.
+
+## Client Management & Keycloak Migration (`/apps`)
+
+@image{src="/images/console-apps.png" alt="AngkorGate Console Client Applications screen showing seeded public and confidential clients" expand}
+
+### 4-Step Client Registration Wizard
+Click **+ Register Client** in **Console → Client Applications** (`/apps`):
+
+@steps
+### General Settings
+Enter a unique `Client ID` (`appCode`, such as `clinic-api` or `mobile-app`), display name, and description.
+
+### Capabilities & Flows
+Choose **Confidential** (server backends requiring `client_secret`) or **Public SPA** (browsers/mobile apps without a secret), then toggle **Standard Flow** (`authorization_code`), **Service Accounts / M2M** (`client_credentials`), and **Require PKCE** (RFC 7636 `S256`, strictly enforced for public clients).
+
+### Redirect URIs & Web Origins
+Configure exact callback URLs or wildcards (e.g., `http://localhost:3001/*`) and allowed CORS origins. Test candidate URLs right away in the Client Sheet → **Redirect Simulator** tab.
+
+### Scopes & Instant Secret Reveal
+Attach OIDC scopes (`openid`, `profile`, `email`, `roles`, `permissions`, `offline_access`). Confidential clients immediately mint a 64-character secret with 1-click copy.
+@end
+
+### 1-Click Keycloak JSON Import & Export
+- **Import**: Open **+ Register Client**, click **Import JSON**, paste your Keycloak client export JSON, and click **Prefill Form** to populate client ID, flows, redirect URIs, and origins automatically.
+- **Export**: Open any client's Inspector Sheet → **JSON Export** tab to copy or download a Keycloak-compatible client definition.
+
+### Zero-Downtime Dual-Secret Rotation
+Avoid synchronized microservice restarts when rotating confidential client credentials:
+
+1. Open the Client Inspector Sheet → **Credentials** tab.
+2. Select a grace window: **`1 hour`**, **`12 hours`**, **`24 hours`**, or **`7 days`**.
+3. Click **Rotate Secret** (gated behind Step-Up verification if revealing secrets).
+4. AngkorGate mints a new **Primary Secret** while keeping the previous secret active as an **Expiring Secondary Secret** with a live countdown—both validate against `/oidc/token` and `/oidc/introspect` until the grace window expires.
+
+## Production Hardening Checklist
+
+@steps
+### Lock Down Database & Onboarding
+Set `NODE_ENV=production`, `DB_TYPE=postgres`, and `CREATE_DEV_ADMIN=false`. Run `npm run migration:run` (or use a dedicated Kubernetes migration `Job` with `AG_SKIP_MIGRATIONS=true` on pods) and onboard your initial administrator via `/setup`.
+
+### Supply Distinct Cryptographic Secrets & OIDC Keys
+Provide unique 64-character hex secrets for `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `MFA_ENCRYPTION_KEY`. For stateless multi-replica Core deployments, set `OIDC_PRIVATE_KEY` (PKCS#8 PEM) or `OIDC_JWKS` explicitly instead of relying on local `oidc-keys/private.pem`.
+
+### Enable Redis Distributed Cache
+Set `REDIS_ENABLED=true` so refresh-token reuse detection families, 60-second OAuth tickets, and 5-minute Step-Up windows stay synchronized across Core replicas.
+
+### Align Public Domain, Proxy Trust & Cookies
+Set `AG_PUBLIC_URL`, `OIDC_ISSUER`, `APP_WEB_URL`, `CONSOLE_URL`, `WEBAUTHN_RP_ID`, `WEBAUTHN_ORIGINS`, `NEXT_PUBLIC_CORE_API_URL`, and `NEXT_PUBLIC_CONSOLE_URL` to your single-origin HTTPS domain. Set `TRUST_PROXY=true` (or exact proxy hop count) and `COOKIE_SECURE=true` behind TLS.
+
+### Terminate TLS via Nginx + Cloudflare Full (Strict)
+Keep Core (`:8080`), Console (`:4000`), PostgreSQL, and Redis on a private Docker bridge network behind Nginx (`proxy_buffering off` and `X-Forwarded-*` headers) and Cloudflare **Full (Strict)** SSL (never Flexible).
+
+### Minimize Unneeded Surface Area
+If you are deploying strictly as an SSO/OIDC gateway, toggle `enableErpHrModules` off under **Settings → Content Management** (`/settings/content`).
+@end
+
+@linkcard{title="Kubernetes Multi-Replica Deployment Guide" href="/installation/kubernetes/" description="Deploy stateless AngkorGate pods with OIDC_PRIVATE_KEY secrets, migration Jobs, Redis, and Ingress TLS."}
+
+## Troubleshooting Matrix
+
+| Symptom / Error | Root Cause | Resolution |
+| --- | --- | --- |
+| **CORS error on `POST /oidc/token`** | Origin not whitelisted in client's Web Origins | Add the browser origin in **Console → Client Applications → Web Origins** (`clientBasedCORS` in `OidcService`). |
+| **`redirect_uri_mismatch`** | Callback URL does not match `valid_redirect_uris` | Add the exact URI or wildcard pattern (e.g., `http://localhost:3001/*`) and verify in the **Redirect Simulator** tab. |
+| **`invalid_client` (`401`)** | Missing/wrong `client_secret` on confidential client, or secret sent for public client | Verify `client_id` matches `appCode`; leave `client_secret` blank when `is_public_client: true`. |
+| **`PKCE verification failed`** | Missing or mismatched `code_verifier` on `/oidc/token` | Generate an `S256` challenge from `code_verifier` (`createPkceChallenge`) and send the unhashed `code_verifier`. |
+| **Redirected to wrong Console port** | `CONSOLE_URL` or `APP_WEB_URL` out of sync in `angkorgate-core/.env` | Set both `APP_WEB_URL=http://localhost:4000` and `CONSOLE_URL=http://localhost:4000` (or your HTTPS origin). |
+| **`Error 401: deleted_client` on Google OAuth** | Google OAuth client deleted or stale credentials | Create fresh Google Web App credentials with redirect `http://localhost:8080/auth/oauth/google/callback` (or HTTPS origin) and update **Console → OAuth Providers**. |
+| **`403 Forbidden: Invalid redirect URL`** | Redirect URL origin not permitted by `OauthRedirectService` | Use relative paths or origins matching `CONSOLE_URL` / `APP_WEB_URL` / whitelisted console origins. |
+| **Bounced to `/login?unauthorized=1`** | User lacks an allowed role in `allowedDashboardRoles` or cookies weren't bound to redirect | Verify user roles in `/rbac` (e.g., `ADMIN`) or use `/account` for end-user self-service. |

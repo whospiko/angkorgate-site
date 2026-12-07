@@ -1,0 +1,90 @@
+site:
+  title: AngkorGate Docs
+  description: Self-hosted Identity & Access Management (IAM), OAuth 2.0 / OIDC, Passkeys, RBAC, and Developer SDK documentation.
+  baseURL: https://docs.angkorgate.local
+  defaultLanguage: en
+  languages: [en]
+  languageLabels:
+    en: English
+  defaultLanguageAtRoot: true
+  missingTranslation: link-to-default
+  logoLight: brand/angkorgate-logo-light.svg
+  logoDark: brand/angkorgate-logo-dark.svg
+  logoWidth: 146px
+  favicon: brand/angkorgate-favicon.svg
+  socialImage: images/console-dashboard.png
+  headerLinks:
+    - label: Showcase
+      url: http://localhost:3000
+    - label: Quickstart
+      url: /getting-started/quickstart/
+    - label: Architecture
+      url: /architecture/overview/
+    - label: SDKs
+      url: /guides/sdk-packages/
+    - label: API & Audit
+      url: /guides/api-and-audit/
+social:
+  github: "https://github.com/whospiko/angkorgate"
+  discord: ""
+  reddit: ""
+  x: ""
+  rss: ""
+  sponsor: ""
+  editURL: ""
+contribution:
+  enabled: false
+  repository: ""
+  branch: main
+  guide: CONTRIBUTING.md
+  quickEdit: false
+build:
+  contentDir: content
+  staticDir: static
+  outputDir: site
+  navFile: _nav.yaml
+  customCSS: custom.css
+theme:
+  colorScheme: system
+  accentColor: '#5375f6'
+  hoverColor: '#7593ff'
+  hoverColorLight: '#3b5bdb'
+  hoverColorDark: '#8fa8ff'
+  layout:
+    preset: starlight
+    contentWidth: 52rem
+    wideContentWidth: 68rem
+    sidebarWidth: 18.75rem
+    tocWidth: 16rem
+    contentTocGap: 2.5rem
+    alignment: cluster
+    toc: right
+search:
+  enabled: true
+  shortcut: Mod+K
+  placeholder: Search AngkorGate docs
+  maxResults: 12
+  rememberRecent: true
+knowledge:
+  enabled: true
+accessibility:
+  enabled: true
+  shortcut: Mod+A
+versioning:
+  enabled: false
+  current: ""
+  artifactsDir: .mpress/versions
+translation:
+  provider: openrouter
+  model: ""
+  baseURL: https://openrouter.ai/api/v1
+  apiKeyEnv: OPENROUTER_API_KEY
+  sourceLanguage: en
+  glossary: ""
+  styleGuide: ""
+  stateDir: .mpress/translations
+  dataCollection: deny
+  requireParameters: true
+deploy:
+  default: ""
+  targets: {}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 146 36" width="146" height="36" fill="none">
+  <rect x="2" y="3" width="30" height="30" rx="8" fill="#4F46E5"/>
+  <path d="M17 7.5L13.5 11.5H20.5L17 7.5Z" fill="#FFFFFF"/>
+  <path d="M9.5 26.5V15.5C9.5 13.8431 10.8431 12.5 12.5 12.5H21.5C23.1569 12.5 24.5 13.8431 24.5 15.5V26.5H21V18C21 16.3431 19.6569 15 18 15H16C14.3431 15 13 16.3431 13 18V26.5H9.5Z" fill="#FFFFFF"/>
+  <circle cx="17" cy="20.5" r="2" fill="#A5B4FC"/>
+  <text x="40" y="24" fill="#0F172A" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="17" font-weight="700" letter-spacing="-0.02em">AngkorGate</text>
+</svg>
