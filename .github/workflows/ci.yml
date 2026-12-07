@@ -1,0 +1,146 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "README.md"
+      - "angkorgate-overview.md"
+      - "deploy/**"
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - "README.md"
+      - "angkorgate-overview.md"
+      - "deploy/**"
+
+concurrency:
+  group: site-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Detect Changed Modules
+    runs-on: ubuntu-latest
+    outputs:
+      web: ${{ steps.filter.outputs.web }}
+      doc: ${{ steps.filter.outputs.doc }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            web:
+              - 'web/**'
+              - '.github/workflows/ci.yml'
+            doc:
+              - 'doc/**'
+              - '.github/workflows/ci.yml'
+
+  web:
+    name: Web (Lint, Typecheck, Build, Docker Smoke)
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Install web dependencies
+        working-directory: web
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint web
+        working-directory: web
+        run: pnpm lint
+
+      - name: Typecheck web
+        working-directory: web
+        run: pnpm exec tsc --noEmit
+
+      - name: Build web
+        working-directory: web
+        run: pnpm build
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build and smoke-test web Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./web
+          file: ./web/Dockerfile
+          load: true
+          push: false
+          tags: angkorgate-site-web:ci-smoke
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
+
+      - name: Verify web container responds HTTP 200
+        run: |
+          docker run -d --name ag-web-ci -p 127.0.0.1:3100:3000 angkorgate-site-web:ci-smoke
+          trap 'docker logs ag-web-ci || true; docker rm -f ag-web-ci || true' EXIT
+
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3100/ >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+
+          curl -fsS -o /dev/null -w "%{http_code}" http://127.0.0.1:3100/ | grep -q '^200$'
+          curl -fsS -o /dev/null -w "%{http_code}" http://127.0.0.1:3100/docs | grep -q '^200$'
+
+  doc:
+    name: Doc (M-Press Strict Build, Check, Docker Smoke)
+    needs: changes
+    if: needs.changes.outputs.doc == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install M-Press and validate docs
+        working-directory: doc
+        run: |
+          curl -fsSL https://github.com/leaanthony/mpress/releases/download/v1.0.34/mpress-linux-amd64.tar.gz \
+            | tar -xz -C /tmp mpress
+          /tmp/mpress build --strict
+          /tmp/mpress check site --json
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build and smoke-test doc Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./doc
+          file: ./doc/Dockerfile
+          load: true
+          push: false
+          tags: angkorgate-site-doc:ci-smoke
+          cache-from: type=gha,scope=doc
+          cache-to: type=gha,mode=max,scope=doc
+
+      - name: Verify doc container responds HTTP 200
+        run: |
+          docker run -d --name ag-doc-ci -p 127.0.0.1:4173:8080 angkorgate-site-doc:ci-smoke
+          trap 'docker logs ag-doc-ci || true; docker rm -f ag-doc-ci || true' EXIT
+
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4173/healthz >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+
+          curl -fsS -o /dev/null -w "%{http_code}" http://127.0.0.1:4173/ | grep -q '^200$'
+          curl -fsS -o /dev/null -w "%{http_code}" http://127.0.0.1:4173/installation/kubernetes/ | grep -q '^200$'
+          curl -fsS -o /dev/null -w "%{http_code}" http://127.0.0.1:4173/search-index.json | grep -q '^200$'

@@ -1,0 +1,5 @@
+site
+.mpress
+.git
+.DS_Store
+*.log

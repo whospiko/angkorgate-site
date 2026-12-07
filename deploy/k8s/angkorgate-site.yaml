@@ -1,0 +1,147 @@
+# Homelab Kubernetes manifests for AngkorGate Showcase (web) & M-Press Docs (doc).
+# Before applying:
+#   1. Replace `angkorgate.yourdomain.com` & `docs.angkorgate.yourdomain.com`
+#   2. Build/push GHCR images with your domains via `docker-ghcr.yml` workflow_dispatch or tag `v*.*.*`
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: angkorgate-web
+  labels:
+    app: angkorgate-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: angkorgate-web
+  template:
+    metadata:
+      labels:
+        app: angkorgate-web
+    spec:
+      containers:
+        - name: web
+          image: ghcr.io/whospiko/angkorgate-site-web:latest
+          ports:
+            - name: http
+              containerPort: 3000
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: angkorgate-web
+spec:
+  selector:
+    app: angkorgate-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: angkorgate-doc
+  labels:
+    app: angkorgate-doc
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: angkorgate-doc
+  template:
+    metadata:
+      labels:
+        app: angkorgate-doc
+    spec:
+      containers:
+        - name: doc
+          image: ghcr.io/whospiko/angkorgate-site-doc:latest
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "250m"
+              memory: "128Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: angkorgate-doc
+spec:
+  selector:
+    app: angkorgate-doc
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: angkorgate-site
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - angkorgate.yourdomain.com
+        - docs.angkorgate.yourdomain.com
+      secretName: angkorgate-site-tls
+  rules:
+    - host: angkorgate.yourdomain.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: angkorgate-web
+                port:
+                  number: 80
+    - host: docs.angkorgate.yourdomain.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: angkorgate-doc
+                port:
+                  number: 80
