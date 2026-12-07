@@ -4,7 +4,7 @@ description: Deploy stateless multi-replica AngkorGate pods in Kubernetes using 
 order: 5
 ---
 
-AngkorGate's unified container (`angkorgate:latest start`) can scale horizontally across multiple Kubernetes pods (`replicas >= 2`) without shared `ReadWriteMany` (`RWX`) volumes—provided you supply a shared OIDC signing key, enable Redis, and run PostgreSQL migrations in a dedicated `Job`.
+AngkorGate's unified container (`ghcr.io/whospiko/angkorgate:latest start`) can scale horizontally across multiple Kubernetes pods (`replicas >= 2`) without shared `ReadWriteMany` (`RWX`) volumes—provided you supply a shared OIDC signing key, enable Redis, and run PostgreSQL migrations in a dedicated `Job`.
 
 ## Multi-Replica Architecture
 
@@ -13,8 +13,8 @@ direction: down
 
 Ingress: "Ingress Controller (TLS + cert-manager)\nproxy-buffer-size: 16k"
 Service: "Kubernetes Service (:8080)"
-Pod1: "AngkorGate Pod 1 (:8080)\nangkorgate:latest start"
-Pod2: "AngkorGate Pod 2 (:8080)\nangkorgate:latest start"
+Pod1: "AngkorGate Pod 1 (:8080)\nghcr.io/whospiko/angkorgate:latest start"
+Pod2: "AngkorGate Pod 2 (:8080)\nghcr.io/whospiko/angkorgate:latest start"
 Secret: "K8s Secret\nOIDC_PRIVATE_KEY + JWT/MFA Secrets"
 Job: "Pre-Deploy Migration Job\ntypeorm migration:run"
 PG: "PostgreSQL (:5432)"
@@ -99,7 +99,7 @@ spec:
       restartPolicy: OnFailure
       containers:
         - name: migrate
-          image: angkorgate:latest
+          image: ghcr.io/whospiko/angkorgate:latest
           command: ["/bin/sh", "-c"]
           args:
             - cd /app/angkorgate-core && NODE_ENV=production ./node_modules/.bin/typeorm migration:run -d dist/database/data-source.js
@@ -136,7 +136,7 @@ spec:
     spec:
       containers:
         - name: angkorgate
-          image: angkorgate:latest
+          image: ghcr.io/whospiko/angkorgate:latest
           args: ["start"]
           ports:
             - containerPort: 8080

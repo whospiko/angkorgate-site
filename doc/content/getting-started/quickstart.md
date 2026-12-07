@@ -18,14 +18,12 @@ Choose either **Single-Command Docker (`start-dev`)** for a Keycloak-style all-i
 @tabs
 [Docker (`start-dev`)]
 @steps
-### Build the unified image
+### Pull & run in one command (no build required)
 
-From the `angkorgate/` repository root, build `angkorgate:latest` (bundles Core, Console, SQLite, and an internal Nginx gateway on port `8080`):
+Pull the prebuilt multi-arch image (`linux/amd64` and `linux/arm64`) from GitHub Container Registry and boot Core, Console, SQLite, and Nginx on port `8080`:
 
-@terminal{title="Build & run single-command start-dev" frame="macos" prompt="$" comment="#"}
-$ git clone https://github.com/whospiko/angkorgate.git && cd angkorgate
-$ docker build -t angkorgate:latest .
-$ docker run --rm -p 127.0.0.1:8080:8080 angkorgate:latest start-dev
+@terminal{title="Pull & run single-command start-dev" frame="macos" prompt="$" comment="#"}
+$ docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/whospiko/angkorgate:latest start-dev
 @end
 
 ### Optional: persist `/data` & customize bootstrap admin
@@ -38,7 +36,7 @@ $ docker run -d --name angkorgate \
   -v angkorgate_data:/data \
   -e AG_BOOTSTRAP_ADMIN_EMAIL=admin@example.com \
   -e AG_BOOTSTRAP_ADMIN_PASSWORD=SuperSecretPassword123 \
-  angkorgate:latest start-dev --hostname=http://localhost:8080
+  ghcr.io/whospiko/angkorgate:latest start-dev --hostname=http://localhost:8080
 @end
 
 ### Verify the single-origin endpoints

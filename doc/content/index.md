@@ -23,13 +23,12 @@ Self-Hosted IAM.
 @end
 
 @column
-@terminal{title="Clone & boot AngkorGate in one command" frame="macos" prompt="$" comment="#"}
-# Option A: Single-command Docker (Keycloak-style on :8080)
-$ git clone https://github.com/whospiko/angkorgate.git && cd angkorgate
-$ docker build -t angkorgate:latest .
-$ docker run --rm -p 127.0.0.1:8080:8080 angkorgate:latest start-dev
+@terminal{title="Run AngkorGate in one command" frame="macos" prompt="$" comment="#"}
+# Option A: Pull & boot from GHCR (Keycloak-style on :8080, no build needed)
+$ docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/whospiko/angkorgate:latest start-dev
 
-# Option B: Local Node.js dev (Core :8080 + Console :4000)
+# Option B: Local Node.js dev from source (Core :8080 + Console :4000)
+$ git clone https://github.com/whospiko/angkorgate.git && cd angkorgate
 $ npm run setup && npm run dev
 @end
 @end

@@ -22,7 +22,7 @@ const FAQS = [
   },
   {
     q: "Do I need PostgreSQL or Redis just to evaluate locally?",
-    a: "No. Run docker run --rm -p 127.0.0.1:8080:8080 angkorgate:latest start-dev (or npm run dev) in default SQLite mode. DevBootstrapService automatically creates the schema, seeds 8 role accounts, 19 permissions, 9 OIDC scopes, and 3 OIDC apps (clinic-app, angkorgate-console, demo-app), while caching falls back to an in-memory LRU store.",
+    a: "No. Run docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/whospiko/angkorgate:latest start-dev (or npm run dev) in default SQLite mode. DevBootstrapService automatically creates the schema, seeds 8 role accounts, 19 permissions, 9 OIDC scopes, and 3 OIDC apps (clinic-app, angkorgate-console, demo-app), while caching falls back to an in-memory LRU store.",
   },
   {
     q: "How do I run multiple stateless replicas on Kubernetes without split-brain JWKS or migration races?",
@@ -88,7 +88,7 @@ export function ArchitectureDeploymentSection() {
               <p>
                 Run{" "}
                 <code className="font-mono text-foreground">
-                  docker run --rm -p 127.0.0.1:8080:8080 angkorgate:latest start-dev
+                  docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/whospiko/angkorgate:latest start-dev
                 </code>{" "}
                 for Console, Core, OIDC, and SQLite on a single origin.
               </p>
@@ -145,7 +145,7 @@ export function ArchitectureDeploymentSection() {
               <p>
                 Switch to production with{" "}
                 <code className="font-mono text-foreground">
-                  angkorgate:latest start
+                  ghcr.io/whospiko/angkorgate:latest start
                 </code>{" "}
                 against external PostgreSQL 16 and Redis 7 (
                 <code className="font-mono">REDIS_ENABLED=true</code>).
@@ -168,7 +168,7 @@ export function ArchitectureDeploymentSection() {
             </CardHeader>
             <CardContent className="space-y-2 text-xs leading-relaxed text-muted-foreground">
               <p>
-                Scale stateless <code className="font-mono text-foreground">angkorgate:latest start</code>{" "}
+                Scale stateless <code className="font-mono text-foreground">ghcr.io/whospiko/angkorgate:latest start</code>{" "}
                 pods (<code className="font-mono">replicas &gt;= 2</code>) with a
                 shared <code className="font-mono text-foreground">OIDC_PRIVATE_KEY</code>{" "}
                 K8s Secret, <code className="font-mono text-foreground">REDIS_ENABLED=true</code>,

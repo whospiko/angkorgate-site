@@ -367,10 +367,10 @@ All 5 packages build dual ESM + CJS + `.d.ts` bundles via `tsup` (`npm run build
   - Preserves `X-Forwarded-Proto`, `X-Forwarded-Host`, `X-Forwarded-For`, `X-Real-IP`, WebSocket upgrades, and disables proxy buffering on OIDC/auth redirects.
   - Exact disambiguation prevents route collisions on `:8080`: Console keeps `= /oidc`, `= /oidc/discovery`, `= /rbac`, `= /system/health`, `= /system/cache`, `/auth/sso`, `/auth/callback`, `/auth/magic-link`, and browser HTML/RSC/Server-Action requests on shared paths (`/users`, `/employees`, `/webhooks`, `/auth/accept-invite`); Core handles `/.well-known/`, `/oidc/*`, `/api`, `/api/*`, `/api-json`, `/admin/*`, `/auth/*`, `/rbac/*`, `/system/*`, and API requests carrying `Authorization`, `x-api-key`, non-GET non-Server-Action methods, or `application/json` without `text/html`/`RSC`.
 - **Keycloak-Style CLI Entrypoint (`docker/entrypoint.sh`)**:
-  - `docker build -t angkorgate:latest .`
+  - Prebuilt multi-arch GHCR image: `ghcr.io/whospiko/angkorgate:latest` (or build locally with `docker build -t angkorgate:latest .`)
   - **Dev Mode (`start-dev`, default)**:
     ```bash
-    docker run --rm -p 127.0.0.1:8080:8080 angkorgate:latest start-dev
+    docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/whospiko/angkorgate:latest start-dev
     ```
     Auto-generates and persists `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `MFA_ENCRYPTION_KEY` in `/data/.angkorgate-dev-secrets.env`, symlinks `/app/angkorgate-core/oidc-keys` → `/data/oidc-keys`, sets `DB_TYPE=sqlite`, `DB_SQLITE_DATABASE=/data/angkorgate.sqlite`, `REDIS_ENABLED=false`, `CREATE_DEV_ADMIN=true`, `COOKIE_SECURE=false` (unless `--hostname=https://...`), `TRUST_PROXY=1`, and supports `AG_BOOTSTRAP_ADMIN_EMAIL` / `AG_BOOTSTRAP_ADMIN_PASSWORD` (default `admin@angkorgate.local` / `admin1234`), `--hostname=<url>` (or `AG_PUBLIC_URL`), and `--http-port=<port>`.
   - **Production Mode (`start`)**:
@@ -380,10 +380,10 @@ All 5 packages build dual ESM + CJS + `.d.ts` bundles via `tsup` (`npm run build
   - `TRUST_PROXY` (`angkorgate-core/src/main.ts`): configures Express `app.set('trust proxy', ...)` (`true`, numeric hop count, `false`, or default `1`).
 
 #### Production Container Launch (`start`)
-- Run `angkorgate:latest start --hostname=https://auth.example.com` (or `ghcr.io/whospiko/angkorgate:main start`) against external **PostgreSQL 16** (`DB_TYPE=postgres`) and **Redis 7** (`REDIS_ENABLED=true`) with explicit `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `MFA_ENCRYPTION_KEY`, and persistent `/data` volume (`angkorgate_data:/data`).
+- Run `ghcr.io/whospiko/angkorgate:latest start --hostname=https://auth.example.com` against external **PostgreSQL 16** (`DB_TYPE=postgres`) and **Redis 7** (`REDIS_ENABLED=true`) with explicit `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `MFA_ENCRYPTION_KEY`, and persistent `/data` volume (`angkorgate_data:/data`).
 
 #### Kubernetes Multi-Replica Production Blueprint
-When running `angkorgate:latest start` with `replicas >= 2` in Kubernetes:
+When running `ghcr.io/whospiko/angkorgate:latest start` with `replicas >= 2` in Kubernetes:
 1. **Stateless OIDC Signing Keys**: Supply `OIDC_PRIVATE_KEY` or `OIDC_JWKS` via a Kubernetes `Secret` (`OidcService.resolveJwks()` in `angkorgate-core/src/oidc/services/oidc.service.ts` loads `OIDC_JWKS` or `OIDC_PRIVATE_KEY` before falling back to `oidc-keys/private.pem` on disk) so pods do not generate conflicting RSA keys or require a `ReadWriteMany` PVC.
 2. **Race-Free Database Migrations**: Set `AG_SKIP_MIGRATIONS=true` on the `Deployment` pods and run TypeORM migrations once per release in a dedicated Kubernetes `Job` (or init/pre-upgrade hook) executing `node ./node_modules/.bin/typeorm migration:run -d dist/database/data-source.js`.
 3. **Shared Distributed State**: Enable `REDIS_ENABLED=true` (`REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`) so refresh token families, OAuth ephemeral tickets, and 5-minute step-up sudo windows are shared across all pods.

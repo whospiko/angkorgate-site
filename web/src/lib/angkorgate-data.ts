@@ -48,25 +48,22 @@ npm run setup
 # Boot Core (:8080) + Console (:4000) in zero-config SQLite dev mode
 npm run dev`;
 
-export const DOCKER_QUICKSTART_COMMANDS = `# Build unified gateway image (Core + Console + Nginx + SQLite)
-docker build -t angkorgate:latest .
-
-# Boot everything on http://127.0.0.1:8080 in one command
-docker run --rm -p 127.0.0.1:8080:8080 angkorgate:latest start-dev`;
+export const DOCKER_QUICKSTART_COMMANDS = `# Pull & boot Core + Console + Nginx + SQLite on http://127.0.0.1:8080 (no build needed)
+docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/whospiko/angkorgate:latest start-dev`;
 
 export const DOCKER_PERSISTENT_COMMANDS = `docker run -d --name angkorgate \\
   -p 127.0.0.1:8080:8080 \\
   -v angkorgate_data:/data \\
   -e AG_BOOTSTRAP_ADMIN_EMAIL=admin@example.com \\
   -e AG_BOOTSTRAP_ADMIN_PASSWORD=SuperSecretPassword123 \\
-  angkorgate:latest start-dev --hostname=http://localhost:8080`;
+  ghcr.io/whospiko/angkorgate:latest start-dev --hostname=http://localhost:8080`;
 
-export const DOCKER_PROD_K8S_SNIPPET = `# 1. Docker Production (external PostgreSQL 16 + Redis 7 + angkorgate start)
+export const DOCKER_PROD_K8S_SNIPPET = `# 1. Docker Production (external PostgreSQL 16 + Redis 7 + start)
 docker run -d --name angkorgate -p 127.0.0.1:8080:8080 -v angkorgate_data:/data \\
   -e DB_TYPE=postgres -e DB_HOST=<pg-host> -e DB_USERNAME=angkorgate -e DB_PASSWORD=<pass> -e DB_NAME=angkorgate \\
   -e REDIS_ENABLED=true -e REDIS_HOST=<redis-host> \\
   -e JWT_ACCESS_SECRET=<64-hex> -e JWT_REFRESH_SECRET=<64-hex> -e MFA_ENCRYPTION_KEY=<64-hex> \\
-  angkorgate:latest start --hostname=https://auth.example.com
+  ghcr.io/whospiko/angkorgate:latest start --hostname=https://auth.example.com
 
 # 2. Kubernetes Multi-Replica Pod Env (replicas >= 2, stateless)
 # Run one-off TypeORM migration Job first, then set on Deployment pods:

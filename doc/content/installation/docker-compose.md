@@ -10,12 +10,12 @@ AngkorGate ships a unified multi-stage `Dockerfile` alongside `docker/entrypoint
 
 Run AngkorGate locally with one command—just like Keycloak's `start-dev`—with zero external dependencies:
 
-@terminal{title="Build & run AngkorGate in Docker start-dev mode" frame="macos" prompt="$" comment="#"}
-# 1. Build the unified image from the repository root
-$ docker build -t angkorgate:latest .
+@terminal{title="Pull & run AngkorGate in Docker start-dev mode" frame="macos" prompt="$" comment="#"}
+# Pull & boot Core + Console + SQLite + Nginx on http://127.0.0.1:8080
+$ docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/whospiko/angkorgate:latest start-dev
 
-# 2. Boot Core + Console + SQLite + Nginx on http://127.0.0.1:8080
-$ docker run --rm -p 127.0.0.1:8080:8080 angkorgate:latest start-dev
+# Optional: build from source locally instead of pulling GHCR
+# docker build -t angkorgate:latest .
 @end
 
 ### Persisting `/data` & Customizing Bootstrap Admin
@@ -28,7 +28,7 @@ $ docker run -d --name angkorgate \
   -v angkorgate_data:/data \
   -e AG_BOOTSTRAP_ADMIN_EMAIL=admin@example.com \
   -e AG_BOOTSTRAP_ADMIN_PASSWORD=SuperSecretPassword123 \
-  angkorgate:latest start-dev --hostname=http://localhost:8080
+  ghcr.io/whospiko/angkorgate:latest start-dev --hostname=http://localhost:8080
 @end
 
 ## Entrypoint Commands, Flags & Environment Variables
@@ -50,7 +50,7 @@ Inside the unified container, Nginx (`docker/nginx.conf.template`) routes OIDC (
 
 ## Production Container Launch (`start`)
 
-For production or staging on a single VM/VPS, run the unified `angkorgate:latest` image (`start`) against external **PostgreSQL 16** and **Redis 7** behind a TLS reverse proxy:
+For production or staging on a single VM/VPS, run the unified `ghcr.io/whospiko/angkorgate:latest` image (`start`) against external **PostgreSQL 16** and **Redis 7** behind a TLS reverse proxy:
 
 @terminal{title="Launch production container with PostgreSQL & Redis" frame="macos" prompt="$" comment="#"}
 $ docker run -d --name angkorgate \
@@ -69,7 +69,7 @@ $ docker run -d --name angkorgate \
   -e JWT_ACCESS_SECRET=<openssl-rand-hex-32> \
   -e JWT_REFRESH_SECRET=<openssl-rand-hex-32> \
   -e MFA_ENCRYPTION_KEY=<openssl-rand-hex-32> \
-  angkorgate:latest start --hostname=https://auth.example.com
+  ghcr.io/whospiko/angkorgate:latest start --hostname=https://auth.example.com
 @end
 
 @note{type="warning" title="Production TLS & secrets"}
