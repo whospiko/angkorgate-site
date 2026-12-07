@@ -21,6 +21,8 @@ import { SiteFooter } from "@/components/site-footer";
 import { CopyButton } from "@/components/copy-button";
 import {
   DEV_ACCOUNTS,
+  DOCKER_PERSISTENT_COMMANDS,
+  DOCKER_QUICKSTART_COMMANDS,
   QUICKSTART_COMMANDS,
   REPO_URL,
 } from "@/lib/angkorgate-data";
@@ -183,17 +185,40 @@ export default function DocsHubPage() {
         <section className="bg-background py-12 sm:py-16">
           <div className="mx-auto max-w-5xl space-y-12 px-4 sm:px-6 lg:px-8">
             {/* Quickstart */}
-            <div id="quickstart" className="scroll-mt-24 space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="flex items-center gap-2 text-2xl font-normal tracking-tight">
-                  <Terminal className="size-5 text-primary" />
-                  1. Local Quickstart (SQLite Dev Mode)
-                </h2>
-                <CopyButton value={QUICKSTART_COMMANDS} label="Copy commands" />
+            <div id="quickstart" className="scroll-mt-24 space-y-6">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h2 className="flex items-center gap-2 text-2xl font-normal tracking-tight">
+                    <Terminal className="size-5 text-primary" />
+                    1. Single-Command Docker &amp; Local Quickstart
+                  </h2>
+                  <CopyButton value={DOCKER_QUICKSTART_COMMANDS} label="Copy Docker" />
+                </div>
+                <pre className="overflow-x-auto rounded-[8px] border border-border bg-[var(--surface-grey)] p-4 font-mono text-xs leading-6 text-foreground">
+                  <code>{DOCKER_QUICKSTART_COMMANDS}</code>
+                </pre>
+                <div className="flex items-center justify-between pt-1">
+                  <span className="font-mono text-xs text-muted-foreground">
+                    Persistent <code>/data</code> volume + custom bootstrap admin &amp; <code>--hostname</code>:
+                  </span>
+                  <CopyButton value={DOCKER_PERSISTENT_COMMANDS} label="Copy" />
+                </div>
+                <pre className="overflow-x-auto rounded-[8px] border border-border bg-[var(--surface-grey)] p-4 font-mono text-xs leading-6 text-foreground">
+                  <code>{DOCKER_PERSISTENT_COMMANDS}</code>
+                </pre>
               </div>
-              <pre className="overflow-x-auto rounded-[8px] border border-border bg-[var(--surface-grey)] p-4 font-mono text-xs leading-6 text-foreground">
-                <code>{QUICKSTART_COMMANDS}</code>
-              </pre>
+
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-medium text-muted-foreground">
+                    Or run directly from source in SQLite dev mode (Core :8080 + Console :4000):
+                  </span>
+                  <CopyButton value={QUICKSTART_COMMANDS} label="Copy Node" />
+                </div>
+                <pre className="overflow-x-auto rounded-[8px] border border-border bg-[var(--surface-grey)] p-4 font-mono text-xs leading-6 text-foreground">
+                  <code>{QUICKSTART_COMMANDS}</code>
+                </pre>
+              </div>
             </div>
 
             {/* Seeded Dev Accounts */}

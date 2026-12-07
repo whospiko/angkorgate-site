@@ -48,6 +48,19 @@ npm run setup
 # Boot Core (:8080) + Console (:4000) in zero-config SQLite dev mode
 npm run dev`;
 
+export const DOCKER_QUICKSTART_COMMANDS = `# Build unified gateway image (Core + Console + Nginx + SQLite)
+docker build -t angkorgate:latest .
+
+# Boot everything on http://127.0.0.1:8080 in one command
+docker run --rm -p 127.0.0.1:8080:8080 angkorgate:latest start-dev`;
+
+export const DOCKER_PERSISTENT_COMMANDS = `docker run -d --name angkorgate \\
+  -p 127.0.0.1:8080:8080 \\
+  -v angkorgate_data:/data \\
+  -e AG_BOOTSTRAP_ADMIN_EMAIL=admin@example.com \\
+  -e AG_BOOTSTRAP_ADMIN_PASSWORD=SuperSecretPassword123 \\
+  angkorgate:latest start-dev --hostname=http://localhost:8080`;
+
 export const FEATURE_HIGHLIGHTS: FeatureItem[] = [
   {
     id: "oidc",
@@ -270,7 +283,7 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
 export const COMPARISON_ROWS: ComparisonRow[] = [
   {
     capability: "Local Setup Time",
-    angkorgate: "60s (SQLite + auto-seeded)",
+    angkorgate: "60s (Docker start-dev or SQLite)",
     keycloak: "Heavy JVM + Docker + Realm setup",
     saas: "Cloud signup + vendor lock-in",
     diy: "Weeks of security boilerplate",

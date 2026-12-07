@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Database, ServerCog, ShieldAlert } from "lucide-react";
+import { Container, Database, ServerCog, ShieldAlert } from "lucide-react";
 import {
   Accordion,
   AccordionContent,
@@ -62,7 +62,33 @@ export function ArchitectureDeploymentSection() {
         </div>
 
         {/* Deployment Comparison */}
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
+        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          <Card className="osg-card-hover rounded-[8px] border border-border bg-background shadow-none">
+            <CardHeader className="space-y-2">
+              <div className="inline-flex size-9 items-center justify-center rounded-[6px] border border-[#cbf0f8] bg-[#e4f7fb] text-[#007b83] dark:border-[#25525e] dark:bg-[#183840] dark:text-[#24c1e0]">
+                <Container className="size-4" />
+              </div>
+              <CardTitle className="text-base font-medium">
+                Single-Command Docker
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2 text-xs leading-relaxed text-muted-foreground">
+              <p>
+                Run{" "}
+                <code className="font-mono text-foreground">
+                  docker run --rm -p 127.0.0.1:8080:8080 angkorgate:latest start-dev
+                </code>{" "}
+                for Console, Core, OIDC, and SQLite on a single origin.
+              </p>
+              <p>
+                Supports <code className="font-mono text-foreground">--hostname</code>,{" "}
+                <code className="font-mono text-foreground">-v angkorgate_data:/data</code>,
+                and <code className="font-mono text-foreground">start</code> for
+                production.
+              </p>
+            </CardContent>
+          </Card>
+
           <Card className="osg-card-hover rounded-[8px] border border-border bg-background shadow-none">
             <CardHeader className="space-y-2">
               <div className="inline-flex size-9 items-center justify-center rounded-[6px] border border-[#ceead6] bg-[#e6f4ea] text-[#137333] dark:border-[#255538] dark:bg-[#193b27] dark:text-[#81c995]">

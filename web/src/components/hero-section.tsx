@@ -1,10 +1,16 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
-import { CheckCircle2, Terminal } from "lucide-react";
+import { CheckCircle2, Container, Terminal } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CopyButton } from "@/components/copy-button";
 import { HeroGatewayEmblem } from "@/components/osg-illustrations";
-import { QUICKSTART_COMMANDS } from "@/lib/angkorgate-data";
+import {
+  DOCKER_QUICKSTART_COMMANDS,
+  QUICKSTART_COMMANDS,
+} from "@/lib/angkorgate-data";
 
 export function HeroSection() {
   return (
@@ -15,7 +21,7 @@ export function HeroSection() {
           <div className="min-w-0 space-y-6 lg:col-span-7">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#dadce0] bg-background px-3 py-1 font-mono text-xs text-muted-foreground dark:border-border">
               <span className="size-2 rounded-full bg-[#34a853]" />
-              <span>NestJS 12 Core • Next.js 16 Console • Single-Tenant IAM</span>
+              <span>NestJS 12 Core • Next.js 16 Console • Single-Command Docker</span>
             </div>
 
             <div className="space-y-4">
@@ -60,35 +66,79 @@ export function HeroSection() {
               </Button>
             </div>
 
-            {/* Clean Quickstart Card */}
+            {/* Tabbed Quickstart Card (Docker start-dev vs Local Node) */}
             <div
               id="quickstart"
               className="scroll-mt-24 overflow-hidden rounded-[8px] border border-border bg-background shadow-xs"
             >
-              <div className="flex items-center justify-between border-b border-border bg-muted/50 px-4 py-2">
-                <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
-                  <Terminal className="size-3.5 text-[#12b5cb]" />
-                  <span>Zero-config SQLite quickstart</span>
+              <Tabs defaultValue="docker" className="gap-0">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/50 px-3 py-2">
+                  <TabsList className="h-8 bg-transparent p-0">
+                    <TabsTrigger
+                      value="docker"
+                      className="gap-1.5 rounded-[4px] px-2.5 py-1 font-mono text-xs data-active:bg-background data-active:text-primary"
+                    >
+                      <Container className="size-3.5 text-[#12b5cb]" />
+                      Docker (start-dev)
+                    </TabsTrigger>
+                    <TabsTrigger
+                      value="local"
+                      className="gap-1.5 rounded-[4px] px-2.5 py-1 font-mono text-xs data-active:bg-background data-active:text-primary"
+                    >
+                      <Terminal className="size-3.5 text-primary" />
+                      Local Node (SQLite)
+                    </TabsTrigger>
+                  </TabsList>
                 </div>
-                <CopyButton value={QUICKSTART_COMMANDS} label="Copy" />
-              </div>
-              <pre className="overflow-x-auto p-4 font-mono text-xs leading-6 text-foreground">
-                <code>{QUICKSTART_COMMANDS}</code>
-              </pre>
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-border bg-muted/30 px-4 py-2 font-mono text-[11px] text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="size-3.5 text-[#34a853]" />
-                  Core API :8080
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="size-3.5 text-[#34a853]" />
-                  Console UI :4000
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="size-3.5 text-[#34a853]" />
-                  8 Seeded Roles + 3 OIDC Apps
-                </span>
-              </div>
+
+                <TabsContent value="docker" className="mt-0">
+                  <div className="flex items-center justify-between border-b border-border/60 px-4 py-1.5">
+                    <span className="font-mono text-[11px] text-muted-foreground">
+                      Single-container gateway (Nginx + Core + Console + SQLite)
+                    </span>
+                    <CopyButton value={DOCKER_QUICKSTART_COMMANDS} label="Copy" />
+                  </div>
+                  <pre className="overflow-x-auto p-4 font-mono text-xs leading-6 text-foreground">
+                    <code>{DOCKER_QUICKSTART_COMMANDS}</code>
+                  </pre>
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-border bg-muted/30 px-4 py-2 font-mono text-[11px] text-muted-foreground">
+                    <span className="inline-flex items-center gap-1.5">
+                      <CheckCircle2 className="size-3.5 text-[#34a853]" />
+                      Unified UI + OIDC + API: 127.0.0.1:8080
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <CheckCircle2 className="size-3.5 text-[#34a853]" />
+                      Auto-seeded admin@angkorgate.local
+                    </span>
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="local" className="mt-0">
+                  <div className="flex items-center justify-between border-b border-border/60 px-4 py-1.5">
+                    <span className="font-mono text-[11px] text-muted-foreground">
+                      Zero-config monorepo dev mode
+                    </span>
+                    <CopyButton value={QUICKSTART_COMMANDS} label="Copy" />
+                  </div>
+                  <pre className="overflow-x-auto p-4 font-mono text-xs leading-6 text-foreground">
+                    <code>{QUICKSTART_COMMANDS}</code>
+                  </pre>
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-border bg-muted/30 px-4 py-2 font-mono text-[11px] text-muted-foreground">
+                    <span className="inline-flex items-center gap-1.5">
+                      <CheckCircle2 className="size-3.5 text-[#34a853]" />
+                      Core API :8080
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <CheckCircle2 className="size-3.5 text-[#34a853]" />
+                      Console UI :4000
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <CheckCircle2 className="size-3.5 text-[#34a853]" />
+                      8 Seeded Roles + 3 OIDC Apps
+                    </span>
+                  </div>
+                </TabsContent>
+              </Tabs>
             </div>
           </div>
 
