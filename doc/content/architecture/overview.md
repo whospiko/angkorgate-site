@@ -1,0 +1,88 @@
+---
+title: System Architecture
+description: Monorepo topology, Core NestJS modules, Console portal workspaces, and database/cache architecture.
+order: 1
+---
+
+AngkorGate is structured as a modular monorepo combining the **Core IAM Engine**, **Admin Console & Account Portal**, **Official SDK Packages**, and **Reference Examples**.
+
+## Monorepo Layout
+
+@filetree
+angkorgate/
+  package.json  Root workspace orchestrator (setup, dev, build, test, lint, migrations)
+  docker-compose.example.yaml  Multi-service Docker Compose template
+  angkorgate-core/  NestJS 12 IAM Engine (port 8080)
+    src/
+      api-keys/  Scoped API keys (ag_live_ / ag_test_) & PII field projections
+      apps/  OIDC/OAuth 2.0 client registry & dual-secret rotation
+      audit/  Immutable audit trail interceptor & query endpoints
+      auth/  Local auth, refresh rotation, MFA, Passkeys, Passwordless, Step-Up, Sessions
+      cache/  Redis (ioredis) with automatic in-memory LRU fallback
+      common/  Filters, TransformInterceptor, RequestIdMiddleware, AppThrottlerGuard
+      config/  Environment & database configuration loader
+      customers/  Optional CRM module (profiles, contacts, duplicates, CSV, schemas)
+      database/  TypeORM data-source & 33 incremental migrations
+      employees/  Optional HR/Workforce module (staff, org chart, attendance, leaves)
+      notifications/  Mail (console/SMTP), SMS (console/Twilio/webhook), DevOutbox
+      oauth/  Social Identity Brokering (Google, GitHub, Discord, Microsoft, Telegram, Apple)
+      oidc/  OpenID Connect 1.0 & OAuth 2.0 Provider (oidc-provider v9)
+      rbac/  Roles, resource:action permissions, GRANT/REVOKE overrides, guards
+      scopes/  Dynamic OIDC scope-to-claim catalog
+      system/  First-time setup, branding CMS, runtime config (AES-256-GCM), maintenance
+      users/  User lifecycle, invites, lock/unlock, activate/deactivate, sessions
+      webhooks/  HMAC-SHA256 lifecycle webhooks with delivery logs & retries
+    test/  Unit tests, PostgreSQL e2e suite, SQLite & Postgres smoke tests
+  angkorgate-console/  Next.js 16 App Router Console & /account Portal (port 4000)
+    app/  App Router routes (/login, /setup, /dashboard, /account, /apps, /rbac, etc.)
+    components/  shadcn / Base UI primitives, AppSidebar, PortalHub, BrandLogo, SecretDisplayField
+    features/  Feature-sliced UI modules + Server Actions
+    lib/  API client, portal definitions, sidebar visibility, env helpers
+    middleware.ts  Route protection & transparent refresh-token rotation
+  packages/  Official SDKs (sdk, react, next, express, nestjs)
+  examples/  5 full-stack sample apps (next-js-fetch, next-sdk, nest-sdk, simple-todo-list*)
+  docs/  Reverse proxy & network policy reference guides
+@end
+
+## Runtime Request Topology
+
+```d2 title="AngkorGate Request Flow Across Clients, Console, Core, and Storage"
+direction: down
+
+Browser: "User Browser / Mobile App"
+Downstream: "Downstream Service (Next.js / Express / NestJS)"
+Console: "angkorgate-console (:4000) — Next.js 16 SSR & UI"
+Core: "angkorgate-core (:8080) — NestJS 12 + oidc-provider"
+DB: "PostgreSQL / SQLite"
+Cache: "Redis / In-Memory LRU"
+
+Browser -> Console: "UI & /login?interaction=uid"
+Browser -> Core: "OIDC /oidc/auth & WebAuthn"
+Downstream -> Core: "/oidc/token, /oidc/jwks, /oidc/me, x-api-key"
+Console -> Core: "Server Actions -> REST APIs"
+Core -> DB: "TypeORM Queries & Entities"
+Core -> Cache: "Token Families, Step-Up, Rate Limits"
+```
+
+## Core Design Patterns
+
+### Response Envelope & Serialization
+All Core API responses pass through `TransformInterceptor`, wrapping payloads in a consistent `{ success, statusCode, data }` structure. The Console's `apiClient` and `@angkorgate/sdk` automatically unwrap this envelope.
+
+### Dual Storage Engine (SQLite + PostgreSQL)
+- **Development (`DB_TYPE=sqlite`)**: Uses `better-sqlite3` (`./dev.sqlite` or `:memory:`). `DevBootstrapService` automatically creates tables and seeds roles, permissions, scopes, dev users, and sample OIDC clients on first boot.
+- **Production (`DB_TYPE=postgres`)**: Connects via `pg` and enforces schema state through 33 versioned TypeORM migrations (`npm run migration:run`).
+
+### Cache Abstraction with Graceful Fallback
+`CacheService` uses Redis (`ioredis`) when `REDIS_ENABLED=true` and automatically falls back to an in-memory LRU cache when Redis is disabled—preserving refresh token family tracking, ephemeral OAuth tickets (`60s` TTL), and Step-Up windows (`5m` TTL) across both modes.
+
+### Console Portal Workspaces
+`angkorgate-console` organizes administration into five role-aware workspaces (`angkorgate-console/lib/portals.ts`):
+
+| Portal Workspace | Key Routes | Visibility Control |
+| --- | --- | --- |
+| **Admin Center** | `/dashboard` | `allowedDashboardRoles` |
+| **Identity & Access** | `/users`, `/rbac`, `/apps`, `/oauth-providers`, `/oidc` | `sidebarGroupRoles` + RBAC permissions |
+| **Developer & API** | `/api-keys`, `/webhooks`, `/docs`, `/api-explorer` | `sidebarGroupRoles` + RBAC permissions |
+| **Operations & Governance** | `/audit`, `/settings/content`, `/settings/environment`, `/settings/dev-inbox`, `/system/health`, `/system/cache` | `sidebarGroupRoles` + RBAC permissions |
+| **HR & Workforce** | `/employees`, `/attendance` | Shown only when `enableErpHrModules` is enabled |

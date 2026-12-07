@@ -1,0 +1,40 @@
+- label: Home
+  link: /
+- label: Getting Started
+  items:
+    - label: Overview & Highlights
+      link: /getting-started/overview/
+    - label: Quickstart (5-Minute Setup)
+      link: /getting-started/quickstart/
+- label: Architecture & Core Concepts
+  items:
+    - label: System Architecture
+      link: /architecture/overview/
+    - label: OIDC, Passkeys & Step-Up Auth
+      link: /architecture/oidc-and-auth/
+    - label: RBAC, API Keys & Webhooks
+      link: /architecture/rbac-and-security/
+- label: Installation & Configuration
+  items:
+    - label: Core & Console Setup
+      link: /installation/core-and-console/
+    - label: Environment & Runtime Config
+      link: /installation/environment-and-runtime/
+    - label: Docker Compose & Production
+      link: /installation/docker-compose/
+    - label: Keycloak Migration & Hardening
+      link: /installation/production-and-migration/
+- label: Guides & Tutorials
+  items:
+    - label: Official SDKs & Packages
+      link: /guides/sdk-packages/
+    - label: Account Portal & Passwordless
+      link: /guides/auth-and-account-portal/
+    - label: REST API, Swagger & Audit
+      link: /guides/api-and-audit/
+    - label: Reference Examples & Testing
+      link: /guides/examples/
+    - label: Nginx & Cloudflare Reverse Proxy
+      link: /guides/reverse-proxy/
+    - label: Attendance Network Policies
+      link: /guides/network-policies/

@@ -1,0 +1,119 @@
+---
+title: Core & Console Setup
+description: Configure environment variables, SQLite vs PostgreSQL databases, Redis caching, WebAuthn origins, runtime settings, and White-Label CMS.
+order: 1
+---
+
+AngkorGate consists of two primary applications configured via `.env` files (auto-scaffolded from `.env.example` when you run `npm run setup`) plus live runtime configuration stored encrypted in the database.
+
+## Environment Files
+
+@tabs
+[Core (angkorgate-core/.env)]
+```env {title="angkorgate-core/.env.example"}
+# Server & URLs
+NODE_ENV=development
+PORT=8080
+APP_WEB_URL=http://localhost:4000
+CONSOLE_URL=http://localhost:4000
+
+# Database (sqlite for local dev, postgres for production)
+DB_TYPE=sqlite
+DB_SQLITE_DATABASE=./dev.sqlite
+DB_LOGGING=false
+
+# PostgreSQL (used when DB_TYPE=postgres)
+# DB_HOST=localhost
+# DB_PORT=5432
+# DB_USERNAME=angkorgate
+# DB_PASSWORD=change_me_in_production
+# DB_NAME=angkorgate
+
+# Redis Cache & Distributed Sessions (optional in local dev)
+REDIS_ENABLED=false
+REDIS_HOST=localhost
+REDIS_PORT=6379
+# REDIS_PASSWORD=
+REDIS_DB=0
+REDIS_KEY_PREFIX=angkorgate:
+REDIS_DEFAULT_TTL=300
+
+# JWT & Encryption Secrets (auto-generated 64-char hex by npm run setup)
+JWT_ACCESS_SECRET=<64-char-hex>
+JWT_REFRESH_SECRET=<64-char-hex>
+JWT_ACCESS_TTL=3600s
+JWT_REFRESH_TTL=180d
+MFA_ENCRYPTION_KEY=<64-char-hex>
+
+# OIDC Provider
+OIDC_ISSUER=http://localhost:8080/oidc
+# OIDC_PRIVATE_KEY=
+# OIDC_JWKS=
+
+# WebAuthn / Passkeys
+WEBAUTHN_RP_NAME=AngkorGate
+WEBAUTHN_RP_ID=localhost
+WEBAUTHN_ORIGINS=http://localhost:4000,http://localhost:3000,http://localhost:8080,http://127.0.0.1:4000,http://127.0.0.1:3000
+
+# Passwordless (Magic Link & OTP)
+PASSWORDLESS_MAGIC_LINK_TTL_MINUTES=15
+PASSWORDLESS_OTP_TTL_MINUTES=10
+PASSWORDLESS_COOLDOWN_SECONDS=60
+PASSWORDLESS_MAX_OTP_ATTEMPTS=5
+PASSWORDLESS_AUTO_REGISTER=false
+```
+
+[Console (angkorgate-console/.env)]
+```env {title="angkorgate-console/.env.example"}
+CORE_API_URL=http://localhost:8080
+NEXT_PUBLIC_CORE_API_URL=http://localhost:8080
+NEXT_PUBLIC_CONSOLE_URL=http://localhost:4000
+```
+@end
+
+### Console Environment Variables Explained
+- **`CORE_API_URL`**: Server-side Core API URL used by Next.js Server Actions and Route Handlers (for example, `http://angkorgate-core:8080` inside Docker).
+- **`NEXT_PUBLIC_CORE_API_URL`**: Browser-facing Core API URL used for OAuth initiation and client redirects.
+- **`NEXT_PUBLIC_CONSOLE_URL`**: Public base URL of `angkorgate-console` used for post-auth redirects (ideal for custom ports, reverse proxies, or tunnels).
+
+@note{type="important" title="Keep APP_WEB_URL, CONSOLE_URL, and WEBAUTHN_ORIGINS aligned"}
+Whenever you change the Console domain or port, update `APP_WEB_URL`, `CONSOLE_URL`, and `WEBAUTHN_ORIGINS` (plus `WEBAUTHN_RP_ID` for production hostnames) in `angkorgate-core/.env`, and `NEXT_PUBLIC_CONSOLE_URL` in `angkorgate-console/.env`.
+@end
+
+## Database Modes & Migrations
+
+@tabs
+[SQLite (Local Dev)]
+SQLite requires zero external services:
+1. Keep `DB_TYPE=sqlite` and `DB_SQLITE_DATABASE=./dev.sqlite` (or `:memory:` for ephemeral tests).
+2. Start Core with `npm run dev` (or `npm run dev:core`).
+3. `DevBootstrapService` automatically creates tables and seeds roles, permissions, scopes, dev accounts, and sample OIDC clients.
+
+[PostgreSQL (Production)]
+For production deployments with PostgreSQL 15/16+:
+1. Set `DB_TYPE=postgres` and configure `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, and `DB_NAME`.
+2. Run TypeORM migrations from the `angkorgate/` root:
+
+@terminal{title="Run PostgreSQL migrations" frame="macos" prompt="$" comment="#"}
+$ npm run migration:run
+@end
+
+3. Start Core and Console (`npm run dev:postgres` for dev, or `npm run build && npm run start` for production).
+4. Visit `/setup` in the Console to complete the first-time administrator onboarding wizard.
+@end
+
+## Live Runtime Configuration & White-Label CMS
+
+Beyond `.env`, administrators can configure operational settings directly from the Console without restarts:
+
+### Settings → Environment (`/settings/environment`)
+- Live-configurable **JWT & OIDC token lifetimes** (`3600s` access/ID, `180d` refresh by default)
+- **SMTP Mail** (`MAIL_PROVIDER`, host, port, credentials) and **SMS** (`twilio` or `webhook`)
+- **WebAuthn Passkeys** and **Passwordless** (`PASSWORDLESS_MAGIC_LINK_TTL_MINUTES`, `PASSWORDLESS_OTP_TTL_MINUTES`, `PASSWORDLESS_COOLDOWN_SECONDS`, `PASSWORDLESS_MAX_OTP_ATTEMPTS`, `PASSWORDLESS_AUTO_REGISTER`)
+- **Maintenance Mode** (`MaintenanceMiddleware` pauses public signups and OIDC/OAuth flows with HTTP `503` while keeping Admin Console access open)
+- Sensitive values are encrypted at rest with **AES-256-GCM** and require a 5-minute Step-Up check to reveal.
+
+### Settings → Content Management (`/settings/content`)
+- **White-Label Branding**: Customize `appName`, `appDescription`, `organizationName`, `logoUrl`, `faviconUrl`, `supportEmail`, `footerText`, and CMS-driven `/terms` and `/privacy` legal pages.
+- **Pure-IAM vs ERP & HR Mode**: Toggle `enableErpHrModules` (`Enable ERP & HR Modules`) to hide **Directory** and **HR & Workforce** menus for lean SSO/OIDC deployments, or enable them for full workforce management.
+- **Role Governance**: Manage `allowedDashboardRoles` and `sidebarGroupRoles`.
