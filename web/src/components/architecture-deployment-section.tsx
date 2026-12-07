@@ -1,0 +1,169 @@
+import Image from "next/image";
+import { Database, ServerCog, ShieldAlert } from "lucide-react";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+const FAQS = [
+  {
+    q: "Is AngkorGate multi-tenant?",
+    a: "No. AngkorGate is intentionally designed as a focused, single-tenant IAM gateway. Multi-tenancy is explicitly listed as a non-feature so your roles, OIDC scopes, branding CMS, and security policies remain clean and predictable.",
+  },
+  {
+    q: "Do I need PostgreSQL or Redis just to evaluate locally?",
+    a: "No. In default SQLite mode (DB_TYPE=sqlite, REDIS_ENABLED=false), DevBootstrapService automatically creates the schema, seeds 8 role accounts, 19 permissions, 9 OIDC scopes, and 3 OIDC apps (clinic-app, angkorgate-console, demo-app), while caching falls back to an in-memory LRU store.",
+  },
+  {
+    q: "How does AngkorGate handle RSA keys for OIDC RS256 signing?",
+    a: "If OIDC_PRIVATE_KEY and OIDC_JWKS are omitted, angkorgate-core automatically generates a 2048-bit RSA key pair on startup at angkorgate-core/oidc-keys/private.pem and serves the public keys at /oidc/jwks.",
+  },
+  {
+    q: "How do I test Magic Links and OTPs locally without SMTP or Twilio?",
+    a: "When Mail/SMS providers are in console mode, AngkorGate's DevOutboxService captures generated emails, Magic Links, and 6-digit OTPs so you can inspect them directly in Console under Settings → Dev Outbox (/settings/dev-inbox).",
+  },
+  {
+    q: "Can I hide the HR & Workforce modules for a pure SSO deployment?",
+    a: "Yes. Toggle Enable ERP & HR Modules (enableErpHrModules) in Settings → Content Management (/settings/content) to switch cleanly between a lean IAM/OIDC gateway and the full Staff Directory, Attendance, and CRM suite.",
+  },
+];
+
+export function ArchitectureDeploymentSection() {
+  return (
+    <section
+      id="architecture"
+      className="scroll-mt-20 border-b border-[#e8eaed] bg-[var(--surface-grey)] py-16 sm:py-24 dark:border-border"
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[708px] space-y-3 text-center">
+          <h2 className="text-3xl font-normal tracking-tight text-foreground sm:text-4xl">
+            Zero-trust token lifecycle &amp; deployment
+          </h2>
+          <p className="text-base leading-relaxed text-muted-foreground">
+            From zero-config SQLite local development to PostgreSQL 16 and Redis
+            7 behind Nginx and Cloudflare Full (Strict) TLS.
+          </p>
+        </div>
+
+        {/* Visual Step-Up & Token Rotation Flow */}
+        <div className="mt-10 overflow-hidden rounded-[8px] border border-border bg-[#202124] p-3 sm:p-5">
+          <div className="relative aspect-[1200/520] w-full overflow-hidden rounded-[6px]">
+            <Image
+              src="/images/oidc-stepup-flow.svg"
+              alt="AngkorGate OIDC PKCE, RS256 JWKS, Refresh Token Family Reuse Detection, and 5-minute Step-Up Sudo Flow"
+              fill
+              loading="eager"
+              className="object-contain"
+            />
+          </div>
+        </div>
+
+        {/* Deployment Comparison */}
+        <div className="mt-10 grid gap-6 md:grid-cols-3">
+          <Card className="osg-card-hover rounded-[8px] border border-border bg-background shadow-none">
+            <CardHeader className="space-y-2">
+              <div className="inline-flex size-9 items-center justify-center rounded-[6px] border border-[#ceead6] bg-[#e6f4ea] text-[#137333] dark:border-[#255538] dark:bg-[#193b27] dark:text-[#81c995]">
+                <Database className="size-4" />
+              </div>
+              <CardTitle className="text-base font-medium">
+                Zero-Config SQLite Dev
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2 text-xs leading-relaxed text-muted-foreground">
+              <p>
+                Run <code className="font-mono text-foreground">npm run dev</code>{" "}
+                to launch Core (<code className="font-mono">:8080</code>) and
+                Console (<code className="font-mono">:4000</code>) against{" "}
+                <code className="font-mono">./dev.sqlite</code>.
+              </p>
+              <p>
+                Reset cleanly anytime with{" "}
+                <code className="font-mono text-foreground">
+                  npm run migrate:fresh
+                </code>{" "}
+                and verify everything with{" "}
+                <code className="font-mono text-foreground">
+                  npm run smoke:sqlite
+                </code>
+                .
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="osg-card-hover rounded-[8px] border border-border bg-background shadow-none">
+            <CardHeader className="space-y-2">
+              <div className="inline-flex size-9 items-center justify-center rounded-[6px] border border-[#d2e3fc] bg-[#e8f0fe] text-[#1967d2] dark:border-[#2c4c7a] dark:bg-[#1e3a5f] dark:text-[#8ab4f8]">
+                <ServerCog className="size-4" />
+              </div>
+              <CardTitle className="text-base font-medium">
+                PostgreSQL 16 &amp; Redis 7
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2 text-xs leading-relaxed text-muted-foreground">
+              <p>
+                Switch <code className="font-mono text-foreground">DB_TYPE=postgres</code>{" "}
+                across 33 TypeORM migrations and set{" "}
+                <code className="font-mono text-foreground">REDIS_ENABLED=true</code>{" "}
+                for distributed refresh families and step-up sudo TTLs.
+              </p>
+              <p>
+                Runtime secrets stored in DB are encrypted at rest using{" "}
+                <code className="font-mono text-foreground">AES-256-GCM</code>.
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="osg-card-hover rounded-[8px] border border-border bg-background shadow-none">
+            <CardHeader className="space-y-2">
+              <div className="inline-flex size-9 items-center justify-center rounded-[6px] border border-[#feefc3] bg-[#fef7e0] text-[#b06000] dark:border-[#594822] dark:bg-[#3d3116] dark:text-[#fdd663]">
+                <ShieldAlert className="size-4" />
+              </div>
+              <CardTitle className="text-base font-medium">
+                Nginx + Cloudflare Single Origin
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2 text-xs leading-relaxed text-muted-foreground">
+              <p>
+                Route <code className="font-mono text-foreground">/oidc/</code>,{" "}
+                <code className="font-mono text-foreground">/api/</code>, and{" "}
+                <code className="font-mono text-foreground">/.well-known/</code>{" "}
+                to Core (<code className="font-mono">:8080</code>) and{" "}
+                <code className="font-mono text-foreground">/</code> to Console
+                with <code className="font-mono">oidc.proxy = true</code>.
+              </p>
+              <p>
+                Eliminates cross-origin cookie/CORS issues behind{" "}
+                <code className="font-mono text-foreground">
+                  OIDC_ISSUER=https://your-domain/oidc
+                </code>
+                .
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Technical FAQ Accordion */}
+        <div className="mx-auto mt-14 max-w-3xl">
+          <h3 className="mb-4 text-center text-xl font-medium tracking-tight text-foreground">
+            Architecture &amp; Operations FAQ
+          </h3>
+          <Accordion className="rounded-[8px] border border-border bg-background px-5">
+            {FAQS.map((item, idx) => (
+              <AccordionItem key={item.q} value={`faq-${idx}`}>
+                <AccordionTrigger className="text-left text-sm font-medium">
+                  {item.q}
+                </AccordionTrigger>
+                <AccordionContent className="text-sm leading-relaxed text-muted-foreground">
+                  {item.a}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
+      </div>
+    </section>
+  );
+}

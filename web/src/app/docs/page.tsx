@@ -1,0 +1,275 @@
+import Link from "next/link";
+import {
+  ArrowLeft,
+  BookOpen,
+  ExternalLink,
+  Server,
+  Shield,
+  Terminal,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
+import { CopyButton } from "@/components/copy-button";
+import {
+  DEV_ACCOUNTS,
+  QUICKSTART_COMMANDS,
+  REPO_URL,
+} from "@/lib/angkorgate-data";
+
+export const metadata = {
+  title: "Documentation Hub",
+  description:
+    "Quickstart commands, seeded dev accounts, environment variables, SDK index, and M-Press documentation portal for AngkorGate IAM.",
+};
+
+const MPRESS_DOCS_URL =
+  process.env.NEXT_PUBLIC_DOCS_URL || "http://localhost:4173";
+
+const CORE_ENV_SNIPPET = `NODE_ENV=development
+PORT=8080
+APP_WEB_URL=http://localhost:4000
+CONSOLE_URL=http://localhost:4000
+DB_TYPE=sqlite
+DB_SQLITE_DATABASE=./dev.sqlite
+REDIS_ENABLED=false
+JWT_ACCESS_TTL=3600s
+JWT_REFRESH_TTL=180d
+OIDC_ISSUER=http://localhost:8080/oidc`;
+
+const CONSOLE_ENV_SNIPPET = `CORE_API_URL=http://localhost:8080
+NEXT_PUBLIC_CORE_API_URL=http://localhost:8080
+NEXT_PUBLIC_CONSOLE_URL=http://localhost:4000`;
+
+export default function DocsHubPage() {
+  return (
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <SiteHeader />
+      <main className="flex-1">
+        {/* Top grey header band */}
+        <section className="border-b border-[#e8eaed] bg-[var(--surface-grey)] py-12 sm:py-16 dark:border-border">
+          <div className="mx-auto max-w-5xl space-y-5 px-4 sm:px-6 lg:px-8">
+            <Button
+              variant="ghost"
+              size="sm"
+              render={<Link href="/" />}
+              className="gap-1.5 rounded-[4px] px-2 text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="size-4" />
+              Back to Overview
+            </Button>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge className="rounded-[4px] bg-accent font-mono text-xs text-primary hover:bg-accent">
+                AngkorGate Docs Hub
+              </Badge>
+              <Badge variant="outline" className="rounded-[4px] bg-background font-mono text-xs">
+                Core :8080 • Console :4000
+              </Badge>
+              <a
+                href={REPO_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 rounded-[4px] border border-border bg-background px-2.5 py-0.5 font-mono text-xs text-primary hover:bg-accent"
+              >
+                github.com/whospiko/angkorgate
+                <ExternalLink className="size-3" />
+              </a>
+            </div>
+
+            <h1 className="text-3xl font-normal tracking-tight text-foreground sm:text-4xl">
+              AngkorGate Developer Documentation
+            </h1>
+            <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">
+              Launch the dedicated M-Press documentation site or reference the
+              verified quickstart, environment config, and seeded SQLite dev
+              accounts below.
+            </p>
+
+            {/* 3 Portal Cards */}
+            <div className="grid gap-4 pt-2 md:grid-cols-3">
+              <Card className="osg-card-hover overflow-hidden rounded-[8px] border border-border bg-background shadow-none">
+                <div className="flex h-16 items-center gap-2.5 border-b border-border/60 bg-[#e8f0fe] px-5 dark:bg-[#1e3a5f]">
+                  <BookOpen className="size-5 text-[#1a73e8] dark:text-[#8ab4f8]" />
+                  <span className="font-mono text-xs font-medium text-[#1967d2] dark:text-[#8ab4f8]">
+                    M-Press Site
+                  </span>
+                </div>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-base font-medium">
+                    M-Press Documentation
+                  </CardTitle>
+                  <CardDescription className="text-xs leading-relaxed">
+                    Structured guides, tutorials, SDK references, and search
+                    built with M-Press in{" "}
+                    <code className="font-mono">angkorgate-site/doc</code>.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-2.5">
+                  <a
+                    href={MPRESS_DOCS_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-[4px] bg-primary px-3 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+                  >
+                    Open M-Press Docs
+                    <ExternalLink className="size-3.5" />
+                  </a>
+                  <p className="font-mono text-[11px] text-muted-foreground">
+                    Serve locally: <code>cd doc &amp;&amp; mpress dev --port 4173</code>
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card className="osg-card-hover overflow-hidden rounded-[8px] border border-border bg-background shadow-none">
+                <div className="flex h-16 items-center gap-2.5 border-b border-border/60 bg-[#e6f4ea] px-5 dark:bg-[#193b27]">
+                  <Server className="size-5 text-[#137333] dark:text-[#81c995]" />
+                  <span className="font-mono text-xs font-medium text-[#137333] dark:text-[#81c995]">
+                    Console Docs
+                  </span>
+                </div>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-base font-medium">
+                    Built-In Console Docs
+                  </CardTitle>
+                  <CardDescription className="text-xs leading-relaxed">
+                    Interactive OIDC debugger links, troubleshooting matrix, and
+                    playbook served by{" "}
+                    <code className="font-mono">angkorgate-console</code>.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="rounded-[6px] border border-border bg-muted/50 px-3 py-2 font-mono text-xs text-foreground">
+                    http://localhost:4000/docs
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card className="osg-card-hover overflow-hidden rounded-[8px] border border-border bg-background shadow-none">
+                <div className="flex h-16 items-center gap-2.5 border-b border-border/60 bg-[#fef7e0] px-5 dark:bg-[#3d3116]">
+                  <Shield className="size-5 text-[#b06000] dark:text-[#fdd663]" />
+                  <span className="font-mono text-xs font-medium text-[#b06000] dark:text-[#fdd663]">
+                    OpenAPI &amp; OIDC
+                  </span>
+                </div>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-base font-medium">
+                    Swagger &amp; Discovery
+                  </CardTitle>
+                  <CardDescription className="text-xs leading-relaxed">
+                    OpenAPI 3.0 spec with auto-auth in Core and standard OIDC
+                    discovery metadata.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-1.5 font-mono text-[11px] text-muted-foreground">
+                  <p>http://localhost:8080/api</p>
+                  <p>http://localhost:8080/api-json</p>
+                  <p>http://localhost:8080/oidc/.well-known/openid-configuration</p>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </section>
+
+        {/* Reference Sections on white band */}
+        <section className="bg-background py-12 sm:py-16">
+          <div className="mx-auto max-w-5xl space-y-12 px-4 sm:px-6 lg:px-8">
+            {/* Quickstart */}
+            <div id="quickstart" className="scroll-mt-24 space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="flex items-center gap-2 text-2xl font-normal tracking-tight">
+                  <Terminal className="size-5 text-primary" />
+                  1. Local Quickstart (SQLite Dev Mode)
+                </h2>
+                <CopyButton value={QUICKSTART_COMMANDS} label="Copy commands" />
+              </div>
+              <pre className="overflow-x-auto rounded-[8px] border border-border bg-[var(--surface-grey)] p-4 font-mono text-xs leading-6 text-foreground">
+                <code>{QUICKSTART_COMMANDS}</code>
+              </pre>
+            </div>
+
+            {/* Seeded Dev Accounts */}
+            <div id="dev-accounts" className="scroll-mt-24 space-y-4">
+              <div className="space-y-1">
+                <h2 className="text-2xl font-normal tracking-tight">
+                  2. Default Dev Accounts (SQLite Boot)
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  First SQLite boot seeds all 8 system roles with default password{" "}
+                  <code className="rounded-[4px] bg-muted px-1.5 py-0.5 font-mono text-foreground">
+                    admin1234
+                  </code>{" "}
+                  plus 3 OIDC clients (<code className="font-mono">clinic-app</code>,{" "}
+                  <code className="font-mono">angkorgate-console</code>,{" "}
+                  <code className="font-mono">demo-app</code>).
+                </p>
+              </div>
+              <div className="overflow-x-auto rounded-[8px] border border-border bg-background">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-border bg-[var(--surface-grey)] font-mono text-muted-foreground">
+                    <tr>
+                      <th className="px-4 py-3">Role</th>
+                      <th className="px-4 py-3">Email</th>
+                      <th className="px-4 py-3">Capabilities</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/80">
+                    {DEV_ACCOUNTS.map((acc) => (
+                      <tr key={acc.role} className="hover:bg-muted/30">
+                        <td className="px-4 py-2.5 font-mono font-medium text-primary">
+                          {acc.role}
+                        </td>
+                        <td className="px-4 py-2.5 font-mono text-foreground">
+                          {acc.email}
+                        </td>
+                        <td className="px-4 py-2.5 text-muted-foreground">
+                          {acc.access}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Environment Variables & Deployment */}
+            <div id="deployment" className="scroll-mt-24 space-y-4">
+              <h2 className="text-2xl font-normal tracking-tight">
+                3. Environment Variables &amp; Reverse Proxy
+              </h2>
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="overflow-hidden rounded-[8px] border border-border bg-background">
+                  <div className="flex items-center justify-between border-b border-border bg-[var(--surface-grey)] px-4 py-2 font-mono text-xs text-muted-foreground">
+                    <span>angkorgate-core/.env</span>
+                    <CopyButton value={CORE_ENV_SNIPPET} label="Copy" />
+                  </div>
+                  <pre className="overflow-x-auto p-4 font-mono text-xs leading-6">
+                    <code>{CORE_ENV_SNIPPET}</code>
+                  </pre>
+                </div>
+                <div className="overflow-hidden rounded-[8px] border border-border bg-background">
+                  <div className="flex items-center justify-between border-b border-border bg-[var(--surface-grey)] px-4 py-2 font-mono text-xs text-muted-foreground">
+                    <span>angkorgate-console/.env</span>
+                    <CopyButton value={CONSOLE_ENV_SNIPPET} label="Copy" />
+                  </div>
+                  <pre className="overflow-x-auto p-4 font-mono text-xs leading-6">
+                    <code>{CONSOLE_ENV_SNIPPET}</code>
+                  </pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}

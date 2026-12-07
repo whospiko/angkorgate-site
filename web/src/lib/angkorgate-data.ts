@@ -1,0 +1,526 @@
+export interface FeatureItem {
+  id: string;
+  badge: string;
+  title: string;
+  description: string;
+  bullets: string[];
+  accent: "indigo" | "emerald" | "amber" | "sky" | "violet" | "rose";
+}
+
+export interface GalleryItem {
+  id: string;
+  label: string;
+  title: string;
+  route: string;
+  image: string;
+  alt: string;
+  summary: string;
+  highlights: string[];
+}
+
+export interface SdkTabItem {
+  id: string;
+  packageName: string;
+  framework: string;
+  installCmd: string;
+  tagline: string;
+  highlights: string[];
+  filename: string;
+  code: string;
+}
+
+export interface ComparisonRow {
+  capability: string;
+  angkorgate: string;
+  keycloak: string;
+  saas: string;
+  diy: string;
+}
+
+export const REPO_URL = "https://github.com/whospiko/angkorgate";
+export const REPO_GIT_URL = "https://github.com/whospiko/angkorgate.git";
+
+export const QUICKSTART_COMMANDS = `git clone https://github.com/whospiko/angkorgate.git && cd angkorgate
+
+# Generates 64-char hex JWT/MFA secrets & installs Core, Console, and SDKs
+npm run setup
+
+# Boot Core (:8080) + Console (:4000) in zero-config SQLite dev mode
+npm run dev`;
+
+export const FEATURE_HIGHLIGHTS: FeatureItem[] = [
+  {
+    id: "oidc",
+    badge: "OIDC 1.0 & OAuth 2.0",
+    title: "Standards-Compliant Identity Engine",
+    description:
+      "Powered by oidc-provider v9 with RS256 JWKS, auto-generated 2048-bit RSA keys, PKCE (RFC 7636), Client Credentials (M2M), Introspection (RFC 7662), and Revocation (RFC 7009).",
+    bullets: [
+      "Discovery at /.well-known/openid-configuration",
+      "Google-aligned TTLs: 3600s Access/ID & 180d Refresh",
+      "1-click Keycloak JSON Client Import & Export",
+    ],
+    accent: "indigo",
+  },
+  {
+    id: "passkeys",
+    badge: "Passkeys & Passwordless",
+    title: "WebAuthn, TOTP MFA & Magic Links",
+    description:
+      "First-class Touch ID, Face ID, and security key passkeys via @simplewebauthn, plus TOTP 2FA with 10 single-use backup codes, Magic Links, and Email/SMS OTP.",
+    bullets: [
+      "Built-in Dev Outbox (/settings/dev-inbox) for local OTP testing",
+      "Refresh Token Rotation with family reuse detection",
+      "5-attempt brute-force lockout & 5/min login throttling",
+    ],
+    accent: "emerald",
+  },
+  {
+    id: "step-up",
+    badge: "5-Min Step-Up Sudo",
+    title: "Masked Secrets & Zero-Downtime Rotation",
+    description:
+      "Client secrets, OAuth credentials, and 24 AES-256-GCM runtime configs stay masked (••••••••) behind an audited 5-minute Step-Up window supporting Passkey, Password, TOTP, or Email OTP.",
+    bullets: [
+      "Dual-Secret Rotation with 1h, 12h, 24h, or 7d grace windows",
+      "Dynamic OAuth hot-reload without restarting Core",
+      "Live Runtime Config editing & Maintenance Mode",
+    ],
+    accent: "amber",
+  },
+  {
+    id: "rbac",
+    badge: "Granular RBAC",
+    title: "Roles, Permissions & Per-User Overrides",
+    description:
+      "Ships with 8 system roles and 19 resource:action permissions plus explicit GRANT and REVOKE user exceptions computed dynamically across API guards and Console UI.",
+    bullets: [
+      "SUPER_ADMIN, ADMIN, DEVELOPER, MANAGER, HR, ACCOUNTING, RECEPTIONIST, CUSTOMER",
+      "Configurable allowedDashboardRoles & sidebarGroupRoles",
+      "Server-side NestJS & Next.js route guards",
+    ],
+    accent: "violet",
+  },
+  {
+    id: "apikeys",
+    badge: "API Keys & Webhooks",
+    title: "Scoped Machine Keys & HMAC Events",
+    description:
+      "Issue SHA-256 hashed ag_live_ and ag_test_ keys with per-resource HTTP method matrices, field-level PII projections, rate limits, and HMAC-SHA256 signed lifecycle webhooks.",
+    bullets: [
+      "Withhold PII fields like phone, nationalId, or address per key",
+      "10 signed events (employee.*, leave.*, attendance.*, customer.created)",
+      "Delivery history, test pings & one-click retries",
+    ],
+    accent: "sky",
+  },
+  {
+    id: "social-cms",
+    badge: "6 Providers & White-Label",
+    title: "Social Identity Hub & Pure-IAM Toggle",
+    description:
+      "Broker Google, GitHub, Discord, Microsoft Entra ID, Telegram, and Apple into standard AngkorGate OIDC tokens. Toggle enableErpHrModules to run pure IAM or unlock HR & CRM.",
+    bullets: [
+      "Single-origin Nginx + Cloudflare proxy ready (oidc.proxy = true)",
+      "White-label branding, logo, /terms, and /privacy CMS",
+      "Global Cmd+K Command Palette & /account self-service portal",
+    ],
+    accent: "rose",
+  },
+];
+
+export const CONSOLE_GALLERY: GalleryItem[] = [
+  {
+    id: "dashboard",
+    label: "Admin Center",
+    title: "Unified Portal Hub & Live Operations Overview",
+    route: "/dashboard",
+    image: "/images/console-dashboard.png",
+    alt: "AngkorGate Admin Center dashboard showing Portal Hub cards, live client app metrics, and navigation sidebar",
+    summary:
+      "Five role-filtered portals — Admin Center, Identity & Access, Developer & API, Operations & Governance, and optional HR & Workforce — paired with a global Cmd+K launcher.",
+    highlights: [
+      "Live Core API status & OIDC engine indicators",
+      "Role-filtered Portal Hub cards & sidebar groups",
+      "Cmd+K search across users, apps & quick actions",
+    ],
+  },
+  {
+    id: "apps",
+    label: "OIDC Clients",
+    title: "Client Application Registry & Dual-Secret Rotation",
+    route: "/apps",
+    image: "/images/console-apps.png",
+    alt: "AngkorGate Client Applications page listing Public SPA and Confidential OIDC clients with PKCE and M2M badges",
+    summary:
+      "Register Public SPAs (PKCE) or Confidential M2M clients in a 4-step wizard, import/export Keycloak JSON, simulate regex redirect URIs, and rotate secrets without downtime.",
+    highlights: [
+      "Pre-seeded angkorgate-console, clinic-app & demo-app",
+      "Expiring secondary secrets (1h–7d grace periods)",
+      "Built-in multi-framework SDK snippet generator",
+    ],
+  },
+  {
+    id: "oidc-discovery",
+    label: "OIDC Discovery",
+    title: "Live OpenID Discovery & RS256 JWKS Inspector",
+    route: "/oidc/discovery",
+    image: "/images/console-oidc-discovery.png",
+    alt: "AngkorGate OpenID Discovery view showing published issuer, token, JWKS endpoints, supported scopes, and RS256 public key",
+    summary:
+      "Inspect published OIDC metadata endpoints, supported scopes (openid, roles, permissions, erp:customer, hr:employee), PKCE S256 capabilities, and active RS256 JWKS keys.",
+    highlights: [
+      "One-click copy for Issuer, Token & JWKS URIs",
+      "Auto-generated 2048-bit RSA key (angkorgate-key-1)",
+      "Custom roles & permissions claim namespaces",
+    ],
+  },
+  {
+    id: "rbac",
+    label: "RBAC Matrix",
+    title: "Roles, 19 Resource Permissions & User Overrides",
+    route: "/rbac",
+    image: "/images/console-rbac.png",
+    alt: "AngkorGate Roles and Permissions RBAC view showing 8 default system roles and 19 resource:action permissions",
+    summary:
+      "Manage system and custom roles, toggle granular resource:action permissions, and apply per-user GRANT or REVOKE overrides without duplicating roles.",
+    highlights: [
+      "8 seeded roles from SUPER_ADMIN to CUSTOMER",
+      "Effective formula: (Role Perms + Grants) - Revocations",
+      "Embedded directly in OIDC roles & permissions scopes",
+    ],
+  },
+  {
+    id: "api-keys",
+    label: "API Keys",
+    title: "Scoped Machine Keys & PII Field Projections",
+    route: "/api-keys",
+    image: "/images/console-api-keys.png",
+    alt: "AngkorGate API Keys and Integrations page showing SHA-256 hashed ag_live_ key, method policies, and field projections",
+    summary:
+      "Generate ag_live_ or ag_test_ keys with strict HTTP method matrices per resource, field-level PII redaction, per-key rate limits, and live handshake metrics.",
+    highlights: [
+      "SHA-256 hashed at rest with one-time secret display",
+      "Per-resource GET/POST/PATCH/DELETE method matrix",
+      "Granular field projections (e.g., 5 allowed fields)",
+    ],
+  },
+  {
+    id: "environment",
+    label: "Runtime Config",
+    title: "24 Live Runtime Keys with AES-256-GCM Encryption",
+    route: "/settings/environment",
+    image: "/images/console-environment.png",
+    alt: "AngkorGate Environment and Providers page with Email SMTP, SMS Gateway, Passwordless, Passkeys, Session JWT, and System tabs",
+    summary:
+      "Edit SMTP, Twilio/Webhook SMS, Passwordless TTLs, WebAuthn origins, JWT/OIDC token lifetimes, and Maintenance Mode in real time without restarting Core.",
+    highlights: [
+      "6 categories covering 24 runtime configuration keys",
+      "Secrets encrypted at rest via AES-256-GCM",
+      "Gated behind 5-minute Step-Up Sudo reveal",
+    ],
+  },
+  {
+    id: "content-cms",
+    label: "White-Label CMS",
+    title: "Live Branding Preview & Pure-IAM Mode Toggle",
+    route: "/settings/content",
+    image: "/images/console-content-cms.png",
+    alt: "AngkorGate Content Management and Branding screen with Live Brand Preview and authorized dashboard roles",
+    summary:
+      "Customize application identity, logo, support email, legal pages, allowed console roles, and toggle enableErpHrModules for pure-IAM vs full HR/CRM deployments.",
+    highlights: [
+      "Real-time sidebar & login screen brand preview",
+      "Granular allowedDashboardRoles & sidebarGroupRoles",
+      "Built-in enableErpHrModules pure-SSO toggle",
+    ],
+  },
+  {
+    id: "login",
+    label: "Unified Login",
+    title: "Password, Passkeys, Magic Link & Social SSO",
+    route: "/login",
+    image: "/images/console-login.png",
+    alt: "AngkorGate unified login page supporting email/password, WebAuthn Passkeys, and Magic Link or OTP authentication",
+    summary:
+      "White-label sign-in screen supporting email/phone + password, Touch ID / Face ID WebAuthn passkeys, Magic Link / 6-digit OTP, and 6 social OAuth providers.",
+    highlights: [
+      "Handles both direct Console auth and OIDC interactions",
+      "Custom branding, logo, /terms & /privacy CMS links",
+      "Seamless single-use ticket handoff for OAuth logins",
+    ],
+  },
+  {
+    id: "topology",
+    label: "Architecture",
+    title: "Single-Tenant Gateway & Storage Topology",
+    route: "Core :8080 • Console :4000",
+    image: "/images/architecture-topology.svg",
+    alt: "AngkorGate system topology diagram connecting SDKs and Edge Proxy to Next.js Console, NestJS Core, SQLite/PostgreSQL, and Redis",
+    summary:
+      "Zero-config SQLite + in-memory cache out of the box, scaling cleanly to PostgreSQL 16 (33 migrations), Redis 7, and single-origin Nginx + Cloudflare termination.",
+    highlights: [
+      "Core NestJS 12 engine on :8080, Console Next.js 16 on :4000",
+      "Automatic in-memory LRU fallback when Redis is off",
+      "Single-origin Nginx routing eliminates CORS friction",
+    ],
+  },
+];
+
+export const COMPARISON_ROWS: ComparisonRow[] = [
+  {
+    capability: "Local Setup Time",
+    angkorgate: "60s (SQLite + auto-seeded)",
+    keycloak: "Heavy JVM + Docker + Realm setup",
+    saas: "Cloud signup + vendor lock-in",
+    diy: "Weeks of security boilerplate",
+  },
+  {
+    capability: "Runtime Stack",
+    angkorgate: "TypeScript (NestJS 12 + Next.js 16)",
+    keycloak: "Java / Quarkus JVM",
+    saas: "Proprietary black box",
+    diy: "Custom glue code",
+  },
+  {
+    capability: "OIDC 1.0, PKCE & JWKS",
+    angkorgate: "Full Discovery, RS256, RFC 7662/7009",
+    keycloak: "Full (complex realm XML/JSON)",
+    saas: "Yes (tiered pricing)",
+    diy: "Partial / risky edge cases",
+  },
+  {
+    capability: "Passkeys, TOTP & Magic Links",
+    angkorgate: "Built-in + Dev Outbox (/settings/dev-inbox)",
+    keycloak: "SPI plugins / template edits",
+    saas: "Often gated behind paid tiers",
+    diy: "High implementation burden",
+  },
+  {
+    capability: "5m Step-Up Sudo & Dual Secrets",
+    angkorgate: "Native masked secrets + 1h–7d rotation",
+    keycloak: "Manual client secret rotation",
+    saas: "Varies by plan",
+    diy: "Rarely built",
+  },
+  {
+    capability: "Scoped API Keys + PII Redaction",
+    angkorgate: "ag_live_ keys + field projections",
+    keycloak: "Not built-in",
+    saas: "Separate API gateway needed",
+    diy: "Custom middleware",
+  },
+  {
+    capability: "Data Sovereignty & Cost",
+    angkorgate: "100% self-hosted, $0 MAU fees",
+    keycloak: "Self-hosted, high RAM footprint",
+    saas: "Per-MAU pricing + external PII",
+    diy: "Self-hosted, high maintenance",
+  },
+];
+
+export const SDK_TABS: SdkTabItem[] = [
+  {
+    id: "sdk",
+    packageName: "@angkorgate/sdk",
+    framework: "Core TypeScript SDK",
+    installCmd: "npm install @angkorgate/sdk",
+    tagline:
+      "Zero runtime dependencies. Works on Node.js, Bun, Deno, Edge runtimes, and browsers using Web fetch & crypto.subtle.",
+    highlights: [
+      "Local RS*/PS*/ES* JWKS verification + 30s token cache",
+      "RFC 7662 Introspection, M2M Client Credentials & Revocation",
+      "PKCE helpers, RBAC checks & HMAC webhook verification",
+    ],
+    filename: "auth-client.ts",
+    code: `import { AngkorGateClient, hasPermission } from "@angkorgate/sdk";
+
+export const angkorgate = new AngkorGateClient({
+  baseUrl: process.env.ANGKORGATE_URL ?? "http://localhost:8080",
+  clientId: process.env.ANGKORGATE_CLIENT_ID,
+  clientSecret: process.env.ANGKORGATE_CLIENT_SECRET,
+  useJwks: true, // Local RS256 verification via /oidc/jwks
+  issuer: "http://localhost:8080/oidc",
+});
+
+// Verifies JWTs locally via JWKS, opaque tokens, or ag_live_ API keys
+const user = await angkorgate.verifyToken(bearerOrApiKey);
+
+if (!hasPermission(user, "customer:read")) {
+  throw new Error("Missing customer:read permission");
+}`,
+  },
+  {
+    id: "nextjs",
+    packageName: "@angkorgate/nextjs",
+    framework: "Next.js App Router",
+    installCmd: "npm install @angkorgate/nextjs",
+    tagline:
+      "Drop-in middleware with local JWKS verification, transparent refresh rotation, Server Component helpers, and client RBAC guards.",
+    highlights: [
+      "angkorgateMiddleware() with publicRoutes & afterAuth hook",
+      "auth(), currentUser(), requireAuth() for Server Components",
+      "withAngkorGateAuth() for API Route Handlers",
+    ],
+    filename: "middleware.ts",
+    code: `import { NextResponse } from "next/server";
+import { angkorgateMiddleware } from "@angkorgate/nextjs/server";
+
+export default angkorgateMiddleware({
+  protectedRoutes: ["/*"],
+  publicRoutes: ["/", "/login", "/callback"],
+  loginPath: "/login",
+  callbackPath: "/callback",
+  afterSignInPath: "/dashboard",
+  afterAuth(auth, req) {
+    if (
+      auth.isAuthenticated &&
+      req.nextUrl.pathname.startsWith("/admin") &&
+      !auth.hasRole("ADMIN")
+    ) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+  },
+});`,
+  },
+  {
+    id: "react",
+    packageName: "@angkorgate/react",
+    framework: "React 18 / 19",
+    installCmd: "npm install @angkorgate/react",
+    tagline:
+      "Full OIDC Authorization Code + PKCE provider, declarative RBAC components, and authenticated fetch hooks.",
+    highlights: [
+      "<AngkorGateProvider> validates nonce, iss, aud & exp",
+      "<SignedIn>, <SignedOut>, <Protect>, <UserButton>",
+      "useAuth(), useUser(), useRequireAuth(), useAuthFetch()",
+    ],
+    filename: "App.tsx",
+    code: `import {
+  AngkorGateProvider,
+  Protect,
+  SignedIn,
+  SignedOut,
+  SignInButton,
+  UserButton,
+} from "@angkorgate/react";
+
+export function App() {
+  return (
+    <AngkorGateProvider
+      clientId="demo-app"
+      baseUrl="http://localhost:8080"
+      consoleUrl="http://localhost:4000"
+    >
+      <SignedOut>
+        <SignInButton />
+      </SignedOut>
+      <SignedIn>
+        <UserButton showRoles />
+        <Protect allPermissions={["customer:read"]} fallback={<p>Denied</p>}>
+          <ProtectedDashboard />
+        </Protect>
+      </SignedIn>
+    </AngkorGateProvider>
+  );
+}`,
+  },
+  {
+    id: "express",
+    packageName: "@angkorgate/express",
+    framework: "Express 4 / 5",
+    installCmd: "npm install @angkorgate/express",
+    tagline:
+      "Ergonomic Express middleware for JWT/API-key verification, role/permission enforcement, and HMAC webhook handlers.",
+    highlights: [
+      "ag.auth attaches req.authUser from Bearer JWT or x-api-key",
+      "requireRole(), requirePermission(), requireRoleOrPermission()",
+      "ag.webhook() verifies X-AngkorGate-Signature on rawBody",
+    ],
+    filename: "server.ts",
+    code: `import express from "express";
+import { createAngkorGateExpress } from "@angkorgate/express";
+
+const app = express();
+app.use(express.json({
+  verify: (req, _res, buf) => {
+    (req as express.Request & { rawBody?: Buffer }).rawBody = buf;
+  },
+}));
+
+const ag = createAngkorGateExpress({
+  baseUrl: "http://localhost:8080",
+  useJwks: true,
+  webhookSecret: process.env.ANGKORGATE_WEBHOOK_SECRET,
+});
+
+app.get("/me", ag.auth, (req, res) => res.json({ user: req.authUser }));
+app.get("/admin", ag.auth, ag.requireRole("ADMIN"), (_req, res) => res.json({ ok: true }));
+app.post("/webhooks/angkorgate", ag.webhook({
+  onEvent: async (event, _req, res) => res.json({ received: event.event }),
+}));`,
+  },
+  {
+    id: "nestjs",
+    packageName: "@angkorgate/nestjs",
+    framework: "NestJS 10+",
+    installCmd: "npm install @angkorgate/nestjs @angkorgate/sdk",
+    tagline:
+      "Idiomatic NestJS module with global/async config, Auth/RBAC/Webhook guards, decorators, and cached M2M AngkorGateService.",
+    highlights: [
+      "AngkorGateAuthGuard + AngkorGateRolesGuard + PermissionsGuard",
+      "@Public(), @Roles(), @RequirePermissions(), @CurrentAuthUser()",
+      "AngkorGateService with auto-cached M2M client_credentials",
+    ],
+    filename: "app.controller.ts",
+    code: `import { Controller, Get, UseGuards } from "@nestjs/common";
+import {
+  AngkorGateAuthGuard,
+  AngkorGatePermissionsGuard,
+  AngkorGateRolesGuard,
+  CurrentAuthUser,
+  RequirePermissions,
+  Roles,
+  type AngkorGateUser,
+} from "@angkorgate/nestjs";
+
+@Controller("records")
+@UseGuards(AngkorGateAuthGuard, AngkorGateRolesGuard, AngkorGatePermissionsGuard)
+export class RecordsController {
+  @Get()
+  @Roles("ADMIN", "DEVELOPER")
+  @RequirePermissions("customer:read")
+  list(@CurrentAuthUser() user: AngkorGateUser) {
+    return { actor: user.sub, roles: user.roles };
+  }
+}`,
+  },
+];
+
+export const DEV_ACCOUNTS = [
+  { role: "SUPER_ADMIN", email: "super-admin@angkorgate.local", access: "Full platform, RBAC & runtime config (19 perms)" },
+  { role: "ADMIN", email: "admin@angkorgate.local", access: "Operational admin across apps, users & audit (19 perms)" },
+  { role: "DEVELOPER", email: "developer@angkorgate.local", access: "Apps, OAuth/OIDC, API keys & read-only directory (11 perms)" },
+  { role: "MANAGER", email: "manager@angkorgate.local", access: "Team oversight, staff/leave/attendance & CRM (8 perms)" },
+  { role: "HR", email: "hr@angkorgate.local", access: "Staff directory, schedules, attendance & leaves (5 perms)" },
+  { role: "ACCOUNTING", email: "accounting@angkorgate.local", access: "Customer CRM read, staff directory & audit (3 perms)" },
+  { role: "RECEPTIONIST", email: "receptionist@angkorgate.local", access: "Front-desk customer CRM & staff read (3 perms)" },
+  { role: "CUSTOMER", email: "customer@angkorgate.local", access: "Self-service /account portal only (0 admin perms)" },
+];
+
+export const API_ENVELOPE_SAMPLE = `{
+  "success": true,
+  "statusCode": 200,
+  "message": "Resource retrieved successfully",
+  "data": {
+    "sub": "usr_019...",
+    "email": "admin@angkorgate.local",
+    "roles": ["ADMIN"]
+  },
+  "meta": {
+    "timestamp": "2026-12-07T11:00:00.000Z",
+    "path": "/auth/me",
+    "requestId": "req_7f8b2a",
+    "durationMs": 4
+  }
+}`;

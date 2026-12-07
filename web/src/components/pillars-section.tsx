@@ -1,0 +1,74 @@
+import {
+  PillarIconBlue,
+  PillarIconGreen,
+  PillarIconYellow,
+} from "@/components/osg-illustrations";
+
+const PILLARS = [
+  {
+    title: "Deploy",
+    subtitle: "Zero-config local dev",
+    description:
+      "Boot Core (:8080) and Console (:4000) in seconds with SQLite, auto-seeded roles, OIDC clients, and built-in Dev Outbox — then scale to PostgreSQL 16 and Redis 7.",
+    icon: PillarIconBlue,
+  },
+  {
+    title: "Authenticate",
+    subtitle: "OIDC 1.0 & Passkeys",
+    description:
+      "Standard Discovery, RS256 JWKS, PKCE, Client Credentials, Touch ID / Face ID WebAuthn Passkeys, TOTP MFA, Magic Links, and 6 social OAuth providers.",
+    icon: PillarIconYellow,
+  },
+  {
+    title: "Govern",
+    subtitle: "Step-Up & Granular RBAC",
+    description:
+      "Guard secrets behind a 5-minute Step-Up Sudo window, rotate client secrets with zero downtime, and enforce 8 roles, 19 permissions, and scoped ag_live_ API keys.",
+    icon: PillarIconGreen,
+  },
+];
+
+export function PillarsSection() {
+  return (
+    <section
+      id="pillars"
+      className="scroll-mt-20 border-b border-[#e8eaed] bg-background py-16 sm:py-24 dark:border-border"
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[708px] space-y-4 text-center">
+          <h2 className="text-3xl font-normal tracking-tight text-foreground sm:text-4xl">
+            Built for every engineering team
+          </h2>
+          <p className="text-base leading-relaxed text-muted-foreground">
+            AngkorGate pairs a high-security NestJS Core engine with a Next.js
+            Admin Console and Self-Service Account Portal — giving teams
+            Keycloak-grade identity without heavy operational overhead.
+          </p>
+        </div>
+
+        <div className="mt-14 grid gap-10 md:grid-cols-3">
+          {PILLARS.map((pillar) => {
+            const Icon = pillar.icon;
+            return (
+              <div
+                key={pillar.title}
+                className="flex flex-col items-center space-y-3 px-2 text-center"
+              >
+                <Icon />
+                <h3 className="text-xl font-medium tracking-tight text-foreground">
+                  {pillar.title}
+                </h3>
+                <p className="font-mono text-xs text-primary">
+                  {pillar.subtitle}
+                </p>
+                <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
+                  {pillar.description}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
