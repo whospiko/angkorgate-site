@@ -152,6 +152,7 @@ $ npm run start
 @end
 @end
 
-## Next Step: Edge TLS & Reverse Proxy
+## Next Steps: Edge TLS & Kubernetes
 
+@linkcard{title="Kubernetes Multi-Replica Deployment Guide" href="/installation/kubernetes/" description="Scale AngkorGate horizontally across stateless pods with OIDC_PRIVATE_KEY secrets, migration Jobs, and Redis."}
 @linkcard{title="Nginx & Cloudflare Reverse Proxy Guide" href="/guides/reverse-proxy/" description="Terminate HTTPS in front of AngkorGate with Cloudflare Full (Strict) SSL and X-Forwarded-* headers."}

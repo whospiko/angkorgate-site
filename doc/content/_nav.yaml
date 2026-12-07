@@ -22,6 +22,8 @@
       link: /installation/environment-and-runtime/
     - label: Docker Compose & Production
       link: /installation/docker-compose/
+    - label: Kubernetes Deployment
+      link: /installation/kubernetes/
     - label: Keycloak Migration & Hardening
       link: /installation/production-and-migration/
 - label: Guides & Tutorials

@@ -43,16 +43,16 @@ Avoid synchronized microservice restarts when rotating confidential client crede
 
 @steps
 ### Lock Down Database & Onboarding
-Set `NODE_ENV=production`, `DB_TYPE=postgres`, and `CREATE_DEV_ADMIN=false`. Run `npm run migration:run` and onboard your initial administrator via `/setup`.
+Set `NODE_ENV=production`, `DB_TYPE=postgres`, and `CREATE_DEV_ADMIN=false`. Run `npm run migration:run` (or use a dedicated Kubernetes migration `Job` with `AG_SKIP_MIGRATIONS=true` on pods) and onboard your initial administrator via `/setup`.
 
 ### Supply Distinct Cryptographic Secrets & OIDC Keys
-Provide unique 64-character hex secrets for `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `MFA_ENCRYPTION_KEY`. For stateless multi-replica Core deployments, set `OIDC_PRIVATE_KEY` or `OIDC_JWKS` explicitly instead of relying on local `oidc-keys/private.pem`.
+Provide unique 64-character hex secrets for `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `MFA_ENCRYPTION_KEY`. For stateless multi-replica Core deployments, set `OIDC_PRIVATE_KEY` (PKCS#8 PEM) or `OIDC_JWKS` explicitly instead of relying on local `oidc-keys/private.pem`.
 
 ### Enable Redis Distributed Cache
 Set `REDIS_ENABLED=true` so refresh-token reuse detection families, 60-second OAuth tickets, and 5-minute Step-Up windows stay synchronized across Core replicas.
 
-### Align Public Domain & WebAuthn Origins
-Set `OIDC_ISSUER`, `APP_WEB_URL`, `CONSOLE_URL`, `WEBAUTHN_RP_ID`, `WEBAUTHN_ORIGINS`, `NEXT_PUBLIC_CORE_API_URL`, and `NEXT_PUBLIC_CONSOLE_URL` to your single-origin HTTPS domain.
+### Align Public Domain, Proxy Trust & Cookies
+Set `AG_PUBLIC_URL`, `OIDC_ISSUER`, `APP_WEB_URL`, `CONSOLE_URL`, `WEBAUTHN_RP_ID`, `WEBAUTHN_ORIGINS`, `NEXT_PUBLIC_CORE_API_URL`, and `NEXT_PUBLIC_CONSOLE_URL` to your single-origin HTTPS domain. Set `TRUST_PROXY=true` (or exact proxy hop count) and `COOKIE_SECURE=true` behind TLS.
 
 ### Terminate TLS via Nginx + Cloudflare Full (Strict)
 Keep Core (`:8080`), Console (`:4000`), PostgreSQL, and Redis on a private Docker bridge network behind Nginx (`proxy_buffering off` and `X-Forwarded-*` headers) and Cloudflare **Full (Strict)** SSL (never Flexible).
@@ -60,6 +60,8 @@ Keep Core (`:8080`), Console (`:4000`), PostgreSQL, and Redis on a private Docke
 ### Minimize Unneeded Surface Area
 If you are deploying strictly as an SSO/OIDC gateway, toggle `enableErpHrModules` off under **Settings → Content Management** (`/settings/content`).
 @end
+
+@linkcard{title="Kubernetes Multi-Replica Deployment Guide" href="/installation/kubernetes/" description="Deploy stateless AngkorGate pods with OIDC_PRIVATE_KEY secrets, migration Jobs, Redis, and Ingress TLS."}
 
 ## Troubleshooting Matrix
 

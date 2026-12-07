@@ -1,0 +1,230 @@
+---
+title: Kubernetes Deployment
+description: Deploy stateless multi-replica AngkorGate pods in Kubernetes using OIDC_PRIVATE_KEY secrets, a dedicated TypeORM migration Job, Redis, and Ingress TLS.
+order: 5
+---
+
+AngkorGate's unified container (`angkorgate:latest start`) can scale horizontally across multiple Kubernetes pods (`replicas >= 2`) without shared `ReadWriteMany` (`RWX`) volumes—provided you supply a shared OIDC signing key, enable Redis, and run PostgreSQL migrations in a dedicated `Job`.
+
+## Multi-Replica Architecture
+
+```d2 title="Stateless Multi-Replica AngkorGate Kubernetes Topology"
+direction: down
+
+Ingress: "Ingress Controller (TLS + cert-manager)\nproxy-buffer-size: 16k"
+Service: "Kubernetes Service (:8080)"
+Pod1: "AngkorGate Pod 1 (:8080)\nangkorgate:latest start"
+Pod2: "AngkorGate Pod 2 (:8080)\nangkorgate:latest start"
+Secret: "K8s Secret\nOIDC_PRIVATE_KEY + JWT/MFA Secrets"
+Job: "Pre-Deploy Migration Job\ntypeorm migration:run"
+PG: "PostgreSQL (:5432)"
+Redis: "Redis (:6379)"
+
+Ingress -> Service: "HTTPS -> HTTP :8080"
+Service -> Pod1: "Load Balance"
+Service -> Pod2: "Load Balance"
+Secret -> Pod1: "Env Injection"
+Secret -> Pod2: "Env Injection"
+Job -> PG: "Schema Migrations"
+Pod1 -> PG: "TypeORM Queries"
+Pod2 -> PG: "TypeORM Queries"
+Pod1 -> Redis: "Sessions, Step-Up, Rate Limits"
+Pod2 -> Redis: "Sessions, Step-Up, Rate Limits"
+```
+
+## Key Design Decisions for Multi-Replica Pods
+
+@tabs
+[OIDC Signing Key]
+By default, `OidcService` (`src/oidc/services/oidc.service.ts`) generates an RSA-2048 key at `oidc-keys/private.pem` on local disk if no key env is provided. Across `2+` pods without shared storage, each pod would mint a different key and cause **split-brain JWKS signature failures**.
+
+Inject **`OIDC_PRIVATE_KEY`** (PKCS#8 PEM) or **`OIDC_JWKS`** (JSON `{ "keys": [...] }`) from a Kubernetes `Secret` into every pod so all replicas sign and advertise the identical RSA key—no `RWX` PVC required.
+
+[Migration Job]
+In `start` mode, `docker/entrypoint.sh` automatically runs `typeorm migration:run` before starting Core unless `AG_SKIP_MIGRATIONS=true` is set.
+
+Set **`AG_SKIP_MIGRATIONS="true"`** on all `Deployment` pods and run migrations once via a Kubernetes `Job` (or Helm pre-upgrade hook) so concurrent pods never race on schema migrations.
+
+[Proxy & Cookies]
+Behind a Kubernetes Ingress + internal container Nginx gateway, traffic crosses two proxies. Set **`TRUST_PROXY="2"`** (or `"true"`) so Core honors the client's real IP and `X-Forwarded-Proto: https` header, and set **`COOKIE_SECURE="true"`** for HTTPS sessions.
+
+[Redis Cache]
+Set **`REDIS_ENABLED="true"`** so refresh-token reuse detection families, 60-second OAuth login tickets, and 5-minute Step-Up ("Sudo") windows are shared across every replica.
+@end
+
+## Kubernetes Manifests
+
+@steps
+### Generate RSA signing key and application secrets
+
+Generate a PKCS#8 RSA-2048 private key and 64-character hex secrets locally before creating the Kubernetes `Secret`:
+
+@terminal{title="Generate RSA key and hex secrets" frame="macos" prompt="$" comment="#"}
+$ openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out oidc-private.pem
+$ openssl rand -hex 32   # Repeat for JWT_ACCESS_SECRET, JWT_REFRESH_SECRET, MFA_ENCRYPTION_KEY
+@end
+
+### Create the Secret (angkorgate-secrets.yaml)
+
+```yaml {title="angkorgate-secrets.yaml"}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: angkorgate-secrets
+type: Opaque
+stringData:
+  DB_USERNAME: angkorgate
+  DB_PASSWORD: replace-with-strong-postgres-password
+  JWT_ACCESS_SECRET: replace-with-64-char-hex
+  JWT_REFRESH_SECRET: replace-with-64-char-hex
+  MFA_ENCRYPTION_KEY: replace-with-64-char-hex
+  # PKCS#8 PEM private key shared across all stateless pods (prevents split-brain JWKS)
+  OIDC_PRIVATE_KEY: |
+    -----BEGIN PRIVATE KEY-----
+    ...your-2048-bit-pkcs8-private-key...
+    -----END PRIVATE KEY-----
+```
+
+### Run Database Migrations via Job (angkorgate-migrate-job.yaml)
+
+```yaml {title="angkorgate-migrate-job.yaml"}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: angkorgate-migrate
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: migrate
+          image: angkorgate:latest
+          command: ["/bin/sh", "-c"]
+          args:
+            - cd /app/angkorgate-core && NODE_ENV=production ./node_modules/.bin/typeorm migration:run -d dist/database/data-source.js
+          env:
+            - name: DB_TYPE
+              value: postgres
+            - name: DB_HOST
+              value: postgres.database.svc.cluster.local
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_NAME
+              value: angkorgate
+          envFrom:
+            - secretRef:
+                name: angkorgate-secrets
+```
+
+### Deploy Stateless Replicas (angkorgate-deployment.yaml)
+
+```yaml {title="angkorgate-deployment.yaml"}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: angkorgate
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: angkorgate
+  template:
+    metadata:
+      labels:
+        app: angkorgate
+    spec:
+      containers:
+        - name: angkorgate
+          image: angkorgate:latest
+          args: ["start"]
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: DB_TYPE
+              value: postgres
+            - name: DB_HOST
+              value: postgres.database.svc.cluster.local
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_NAME
+              value: angkorgate
+            - name: REDIS_ENABLED
+              value: "true"
+            - name: REDIS_HOST
+              value: redis.cache.svc.cluster.local
+            - name: REDIS_PORT
+              value: "6379"
+            - name: AG_SKIP_MIGRATIONS
+              value: "true"
+            - name: AG_PUBLIC_URL
+              value: https://auth.example.com
+            - name: OIDC_ISSUER
+              value: https://auth.example.com/oidc
+            - name: TRUST_PROXY
+              value: "2"
+            - name: COOKIE_SECURE
+              value: "true"
+          envFrom:
+            - secretRef:
+                name: angkorgate-secrets
+          readinessProbe:
+            httpGet:
+              path: /system/setup-status
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /oidc/.well-known/openid-configuration
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 20
+```
+
+### Expose via Service and TLS Ingress (angkorgate-ingress.yaml)
+
+```yaml {title="angkorgate-ingress.yaml"}
+apiVersion: v1
+kind: Service
+metadata:
+  name: angkorgate
+spec:
+  selector:
+    app: angkorgate
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: angkorgate
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - auth.example.com
+      secretName: angkorgate-tls
+  rules:
+    - host: auth.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: angkorgate
+                port:
+                  number: 8080
+```
+@end
+
+@note{type="tip" title="Why proxy-buffer-size: 16k matters"}
+OpenID Connect authorization redirects, Next.js RSC responses, and session cookies can exceed the default 4 KB Nginx Ingress header buffer. Setting `nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"` prevents `502 Bad Gateway` errors during `/oidc/auth` and `/login` callbacks.
+@end
