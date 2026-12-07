@@ -1,7 +1,7 @@
 site:
   title: AngkorGate Docs
   description: Self-hosted Identity & Access Management (IAM), OAuth 2.0 / OIDC, Passkeys, RBAC, and Developer SDK documentation.
-  baseURL: https://docs.angkorgate.local
+  baseURL: https://angkorgate-doc.vercel.app
   defaultLanguage: en
   languages: [en]
   languageLabels:
@@ -15,7 +15,7 @@ site:
   socialImage: images/console-dashboard.png
   headerLinks:
     - label: Showcase
-      url: http://localhost:3000
+      url: https://angkorgate-web.vercel.app
     - label: Quickstart
       url: /getting-started/quickstart/
     - label: Architecture
