@@ -138,18 +138,17 @@ export function ArchitectureDeploymentSection() {
                 <ServerCog className="size-4" />
               </div>
               <CardTitle className="text-base font-medium">
-                PostgreSQL 16 &amp; Redis 7 (Compose)
+                PostgreSQL 16 &amp; Redis 7 (<code className="font-mono">start</code>)
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 text-xs leading-relaxed text-muted-foreground">
               <p>
-                Boot the full stack with{" "}
+                Switch to production with{" "}
                 <code className="font-mono text-foreground">
-                  docker-compose.example.yaml
+                  angkorgate:latest start
                 </code>{" "}
-                (<code className="font-mono">postgres:16-alpine</code>,{" "}
-                <code className="font-mono">redis:7-alpine</code>, and{" "}
-                <code className="font-mono">angkorgate start</code>).
+                against external PostgreSQL 16 and Redis 7 (
+                <code className="font-mono">REDIS_ENABLED=true</code>).
               </p>
               <p>
                 Runs 33 TypeORM migrations and encrypts DB runtime secrets at

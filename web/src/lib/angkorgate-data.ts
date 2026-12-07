@@ -61,8 +61,12 @@ export const DOCKER_PERSISTENT_COMMANDS = `docker run -d --name angkorgate \\
   -e AG_BOOTSTRAP_ADMIN_PASSWORD=SuperSecretPassword123 \\
   angkorgate:latest start-dev --hostname=http://localhost:8080`;
 
-export const DOCKER_PROD_K8S_SNIPPET = `# 1. Docker Compose Production (PostgreSQL 16 + Redis 7 + angkorgate start)
-docker compose -f docker-compose.example.yaml up -d --build
+export const DOCKER_PROD_K8S_SNIPPET = `# 1. Docker Production (external PostgreSQL 16 + Redis 7 + angkorgate start)
+docker run -d --name angkorgate -p 127.0.0.1:8080:8080 -v angkorgate_data:/data \\
+  -e DB_TYPE=postgres -e DB_HOST=<pg-host> -e DB_USERNAME=angkorgate -e DB_PASSWORD=<pass> -e DB_NAME=angkorgate \\
+  -e REDIS_ENABLED=true -e REDIS_HOST=<redis-host> \\
+  -e JWT_ACCESS_SECRET=<64-hex> -e JWT_REFRESH_SECRET=<64-hex> -e MFA_ENCRYPTION_KEY=<64-hex> \\
+  angkorgate:latest start --hostname=https://auth.example.com
 
 # 2. Kubernetes Multi-Replica Pod Env (replicas >= 2, stateless)
 # Run one-off TypeORM migration Job first, then set on Deployment pods:

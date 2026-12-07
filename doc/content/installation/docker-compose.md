@@ -48,84 +48,32 @@ $ docker run -d --name angkorgate \
 Inside the unified container, Nginx (`docker/nginx.conf.template`) routes OIDC (`/.well-known/`, `/oidc/auth`, `/oidc/token`, `/oidc/me`, `/oidc/jwks`, etc.), Swagger (`/api`, `/api-json`), and Core REST APIs to `127.0.0.1:8081`, while routing UI pages (`/` , `/login`, `/dashboard`, `/account`, `/oidc`, `/oidc/discovery`, `/system/health`, `/system/cache`, etc.) to Next.js standalone on `127.0.0.1:4000`—with content-negotiation rules for shared prefixes like `/users`, `/webhooks`, `/employees`, and `/attendance`.
 @end
 
-## Production Docker Compose (`docker-compose.example.yaml`)
+## Production Container Launch (`start`)
 
-For production or staging, pair the unified `angkorgate:latest` image (`command: ["start"]`) with **PostgreSQL 16** and **Redis 7** using [`docker-compose.example.yaml`](https://github.com/whospiko/angkorgate/blob/main/docker-compose.example.yaml):
+For production or staging on a single VM/VPS, run the unified `angkorgate:latest` image (`start`) against external **PostgreSQL 16** and **Redis 7** behind a TLS reverse proxy:
 
-@terminal{title="Launch production Compose stack" frame="macos" prompt="$" comment="#"}
-$ docker compose -f docker-compose.example.yaml up --build
+@terminal{title="Launch production container with PostgreSQL & Redis" frame="macos" prompt="$" comment="#"}
+$ docker run -d --name angkorgate \
+  --restart unless-stopped \
+  -p 127.0.0.1:8080:8080 \
+  -v angkorgate_data:/data \
+  -e DB_TYPE=postgres \
+  -e DB_HOST=<postgres-host> \
+  -e DB_PORT=5432 \
+  -e DB_USERNAME=angkorgate \
+  -e DB_PASSWORD=<strong-db-password> \
+  -e DB_NAME=angkorgate \
+  -e REDIS_ENABLED=true \
+  -e REDIS_HOST=<redis-host> \
+  -e REDIS_PORT=6379 \
+  -e JWT_ACCESS_SECRET=<openssl-rand-hex-32> \
+  -e JWT_REFRESH_SECRET=<openssl-rand-hex-32> \
+  -e MFA_ENCRYPTION_KEY=<openssl-rand-hex-32> \
+  angkorgate:latest start --hostname=https://auth.example.com
 @end
 
-```yaml {title="docker-compose.example.yaml"}
-services:
-  angkorgate-db:
-    image: postgres:16-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: angkorgate
-      POSTGRES_PASSWORD: change_me_in_production
-      POSTGRES_DB: angkorgate
-    volumes:
-      - angkorgate_pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U angkorgate -d angkorgate"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
-  angkorgate-redis:
-    image: redis:7-alpine
-    restart: unless-stopped
-    volumes:
-      - angkorgate_redis:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
-  angkorgate:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: angkorgate:latest
-    command: ["start"]
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:8080:8080"
-    environment:
-      DB_TYPE: postgres
-      DB_HOST: angkorgate-db
-      DB_PORT: 5432
-      DB_USERNAME: angkorgate
-      DB_PASSWORD: change_me_in_production
-      DB_NAME: angkorgate
-      REDIS_ENABLED: "true"
-      REDIS_HOST: angkorgate-redis
-      REDIS_PORT: 6379
-      JWT_ACCESS_SECRET: replace_with_64_char_hex_jwt_access_secret_min_32_chars_0001
-      JWT_REFRESH_SECRET: replace_with_64_char_hex_jwt_refresh_secret_min_32_chars_002
-      MFA_ENCRYPTION_KEY: replace_with_64_char_hex_mfa_encryption_key_min_32_chars_03
-      AG_PUBLIC_URL: http://localhost:8080
-      OIDC_ISSUER: http://localhost:8080/oidc
-      # Set COOKIE_SECURE=false only for plain HTTP local testing; leave unset/true behind HTTPS TLS
-      COOKIE_SECURE: "false"
-    volumes:
-      - angkorgate_data:/data
-    depends_on:
-      angkorgate-db:
-        condition: service_healthy
-      angkorgate-redis:
-        condition: service_healthy
-
-volumes:
-  angkorgate_pgdata:
-  angkorgate_redis:
-  angkorgate_data:
-```
-
 @note{type="warning" title="Production TLS & secrets"}
-Before exposing `start` mode on a public domain, replace the example secrets with `openssl rand -hex 32` values, update `AG_PUBLIC_URL` and `OIDC_ISSUER` to your `https://` origin, remove `COOKIE_SECURE: "false"`, and place TLS termination (Nginx / Cloudflare **Full (Strict)**) in front of port `8080`.
+Generate all three secrets with `openssl rand -hex 32`, mount `-v angkorgate_data:/data` (or pass `OIDC_PRIVATE_KEY` / `OIDC_JWKS`) to preserve RS256 OIDC signing keys across restarts, keep `COOKIE_SECURE` unset or `"true"`, and place TLS termination (Nginx / Cloudflare **Full (Strict)**) in front of `127.0.0.1:8080`.
 @end
 
 ## Bare-Metal Production Build & Launch

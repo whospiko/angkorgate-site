@@ -23,7 +23,6 @@ angkorgate/
 ├── docker/
 │   ├── entrypoint.sh             # Keycloak-style CLI entrypoint (start-dev, start, --hostname, --http-port)
 │   └── nginx.conf.template       # Single-origin :8080 reverse proxy routing Core (:8081) & Console (:4000)
-├── docker-compose.example.yaml   # Production-style Compose stack (postgres:16-alpine, redis:7-alpine, angkorgate start)
 ├── angkorgate-core/              # NestJS 12 IAM Engine (Port 8080 local / 8081 in container)
 │   ├── src/
 │   │   ├── api-keys/             # Scoped machine API keys (ag_live_ / ag_test_, PII field projections, rate limits)
@@ -357,7 +356,7 @@ All 5 packages build dual ESM + CJS + `.d.ts` bundles via `tsup` (`npm run build
 | `examples/simple-todo-list` | React (Vite) + Express + TypeORM + SQLite | Full-stack SPA + API using pure `fetch` OIDC PKCE + Swagger (`/docs`) | FE `3001`, BE `4001` |
 | `examples/simple-todo-list-sdk` | React (Vite) + Express + TypeORM + SQLite | Full-stack SPA + API using `@angkorgate/react` + `@angkorgate/express` | FE `3001`, BE `4001` |
 
-### 4.7 Single-Command Docker (`start-dev` & `start`), Compose & Reverse Proxy (`Dockerfile`, `docker/`, `docker-compose.example.yaml`, `docs/nginx-cloudflare-reverse-proxy.md`)
+### 4.7 Single-Command Docker (`start-dev` & `start`) & Reverse Proxy (`Dockerfile`, `docker/`, `docs/nginx-cloudflare-reverse-proxy.md`)
 
 #### Single-Container Architecture (`Dockerfile` + `docker/`)
 - **Multi-stage build (`node:22-bookworm-slim`)**:
@@ -380,8 +379,8 @@ All 5 packages build dual ESM + CJS + `.d.ts` bundles via `tsup` (`npm run build
   - `COOKIE_SECURE` (`shouldUseSecureCookies()` in `angkorgate-console/lib/env.ts`): `"false"`/`"0"` allows plain HTTP cookies in `start-dev`; `"true"`/`"1"` (or `NODE_ENV=production` default) enforces `Secure`.
   - `TRUST_PROXY` (`angkorgate-core/src/main.ts`): configures Express `app.set('trust proxy', ...)` (`true`, numeric hop count, `false`, or default `1`).
 
-#### Docker Compose (`docker-compose.example.yaml`)
-- Defines `angkorgate-db` (`postgres:16-alpine` with `pg_isready` healthcheck), `angkorgate-redis` (`redis:7-alpine` with `redis-cli ping` healthcheck), and the unified `angkorgate` service (`command: ["start"]`, port `127.0.0.1:8080:8080`, `DB_TYPE=postgres`, `REDIS_ENABLED=true`, `AG_PUBLIC_URL=http://localhost:8080`, `OIDC_ISSUER=http://localhost:8080/oidc`, `COOKIE_SECURE="false"` for local HTTP testing, volume `angkorgate_data:/data`).
+#### Production Container Launch (`start`)
+- Run `angkorgate:latest start --hostname=https://auth.example.com` (or `ghcr.io/whospiko/angkorgate:main start`) against external **PostgreSQL 16** (`DB_TYPE=postgres`) and **Redis 7** (`REDIS_ENABLED=true`) with explicit `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `MFA_ENCRYPTION_KEY`, and persistent `/data` volume (`angkorgate_data:/data`).
 
 #### Kubernetes Multi-Replica Production Blueprint
 When running `angkorgate:latest start` with `replicas >= 2` in Kubernetes:

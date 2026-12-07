@@ -11,7 +11,8 @@ AngkorGate is structured as a modular monorepo combining the **Core IAM Engine**
 @filetree
 angkorgate/
   package.json  Root workspace orchestrator (setup, dev, build, test, lint, migrations)
-  docker-compose.example.yaml  Multi-service Docker Compose template
+  Dockerfile  3-stage single-container gateway build (Core + Console + Nginx)
+  docker/  Keycloak-style entrypoint (start-dev, start) and Nginx routing template
   angkorgate-core/  NestJS 12 IAM Engine (port 8080)
     src/
       api-keys/  Scoped API keys (ag_live_ / ag_test_) & PII field projections
