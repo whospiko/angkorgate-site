@@ -6,6 +6,10 @@ order: 2
 
 AngkorGate provides a unified sign-in screen (`/login`) and a hosted self-service account portal (`/account`) so end users and staff can manage credentials, passkeys, MFA, linked social accounts, and active sessions without custom UI code.
 
+@note{type="info" title="First-boot login defaults"}
+On a fresh AngkorGate boot, **Passkey / Biometrics** (`WEBAUTHN_ENABLED=false`) and **Magic Link / Email & SMS OTP** (`PASSWORDLESS_*_ENABLED=false`) are disabled by default. Administrators can enable any of them live from **Settings → Environment** (`/settings/environment`) or environment variables.
+@end
+
 @image{src="/images/console-login.png" alt="AngkorGate unified login page supporting password, passkeys, passwordless, and social OAuth" expand}
 
 ## Self-Service Account Portal (`/account`)

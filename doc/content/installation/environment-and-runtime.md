@@ -65,16 +65,16 @@ Runtime settings live in PostgreSQL/SQLite (`runtime-config.constants.ts`) and t
 ### `passwordless`, `webauthn`, `auth` & `system`
 | Category | Key | Default / Notes |
 | --- | --- | --- |
-| `passwordless` | `PASSWORDLESS_MAGIC_LINK_ENABLED` | Enable/disable email magic links |
-| `passwordless` | `PASSWORDLESS_EMAIL_OTP_ENABLED` | Enable/disable 6-digit email OTP |
-| `passwordless` | `PASSWORDLESS_SMS_OTP_ENABLED` | Enable/disable 6-digit SMS OTP |
+| `passwordless` | `PASSWORDLESS_MAGIC_LINK_ENABLED` | Enable/disable email magic links (default `false`) |
+| `passwordless` | `PASSWORDLESS_EMAIL_OTP_ENABLED` | Enable/disable 6-digit email OTP (default `false`) |
+| `passwordless` | `PASSWORDLESS_SMS_OTP_ENABLED` | Enable/disable 6-digit SMS OTP (default `false`) |
 | `passwordless` | `APP_WEB_URL` | Base URL embedded in magic links |
 | `passwordless` | `PASSWORDLESS_AUTO_REGISTER` | Auto-provision new `CUSTOMER` accounts on passwordless sign-in (`false`) |
 | `passwordless` | `PASSWORDLESS_MAGIC_LINK_TTL_MINUTES` | `15` minutes |
 | `passwordless` | `PASSWORDLESS_OTP_TTL_MINUTES` | `10` minutes |
 | `passwordless` | `PASSWORDLESS_COOLDOWN_SECONDS` | `60` seconds between sends |
 | `passwordless` | `PASSWORDLESS_MAX_OTP_ATTEMPTS` | `5` verification attempts |
-| `webauthn` | `WEBAUTHN_ENABLED` | Enable/disable FIDO2 Passkeys |
+| `webauthn` | `WEBAUTHN_ENABLED` | Enable/disable FIDO2 Passkeys (default `false`) |
 | `webauthn` | `WEBAUTHN_RP_NAME`, `WEBAUTHN_RP_ID`, `WEBAUTHN_ORIGINS` | `AngkorGate`, `localhost`, comma-separated allowed origins |
 | `auth` | `JWT_ACCESS_TTL` | `3600` seconds (1 hour) |
 | `auth` | `JWT_REFRESH_TTL` | `15552000` seconds (180 days) |
