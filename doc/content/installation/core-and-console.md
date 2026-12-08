@@ -1,6 +1,6 @@
 ---
 title: Core & Console Setup
-description: Configure environment variables, SQLite vs PostgreSQL databases, Redis caching, WebAuthn origins, runtime settings, and White-Label CMS.
+description: Configure AngkorGate Core and Console .env variables, SQLite vs PostgreSQL migrations, Redis caching, WebAuthn origins, and white-label CMS settings.
 order: 1
 ---
 

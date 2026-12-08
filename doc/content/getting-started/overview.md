@@ -1,12 +1,12 @@
 ---
 title: Overview & Highlights
-description: What AngkorGate is, its single-tenant design philosophy, core capabilities, and verified technology stack.
+description: Learn what AngkorGate IAM is, how its single-tenant NestJS and Next.js architecture works, and when to choose it over Keycloak or Auth0.
 order: 1
 ---
 
 ![AngkorGate Brand Mark](/images/angkorgate-logo.jpeg)
 
-**AngkorGate** {badge.success:self-hosted} {badge.info:single-tenant} is an open-source Identity & Access Management (IAM) and Federated Identity Broker platform inspired by Cambodian architectural heritage (`https://github.com/whospiko/angkorgate.git`, authored by Heng Kakada, `MIT License (planned)`). It pairs a high-security **NestJS 12 Core Engine** (`angkorgate-core`) with a **Next.js 16 Admin Console & Self-Service Account Portal** (`angkorgate-console`) and five official TypeScript/JavaScript SDK packages (`packages/*`).
+**AngkorGate** {badge.success:self-hosted} {badge.info:single-tenant} is an open-source, self-hosted Identity & Access Management (IAM) and OIDC 1.0 / OAuth 2.0 platform (`https://github.com/whospiko/angkorgate.git`, authored by Heng Kakada, `MIT License (planned)`). Built with a **NestJS 12 Core Engine** (`angkorgate-core`), a **Next.js 16 Admin Console & `/account` Portal** (`angkorgate-console`), and five official TypeScript SDK packages (`@angkorgate/sdk`, `@angkorgate/react`, `@angkorgate/nextjs`, `@angkorgate/express`, `@angkorgate/nestjs`), AngkorGate provides a single-container TypeScript alternative to heavy Java IAM servers and hosted SaaS auth.
 
 @image{src="/images/console-dashboard.png" alt="AngkorGate Admin Center dashboard showing portal workspaces and live metrics" expand}
 
@@ -47,6 +47,12 @@ AngkorGate is intentionally engineered as a focused, single-tenant IAM gateway. 
 | **Databases** | SQLite (`better-sqlite3`, local dev) / PostgreSQL 15–16+ (`pg` + 33 TypeORM migrations, production) |
 | **Cache & Sessions** | Redis (`ioredis`) with automatic in-memory LRU fallback when `REDIS_ENABLED=false` |
 | **SDK Packaging** | `tsup` (dual ESM + CJS + `.d.ts`), Node `tsx --test`, Web `fetch` & Web Crypto `crypto.subtle` |
+
+## When to Choose AngkorGate vs Keycloak or Auth0
+
+- **Choose AngkorGate over Keycloak** when you want a TypeScript/Node.js IAM stack with zero-config SQLite local startup (`start-dev`), lower memory footprint than JVM realms, built-in `@angkorgate/*` framework adapters, and 1-click Keycloak client JSON import/export for migration.
+- **Choose AngkorGate over Auth0 / Clerk** when you need full data residency and self-hosting (`ghcr.io/whospiko/angkorgate:latest` on Docker or Kubernetes), zero per-MAU SaaS pricing, predictable single-tenant governance, and direct control over RS256 JWKS signing keys.
+- **Choose Keycloak instead** if your organization strictly requires multi-tenant realm isolation, SAML 2.0 / Kerberos federation out of the box, or an existing JVM extension ecosystem.
 
 ## Next Steps
 

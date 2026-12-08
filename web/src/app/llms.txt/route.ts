@@ -1,0 +1,47 @@
+import {
+  ANGKORGATE_DOCKER_TAG,
+  ANGKORGATE_RELEASE_TAG,
+  ANGKORGATE_RELEASE_URL,
+  ANGKORGATE_SDK_VERSION,
+  REPO_URL,
+} from "@/lib/angkorgate-data";
+import { DOCS_SITE_URL, getSiteUrl } from "@/lib/site-config";
+
+export const dynamic = "force-static";
+
+export function GET() {
+  const siteUrl = getSiteUrl();
+
+  const body = `# AngkorGate IAM (${ANGKORGATE_RELEASE_TAG})
+
+> Open-source, self-hostable single-tenant Identity & Access Management (IAM) gateway built with NestJS 12 (:8080) and Next.js 16 (:4000). Provides OIDC 1.0, OAuth 2.0, PKCE, RS256 JWKS, RBAC, 5-minute Step-Up Sudo, Scoped API Keys, and official TypeScript SDKs.
+
+## Key Facts (${ANGKORGATE_RELEASE_TAG})
+- **Release**: [${ANGKORGATE_RELEASE_TAG}](${ANGKORGATE_RELEASE_URL}) • SDK \`v${ANGKORGATE_SDK_VERSION}\` • Docker \`ghcr.io/whospiko/angkorgate:${ANGKORGATE_DOCKER_TAG}\` (or \`:latest\`)
+- **Single-Tenant by Design**: Clean single-tenant IAM with optional \`enableErpHrModules\` toggle for pure-SSO vs Staff/CRM mode.
+- **Clean Default Boot**: Seeds 8 system roles and ONLY \`angkorgate-console\` by default (\`demo-app\` is opt-in via \`SEED_DEMO_APPS=true\`; \`clinic-app\` was removed).
+- **Secure Auth Defaults**: Passkeys (\`WEBAUTHN_ENABLED\`) and Magic Link / OTP (\`PASSWORDLESS_MAGIC_LINK_ENABLED\`, \`PASSWORDLESS_EMAIL_OTP_ENABLED\`, \`PASSWORDLESS_SMS_OTP_ENABLED\`) default to \`false\` on fresh boot and are enabled on demand in Console \`Settings -> Environment\`.
+- **Docker Modes**: \`start-dev\` boots zero-config SQLite + \`admin@angkorgate.local\` / \`admin1234\`; production \`start\` requires PostgreSQL 16, explicit 64-hex secrets, \`CREATE_DEV_ADMIN=false\` (onboarding at \`/setup\`), \`TRUST_PROXY=2\`, \`COOKIE_SECURE=true\`, and persistent \`/data\` + \`/app/angkorgate-core/uploads\` volumes.
+- **3 OAuth 2.0 Flow Presets**: \`SPA / React\` (Public PKCE), \`Confidential Web\` (BFF + \`client_secret\` + PKCE), and \`M2M Service\` (\`client_credentials\`).
+
+## Web & Documentation Index
+- [Overview & Interactive Tour](${siteUrl}/): Architecture, Console Gallery, 4-Step Connect Your App flow, SDK snippets, comparison table, Deployment Playbook, and FAQ.
+- [Developer Documentation Hub](${siteUrl}/docs): Quickstart commands, Dev Accounts, Connect Your Application (3 presets, CORS/Redirect URIs, Next.js & NestJS wiring), Production Docker, and Kubernetes.
+- [Full Technical Dossier (llms-full.txt)](${siteUrl}/llms-full.txt): Complete Markdown reference including presets, code snippets, env vars, SDKs, and FAQ.
+- [M-Press Documentation Portal](${DOCS_SITE_URL}): Dedicated documentation site including [Connect Your App Guide](${DOCS_SITE_URL}/guides/connect-your-app/) and [Kubernetes Guide](${DOCS_SITE_URL}/installation/kubernetes/).
+- [GitHub Repository](${REPO_URL}): Source code, Core, Console, examples, and TypeScript SDK monorepo.
+
+## Official TypeScript Packages (v${ANGKORGATE_SDK_VERSION})
+- \`@angkorgate/sdk\`: Zero-dependency client with local JWKS verification (\`useJwks: true\`), M2M \`client_credentials\`, RFC 7662 introspection, PKCE helpers, and HMAC webhooks.
+- \`@angkorgate/nextjs\`: App Router \`<AngkorGateProvider>\`, \`<OidcCallback />\`, \`angkorgateMiddleware()\`, and Server Component helpers (\`auth()\`, \`currentUser()\`, \`requireAuth()\`).
+- \`@angkorgate/react\`: React 18/19 Authorization Code + PKCE provider, \`<Protect>\`, \`<UserButton>\`, and \`useAuthFetch()\`.
+- \`@angkorgate/express\`: Express 4/5 Bearer JWT / \`x-api-key\` middleware, RBAC guards, and raw-body webhook verifier.
+- \`@angkorgate/nestjs\`: \`AngkorGateModule.forRootAsync()\`, \`AngkorGateAuthGuard\`, \`AngkorGateRolesGuard\`, \`AngkorGatePermissionsGuard\`, and \`AngkorGateService\`.
+`;
+
+  return new Response(body, {
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+    },
+  });
+}

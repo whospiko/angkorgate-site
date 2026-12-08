@@ -1,6 +1,6 @@
 ---
 title: Reference Examples & Testing
-description: Run the 5 full-stack example apps in examples/, verify OIDC PKCE flows with OIDC Debugger, and run direct cURL tests.
+description: Run AngkorGate's 5 full-stack example apps in examples/, test OIDC PKCE with OIDC Debugger via SEED_DEMO_APPS=true, and run M2M cURL smoke checks.
 order: 2
 ---
 

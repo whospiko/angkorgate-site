@@ -1,6 +1,6 @@
 ---
 title: Docker (start-dev & Production)
-description: Single-command Keycloak-style Docker container (start-dev & start), CLI flags, /data and uploads persistence, and step-by-step production deployment with PostgreSQL and Redis.
+description: Run AngkorGate in Docker using single-command start-dev or 5-step production start with PostgreSQL 16, Redis 7, persistent volumes, and /setup.
 order: 3
 ---
 
@@ -155,6 +155,17 @@ $ npm run migration:run
 $ npm run start
 @end
 @end
+
+## Frequently Asked Questions
+
+### What is the difference between Docker `start-dev` and `start` mode?
+`start-dev` boots an all-in-one development container backed by SQLite (`/data/angkorgate.sqlite`), auto-generated secrets, `CREATE_DEV_ADMIN=true` (seeded `admin1234` dev accounts), and `COOKIE_SECURE=false` for local HTTP testing. `start` enforces `NODE_ENV=production`, `DB_TYPE=postgres`, `CREATE_DEV_ADMIN=false` (first-time onboarding at `/setup`), explicit JWT/MFA secrets, and `COOKIE_SECURE=true` behind HTTPS.
+
+### How do I reset `/data` cleanly after an image upgrade?
+In local `start-dev` testing, stop the container and remove its named volume (`docker rm -f angkorgate && docker volume rm angkorgate_data`) before starting the new image so SQLite, `/data/.angkorgate-dev-secrets.env`, and `/data/oidc-keys` are re-initialized cleanly. In production `start` mode, keep `angkorgate_data`, `angkorgate_uploads`, and PostgreSQL volumes intact; `entrypoint.sh` runs pending TypeORM migrations automatically on boot.
+
+### Are Passkeys and Magic Link / OTP enabled by default on a fresh boot?
+No. Both `WEBAUTHN_ENABLED` and `PASSWORDLESS_*_ENABLED` default to `false` on a fresh `v0.0.3` boot in `start-dev` and `start` modes. Enable them live from **Settings → Environment** (`/settings/environment`) after configuring your domain, `WEBAUTHN_RP_ID`, and SMTP/SMS transport.
 
 ## Next Steps: Edge TLS & Kubernetes
 

@@ -1,6 +1,14 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Roboto, Roboto_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
+import { REPO_URL } from "@/lib/angkorgate-data";
+import {
+  getSiteUrl,
+  OG_IMAGE_PATH,
+  SEO_KEYWORDS,
+  serializeJsonLd,
+  SITE_NAME,
+} from "@/lib/site-config";
 import "./globals.css";
 
 const displaySans = Plus_Jakarta_Sans({
@@ -21,37 +29,46 @@ const robotoMono = Roboto_Mono({
   weight: ["400", "500", "600"],
 });
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const siteUrl = getSiteUrl();
+
+const ROOT_TITLE = "AngkorGate IAM — One Gateway. Every Identity.";
+const ROOT_DESCRIPTION =
+  "Open-source, self-hostable single-tenant Identity & Access Management (IAM) platform built with NestJS 12 and Next.js 16. OIDC 1.0, OAuth 2.0, PKCE, WebAuthn Passkeys, RBAC, Step-Up Auth, Scoped API Keys, and official TypeScript SDKs.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  applicationName: SITE_NAME,
   title: {
-    default: "AngkorGate IAM — One Gateway. Every Identity.",
-    template: "%s | AngkorGate IAM",
+    default: ROOT_TITLE,
+    template: `%s | ${SITE_NAME}`,
   },
-  description:
-    "Open-source, self-hostable single-tenant Identity & Access Management (IAM) platform built with NestJS 12 and Next.js 16. OIDC 1.0, OAuth 2.0, WebAuthn Passkeys, RBAC, Step-Up Auth, API Keys, and official SDKs.",
-  keywords: [
-    "AngkorGate",
-    "IAM",
-    "OIDC",
-    "OAuth 2.0",
-    "Passkeys",
-    "WebAuthn",
-    "RBAC",
-    "Self-Hosted Auth",
-    "NestJS",
-    "Next.js",
-  ],
+  description: ROOT_DESCRIPTION,
+  keywords: SEO_KEYWORDS,
+  authors: [{ name: "Heng Kakada", url: REPO_URL }],
+  creator: "Heng Kakada",
+  publisher: "AngkorGate",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   openGraph: {
     type: "website",
-    title: "AngkorGate IAM — One Gateway. Every Identity.",
+    url: siteUrl,
+    siteName: SITE_NAME,
+    locale: "en_US",
+    title: ROOT_TITLE,
     description:
-      "Self-hosted OIDC 1.0 / OAuth 2.0, WebAuthn Passkeys, 5-min Step-Up Sudo, RBAC, Scoped API Keys, and drop-in TypeScript SDKs with zero-config SQLite startup.",
+      "Self-hosted OIDC 1.0 / OAuth 2.0, PKCE, WebAuthn Passkeys, 5-min Step-Up Sudo, RBAC, Scoped API Keys, and drop-in TypeScript SDKs with zero-config SQLite startup.",
     images: [
       {
-        url: "/images/console-dashboard.png",
+        url: OG_IMAGE_PATH,
         width: 1440,
         height: 900,
         alt: "AngkorGate Admin Center Console Dashboard",
@@ -60,15 +77,41 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "AngkorGate IAM — One Gateway. Every Identity.",
+    title: ROOT_TITLE,
     description:
       "Open-source, self-hosted Identity & Access Management built with NestJS 12 & Next.js 16.",
-    images: ["/images/console-dashboard.png"],
+    images: [OG_IMAGE_PATH],
   },
   icons: {
     icon: "/favicon.ico",
     apple: "/images/angkorgate-logo.jpeg",
   },
+};
+
+const ROOT_JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      url: siteUrl,
+      name: SITE_NAME,
+      description: ROOT_DESCRIPTION,
+      inLanguage: "en-US",
+      publisher: { "@id": `${siteUrl}/#organization` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${siteUrl}/#organization`,
+      name: SITE_NAME,
+      url: siteUrl,
+      logo: {
+        "@type": "ImageObject",
+        url: `${siteUrl}/images/angkorgate-logo.jpeg`,
+      },
+      sameAs: [REPO_URL],
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -83,6 +126,10 @@ export default function RootLayout({
       className={`${displaySans.variable} ${roboto.variable} ${robotoMono.variable}`}
     >
       <body className="min-h-screen flex flex-col font-sans">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(ROOT_JSON_LD) }}
+        />
         <ThemeProvider
           attribute="class"
           defaultTheme="light"

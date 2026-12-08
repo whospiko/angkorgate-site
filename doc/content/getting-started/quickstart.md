@@ -1,6 +1,6 @@
 ---
 title: Quickstart (5-Minute Setup)
-description: Set up environment files, install workspace dependencies, and boot AngkorGate Core and Console locally in SQLite dev mode.
+description: Boot AngkorGate IAM locally in five minutes using Docker start-dev or SQLite npm run dev, inspect seeded dev accounts, and test OIDC Discovery.
 order: 2
 ---
 

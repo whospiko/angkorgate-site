@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -27,6 +28,7 @@ import {
   ANGKORGATE_DOCKER_TAG,
   ANGKORGATE_RELEASE_TAG,
   ANGKORGATE_RELEASE_URL,
+  ANGKORGATE_RELEASE_UPDATED_AT,
   ANGKORGATE_SDK_VERSION,
   DEV_ACCOUNTS,
   DOCKER_PERSISTENT_COMMANDS,
@@ -41,17 +43,51 @@ import {
   QUICKSTART_COMMANDS,
   REPO_URL,
 } from "@/lib/angkorgate-data";
+import {
+  DOCS_SITE_URL,
+  getSiteUrl,
+  OG_IMAGE_PATH,
+  serializeJsonLd,
+  SITE_NAME,
+} from "@/lib/site-config";
 
-export const metadata = {
-  title: "Documentation Hub",
-  description:
-    "Quickstart commands, seeded dev accounts, environment variables, SDK index, and M-Press documentation portal for AngkorGate IAM.",
+const DOCS_TITLE = "Documentation Hub";
+const DOCS_DESCRIPTION =
+  "Quickstart commands, seeded dev accounts, Connect Your Application OAuth 2.0 flow presets, Next.js and NestJS SDK wiring, and production Docker and Kubernetes deployment guides for AngkorGate IAM.";
+
+export const metadata: Metadata = {
+  title: DOCS_TITLE,
+  description: DOCS_DESCRIPTION,
+  alternates: {
+    canonical: "/docs",
+  },
+  openGraph: {
+    type: "article",
+    url: "/docs",
+    siteName: SITE_NAME,
+    title: `${DOCS_TITLE} | ${SITE_NAME}`,
+    description: DOCS_DESCRIPTION,
+    images: [
+      {
+        url: OG_IMAGE_PATH,
+        width: 1440,
+        height: 900,
+        alt: "AngkorGate IAM Developer Documentation Hub",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${DOCS_TITLE} | ${SITE_NAME}`,
+    description: DOCS_DESCRIPTION,
+    images: [OG_IMAGE_PATH],
+  },
 };
 
 const MPRESS_DOCS_URL =
   process.env.NEXT_PUBLIC_DOCS_URL ||
   (process.env.NODE_ENV === "production"
-    ? "https://angkorgate-site-doc.vercel.app"
+    ? DOCS_SITE_URL
     : "http://localhost:4173");
 
 const CORE_ENV_SNIPPET = `NODE_ENV=development
@@ -70,8 +106,67 @@ NEXT_PUBLIC_CORE_API_URL=http://localhost:8080
 NEXT_PUBLIC_CONSOLE_URL=http://localhost:4000`;
 
 export default function DocsHubPage() {
+  const siteUrl = getSiteUrl();
+
+  const docsJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": `${siteUrl}/docs#article`,
+        headline: "AngkorGate Developer Documentation Hub",
+        description: DOCS_DESCRIPTION,
+        url: `${siteUrl}/docs`,
+        dateModified: ANGKORGATE_RELEASE_UPDATED_AT,
+        author: {
+          "@type": "Person",
+          name: "Heng Kakada",
+        },
+        publisher: {
+          "@type": "Organization",
+          name: SITE_NAME,
+          url: siteUrl,
+        },
+      },
+      {
+        "@type": "HowTo",
+        "@id": `${siteUrl}/docs#howto`,
+        name: "Deploy AngkorGate IAM and Connect Your Application",
+        description:
+          "Boot AngkorGate with Docker or Node, register an OIDC client with the right flow preset, wire @angkorgate/* SDKs, and deploy to production.",
+        step: [
+          {
+            "@type": "HowToStep",
+            position: 1,
+            name: "Quickstart AngkorGate Core and Console",
+            url: `${siteUrl}/docs#quickstart`,
+            text: "Boot Core (:8080) and Console (:4000) via Docker start-dev or local Node SQLite mode.",
+          },
+          {
+            "@type": "HowToStep",
+            position: 2,
+            name: "Connect Your Application",
+            url: `${siteUrl}/docs#connect-app`,
+            text: "Register an OIDC client in Console /apps, pick SPA / React, Confidential Web, or M2M Service preset, set exact Redirect URIs, Web Origins, and scopes, and wire @angkorgate/nextjs or @angkorgate/nestjs.",
+          },
+          {
+            "@type": "HowToStep",
+            position: 3,
+            name: "Deploy Production Docker or Kubernetes",
+            url: `${siteUrl}/docs#deployment`,
+            text: "Run start mode on an isolated Docker network with PostgreSQL 16, Redis 7, persistent /data and /app/angkorgate-core/uploads volumes, HTTPS reverse proxy, and /setup onboarding.",
+          },
+        ],
+      },
+    ],
+  };
+
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(docsJsonLd) }}
+      />
       <SiteHeader />
       <main className="flex-1">
         {/* Top grey header band */}

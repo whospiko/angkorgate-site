@@ -1,6 +1,6 @@
 ---
 title: System Architecture
-description: Monorepo topology, Core NestJS modules, Console portal workspaces, and database/cache architecture.
+description: Explore the AngkorGate monorepo topology, NestJS Core IAM modules, Next.js Admin Console workspaces, SQLite/PostgreSQL storage, and Redis cache.
 order: 1
 ---
 

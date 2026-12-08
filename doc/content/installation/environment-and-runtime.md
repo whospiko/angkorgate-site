@@ -1,6 +1,6 @@
 ---
 title: Environment & Runtime Config
-description: Complete reference for Core and Console .env variables, all 24 live AES-256-GCM runtime settings, and White-Label CMS role governance.
+description: Reference all AngkorGate Core and Console .env variables, 24 live AES-256-GCM runtime settings, SEED_DEMO_APPS, and CMS role governance options.
 order: 2
 ---
 

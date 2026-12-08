@@ -1,6 +1,6 @@
 ---
 title: Kubernetes Deployment
-description: Deploy stateless multi-replica AngkorGate pods in Kubernetes using OIDC_PRIVATE_KEY secrets, a dedicated TypeORM migration Job, Redis, and Ingress TLS.
+description: Deploy stateless multi-replica AngkorGate pods on Kubernetes with shared OIDC_PRIVATE_KEY secrets, TypeORM migration Jobs, Redis, and TLS Ingress.
 order: 5
 ---
 

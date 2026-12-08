@@ -1,6 +1,6 @@
 ---
 title: Connect Your App to AngkorGate
-description: End-to-end guide to registering an OIDC client in Console /apps, choosing SPA/React vs Confidential Web vs M2M Service presets, configuring Redirect URIs, Web Origins, Scopes, API Keys, and wiring @angkorgate/* SDKs.
+description: Register an OIDC client in /apps, pick SPA/React, Confidential Web, or M2M Service presets, set Redirect URIs and Web Origins, and wire @angkorgate/* SDKs.
 order: 1
 ---
 
@@ -297,6 +297,20 @@ For `Confidential Web` and `M2M Service` clients, secrets are masked (`•••
 ### Rotate Secrets Without Downtime
 In the Client Inspector Sheet → **Credentials** tab, choose a grace window (`1 hour`, `12 hours`, `24 hours`, or `7 days`) and click **Rotate Secret**. AngkorGate activates a new **Primary Secret** while keeping the previous secret valid as an **Expiring Secondary Secret** until the countdown expires, allowing rolling service deployments without dropped `/oidc/token` requests.
 @end
+
+## Frequently Asked Questions
+
+### When should I choose `SPA / React` vs `Confidential Web` vs `M2M Service`?
+Choose **`SPA / React`** for browser apps and Next.js `<AngkorGateProvider>` clients that cannot hold a secret (`isPublicClient: true`, PKCE `S256` enforced); choose **`Confidential Web`** for server-rendered backends that exchange authorization codes using a `client_secret`; and choose **`M2M Service`** for daemon workers or microservices using `client_credentials` without user login.
+
+### Why isn't `demo-app` seeded by default in `v0.0.3`?
+Starting in `v0.0.3`, clean installations seed **only** the first-party `angkorgate-console` client (`clinic-app` was removed) to avoid leaving default test credentials or public callback URIs active. Start Core with `SEED_DEMO_APPS=true` in local dev if you want `demo-app` for `examples/*` or OIDC Debugger.
+
+### What is the difference between Redirect URIs and Web Origins (CORS)?
+**Valid Redirect URIs** (`validRedirectUris`) whitelist the exact `/callback` URL where Core redirects with `?code=...` after login, whereas **Web Origins** (`webOrigins`) whitelist the browser origin (`scheme://host:port`) permitted by `clientBasedCORS` to make cross-origin `POST /oidc/token` PKCE requests from browser JavaScript.
+
+### When should I use Scoped API Keys vs M2M `client_credentials`?
+Use **`M2M Service` (`client_credentials`)** when a service needs short-lived RS256 OAuth JWTs validated via `/oidc/jwks`. Use **Scoped API Keys (`x-api-key: ag_live_...`)** from `/api-keys` when you need long-lived machine credentials restricted to specific HTTP methods, resources (`customers`, `employees`), rate limits, and field-level PII redaction.
 
 ## Next Steps
 

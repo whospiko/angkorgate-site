@@ -1,6 +1,6 @@
 ---
 title: Account Portal & Passwordless
-description: Self-service /account portal, WebAuthn Passkeys, TOTP MFA with backup codes, Magic Links, Email/SMS OTP, Dev Outbox, and Step-Up verification.
+description: Configure the AngkorGate /account self-service portal, opt-in WebAuthn Passkeys, TOTP 2FA, Magic Links, Email/SMS OTP, Dev Outbox, and Step-Up auth.
 order: 2
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: Nginx & Cloudflare Reverse Proxy
-description: Deploy AngkorGate Core and Console behind a single HTTPS domain with Nginx, Cloudflare Full (Strict) SSL, and private Docker networking.
+description: Deploy AngkorGate Core and Console behind a single HTTPS domain with Nginx, Cloudflare Full (Strict) SSL, proxy buffering off, and Docker bridge.
 order: 3
 ---
 

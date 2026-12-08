@@ -1,0 +1,195 @@
+import {
+  ANGKORGATE_DOCKER_TAG,
+  ANGKORGATE_FAQS,
+  ANGKORGATE_RELEASE_TAG,
+  ANGKORGATE_RELEASE_UPDATED_AT,
+  ANGKORGATE_RELEASE_URL,
+  ANGKORGATE_SDK_VERSION,
+  ANGKORGATE_VERSION,
+  COMPARISON_ROWS,
+  CONNECT_APP_STEPS,
+  DEV_ACCOUNTS,
+  DOCKER_PERSISTENT_COMMANDS,
+  DOCKER_PROD_COMMANDS,
+  DOCKER_PROD_K8S_SNIPPET,
+  DOCKER_QUICKSTART_COMMANDS,
+  FEATURE_HIGHLIGHTS,
+  NESTJS_APP_ENV_SNIPPET,
+  NESTJS_APP_WIRING_SNIPPET,
+  NEXTJS_APP_ENV_SNIPPET,
+  NEXTJS_APP_WIRING_SNIPPET,
+  OAUTH_FLOW_PRESETS,
+  QUICKSTART_COMMANDS,
+  REPO_URL,
+  SDK_TABS,
+} from "@/lib/angkorgate-data";
+import { DOCS_SITE_URL, getSiteUrl } from "@/lib/site-config";
+
+export const dynamic = "force-static";
+
+export function GET() {
+  const siteUrl = getSiteUrl();
+
+  const presetsTable = [
+    "| Preset | Confidential Client | Authorization Code | Direct Access Grants | Service Accounts (M2M) | Enforce PKCE (S256) | Credentials & Use Case |",
+    "| :--- | :---: | :---: | :---: | :---: | :---: | :--- |",
+    ...OAUTH_FLOW_PRESETS.map(
+      (p) =>
+        `| ${p.name} | ${p.confidentialClient ? "ON" : "OFF"} | ${p.authorizationCode ? "ON" : "OFF"} | ${p.directAccessGrants ? "ON" : "OFF"} | ${p.serviceAccountsM2m ? "ON" : "OFF"} | ${p.enforcePkce ? "ON" : "OFF"} | ${p.useCase} (${p.credentials}) |`
+    ),
+  ].join("\n");
+
+  const devAccountsTable = [
+    "| Role | Email | Capabilities |",
+    "| :--- | :--- | :--- |",
+    ...DEV_ACCOUNTS.map((a) => `| ${a.role} | \`${a.email}\` | ${a.access} |`),
+  ].join("\n");
+
+  const comparisonTable = [
+    "| Capability | AngkorGate IAM | Keycloak | Managed SaaS (Auth0/Clerk) | DIY Auth |",
+    "| :--- | :--- | :--- | :--- | :--- |",
+    ...COMPARISON_ROWS.map(
+      (r) => `| ${r.capability} | ${r.angkorgate} | ${r.keycloak} | ${r.saas} | ${r.diy} |`
+    ),
+  ].join("\n");
+
+  const featuresMd = FEATURE_HIGHLIGHTS.map(
+    (f) =>
+      `### ${f.title} (${f.badge})\n${f.description}\n${f.bullets.map((b) => `- ${b}`).join("\n")}`
+  ).join("\n\n");
+
+  const stepsMd = CONNECT_APP_STEPS.map(
+    (s) => `${Number(s.step)}. **${s.title}** (${s.summary}) — ${s.detail}`
+  ).join("\n");
+
+  const sdksMd = SDK_TABS.map(
+    (sdk) =>
+      `### \`${sdk.packageName}\` (${sdk.framework})\n${sdk.tagline}\n\nInstall: \`${sdk.installCmd}\`\n\n${sdk.highlights.map((h) => `- ${h}`).join("\n")}\n\n\`\`\`ts\n// ${sdk.filename}\n${sdk.code}\n\`\`\``
+  ).join("\n\n");
+
+  const faqsMd = ANGKORGATE_FAQS.map((f) => `### ${f.q}\n${f.a}`).join("\n\n");
+
+  const body = `# AngkorGate IAM — Complete Technical Dossier (${ANGKORGATE_RELEASE_TAG})
+
+- **Version**: \`${ANGKORGATE_VERSION}\` (Release: ${ANGKORGATE_RELEASE_URL}, Updated: ${ANGKORGATE_RELEASE_UPDATED_AT})
+- **SDK Version**: \`v${ANGKORGATE_SDK_VERSION}\`
+- **Docker Image**: \`ghcr.io/whospiko/angkorgate:${ANGKORGATE_DOCKER_TAG}\` / \`ghcr.io/whospiko/angkorgate:latest\`
+- **Web Portal**: ${siteUrl}/
+- **Docs Hub**: ${siteUrl}/docs
+- **M-Press Docs**: ${DOCS_SITE_URL}
+- **Repository**: ${REPO_URL}
+
+---
+
+## 1. Platform Overview & Defaults (${ANGKORGATE_RELEASE_TAG})
+
+AngkorGate IAM is an open-source, self-hostable single-tenant Identity & Access Management platform combining a **NestJS 12 Core API (:8080)** and **Next.js 16 Console & Self-Service Account Portal (:4000)**.
+
+Important \`${ANGKORGATE_RELEASE_TAG}\` defaults:
+- **Seeded Clients**: Clean boot seeds all 8 system roles and ONLY \`angkorgate-console\` by default. \`demo-app\` is opt-in via \`SEED_DEMO_APPS=true\`. (\`clinic-app\` was removed.)
+- **Authentication Defaults**: Passkeys (\`WEBAUTHN_ENABLED\`) and Magic Link / OTP (\`PASSWORDLESS_MAGIC_LINK_ENABLED\`, \`PASSWORDLESS_EMAIL_OTP_ENABLED\`, \`PASSWORDLESS_SMS_OTP_ENABLED\`) default to \`false\` on fresh boot. Enable them anytime in Console \`Settings -> Environment\` (\`/settings/environment\`).
+- **Production vs Dev Mode**: \`start-dev\` boots zero-config SQLite with \`admin@angkorgate.local\` / \`admin1234\`. Production \`start\` sets \`CREATE_DEV_ADMIN=false\` (first-time onboarding at \`/setup\`), uses PostgreSQL 16, and honors \`TRUST_PROXY=2\` + \`COOKIE_SECURE=true\`.
+
+---
+
+## 2. Quickstart, Docker Production & Kubernetes
+
+### Docker Quickstart (\`start-dev\`)
+\`\`\`bash
+${DOCKER_QUICKSTART_COMMANDS}
+\`\`\`
+
+### Persistent Docker Dev
+\`\`\`bash
+${DOCKER_PERSISTENT_COMMANDS}
+\`\`\`
+
+### Local Source Quickstart (SQLite)
+\`\`\`bash
+${QUICKSTART_COMMANDS}
+\`\`\`
+
+### Production on Docker (\`start\`)
+\`\`\`bash
+${DOCKER_PROD_COMMANDS}
+\`\`\`
+
+### Kubernetes Multi-Replica (stateless \`replicas >= 2\`)
+\`\`\`env
+${DOCKER_PROD_K8S_SNIPPET}
+\`\`\`
+
+---
+
+## 3. Default Dev Accounts (SQLite \`start-dev\`, Password: \`admin1234\`)
+
+${devAccountsTable}
+
+---
+
+## 4. Connect Your Application (4-Step Guide & OAuth 2.0 Flow Presets)
+
+${stepsMd}
+
+### OAuth 2.0 & Security Flow Presets (Console \`/apps\` → Section 3)
+
+${presetsTable}
+
+### Redirect URIs, Post-Logout, Web Origins & Scopes
+- **Valid Redirect URIs**: Exact callback URLs (e.g., \`http://localhost:3000/callback\`, \`https://app.example.com/callback\`) — avoid wildcards in production.
+- **Post-Logout Redirect URIs**: Allowed return URLs for RP-Initiated Logout (\`/oidc/session/end\`).
+- **Web Origins (CORS)**: Required for browser SPAs (\`http://localhost:5173\`, \`https://app.example.com\`) so PKCE \`POST /oidc/token\` passes CORS preflight.
+- **Scopes**: Default \`openid profile email roles offline_access\`; optional \`permissions\`, \`erp:customer\`, \`hr:employee\`.
+
+### API Keys (\`x-api-key\`) vs M2M \`client_credentials\`
+- Keep browser SPA clients (\`SPA / React\`) strictly separate from backend M2M clients (\`M2M Service\`). Never expose \`client_secret\` or \`ag_live_\` keys in browser code.
+- **M2M \`client_credentials\`**: Exchanges \`clientId\` + \`clientSecret\` at \`/oidc/token\` for RS256 OAuth JWTs verified locally via \`/oidc/jwks\` (\`useJwks: true\`).
+- **Scoped API Keys (\`x-api-key: ag_live_...\`)**: SHA-256 hashed machine keys created in \`/api-keys\` for direct Core CRM/HR data-sharing with HTTP method matrices and PII field redaction.
+
+### Next.js Starter (\`@angkorgate/nextjs\`)
+\`\`\`env
+${NEXTJS_APP_ENV_SNIPPET}
+\`\`\`
+
+\`\`\`tsx
+${NEXTJS_APP_WIRING_SNIPPET}
+\`\`\`
+
+### NestJS Starter (\`@angkorgate/nestjs\`)
+\`\`\`env
+${NESTJS_APP_ENV_SNIPPET}
+\`\`\`
+
+\`\`\`ts
+${NESTJS_APP_WIRING_SNIPPET}
+\`\`\`
+
+---
+
+## 5. Official TypeScript SDKs (v${ANGKORGATE_SDK_VERSION})
+
+${sdksMd}
+
+---
+
+## 6. Core Capabilities & Comparison
+
+${featuresMd}
+
+### Platform Comparison
+
+${comparisonTable}
+
+---
+
+## 7. Frequently Asked Questions
+
+${faqsMd}
+`;
+
+  return new Response(body, {
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+    },
+  });
+}

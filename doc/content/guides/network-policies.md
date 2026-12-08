@@ -1,6 +1,6 @@
 ---
 title: Attendance Network Policies
-description: Configure Wi-Fi/IP CIDR allowlists, GPS geofences, and local loopback IP detection when ERP & HR modules are enabled.
+description: Configure Wi-Fi IP CIDR allowlists, GPS geofences, and client IP detection for AngkorGate Attendance when ERP and HR modules are enabled.
 order: 4
 ---
 

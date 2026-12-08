@@ -1,6 +1,6 @@
 site:
   title: AngkorGate Docs
-  description: Self-hosted Identity & Access Management (IAM), OAuth 2.0 / OIDC, Passkeys, RBAC, and Developer SDK documentation.
+  description: Self-hosted open-source IAM platform, OAuth 2.0 / OIDC 1.0 provider, RBAC, WebAuthn Passkeys, Scoped API Keys, Docker, and TypeScript SDKs (@angkorgate/nextjs, react, express, nestjs).
   baseURL: https://angkorgate-site-doc.vercel.app
   defaultLanguage: en
   languages: [en]

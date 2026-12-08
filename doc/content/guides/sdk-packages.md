@@ -1,6 +1,6 @@
 ---
 title: Official SDKs & Packages
-description: Integrate AngkorGate IAM into Node.js, React, Next.js App Router, Express, and NestJS applications using the official packages.
+description: Compare and integrate @angkorgate/sdk, @angkorgate/react, @angkorgate/nextjs, @angkorgate/express, and @angkorgate/nestjs with JWKS and RBAC helpers.
 order: 1
 ---
 
@@ -280,3 +280,14 @@ export const GET = withAngkorGateAuth<{ id: string }>(
 - `client.apiKeys` & `client.webhooks` — Scoped API keys, webhook deliveries & retries
 - `client.audit` & `client.system` — Audit logs, health, branding, runtime config, cache purge
 - `client.customers` & `client.employees` — CRM and Workforce directories (when enabled)
+
+## Frequently Asked Questions
+
+### Which `@angkorgate/*` package should I install for my framework?
+Use `@angkorgate/nextjs` for Next.js App Router (includes `angkorgateMiddleware`, `auth()`, `requireAuth()`, and React hooks), `@angkorgate/react` for React/Vite SPAs, `@angkorgate/express` for Express APIs, `@angkorgate/nestjs` for NestJS modules/guards, and `@angkorgate/sdk` for any custom JS/TS runtime or M2M client.
+
+### How does offline JWKS verification (`useJwks: true`) work?
+When `useJwks: true` is set, `AngkorGateClient` fetches and caches Core's RS256 public keys from `/oidc/jwks` and verifies JWT signatures locally using Web Crypto (`crypto.subtle`) with zero per-request network calls to Core.
+
+### Can the backend SDKs verify both OIDC JWTs and Scoped API Keys?
+Yes. `client.verifyToken()` in `@angkorgate/sdk`, `ag.auth` in `@angkorgate/express`, and `AngkorGateAuthGuard` in `@angkorgate/nestjs` accept both `Authorization: Bearer <jwt>` tokens and `x-api-key: ag_live_...` / `ag_test_...` headers through the same RBAC guards.

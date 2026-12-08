@@ -106,6 +106,12 @@ export function SiteFooter() {
             Architecture
           </Link>
           <Link
+            href="/#faq"
+            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            FAQ
+          </Link>
+          <Link
             href="/docs"
             className="text-sm text-muted-foreground transition-colors hover:text-foreground"
           >

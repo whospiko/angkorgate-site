@@ -1,6 +1,6 @@
 ---
 title: REST API, Swagger & Audit
-description: OpenAPI / Swagger explorer, TransformInterceptor and AllExceptionsFilter envelopes, rate limits, Audit Logs, Scopes, and optional HR/CRM modules.
+description: Explore AngkorGate Swagger / OpenAPI 3.0 specs, TransformInterceptor response envelopes, rate limits, immutable audit logs, and OIDC scopes API.
 order: 3
 ---
 

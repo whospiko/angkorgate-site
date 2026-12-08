@@ -55,6 +55,11 @@ export interface ComparisonRow {
   diy: string;
 }
 
+export interface FaqItem {
+  q: string;
+  a: string;
+}
+
 import versionInfo from "./angkorgate-version.json";
 
 export const ANGKORGATE_VERSION = versionInfo.version;
@@ -769,3 +774,30 @@ export const API_ENVELOPE_SAMPLE = `{
     "durationMs": 4
   }
 }`;
+
+export const ANGKORGATE_FAQS: FaqItem[] = [
+  {
+    q: "What is AngkorGate IAM, and how does it compare to Keycloak or Auth0?",
+    a: "AngkorGate is an open-source, self-hosted single-tenant IAM platform built on NestJS 12 (:8080) and Next.js 16 (:4000). Unlike Keycloak's JVM footprint or Auth0's per-MAU SaaS pricing, it starts in seconds with zero-config SQLite, RS256 OIDC 1.0, PKCE, RBAC, 5-minute Step-Up Sudo, and Scoped API Keys with zero MAU fees.",
+  },
+  {
+    q: "Can I start with zero-config SQLite and scale to PostgreSQL and Redis in production?",
+    a: "Yes. Running docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/whospiko/angkorgate:latest start-dev (or npm run dev) boots Core, Console, and SQLite with automatic in-memory fallback when Redis is off. For production, launch start mode with postgres:16-alpine, redis:7-alpine, persistent /data and /app/angkorgate-core/uploads volumes, and /setup onboarding.",
+  },
+  {
+    q: "Are Passkeys and Magic Link / OTP enabled by default on fresh boot?",
+    a: "No. On a clean v0.0.3 boot, WEBAUTHN_ENABLED (Passkeys) and PASSWORDLESS_MAGIC_LINK_ENABLED, PASSWORDLESS_EMAIL_OTP_ENABLED, and PASSWORDLESS_SMS_OTP_ENABLED default to false so first login uses email/phone and password cleanly. Administrators can enable them anytime in Console under Settings → Environment (/settings/environment).",
+  },
+  {
+    q: "How do I connect a Next.js, React, Express, or NestJS application to AngkorGate?",
+    a: "Create a client in Console (/apps), choose the matching OAuth 2.0 flow preset, configure exact Valid Redirect URIs, Post-Logout Redirect URIs, and CORS Web Origins, and wire the matching official package (@angkorgate/nextjs, @angkorgate/react, @angkorgate/express, @angkorgate/nestjs, or @angkorgate/sdk) with NEXT_PUBLIC_ANGKORGATE_* or ANGKORGATE_* environment variables.",
+  },
+  {
+    q: "When should I choose SPA / React vs Confidential Web vs M2M Service presets?",
+    a: "Choose SPA / React (Confidential Client: OFF, Authorization Code: ON, Enforce PKCE S256: ON) for browser SPAs and Next.js <AngkorGateProvider> without a client secret; Confidential Web (Confidential Client: ON, Authorization Code: ON, Enforce PKCE S256: ON) for server-side BFF token exchange with client_secret; and M2M Service (Confidential Client: ON, Authorization Code: OFF, Service Accounts M2M: ON) for backend client_credentials services.",
+  },
+  {
+    q: "What is the difference between M2M client_credentials and Scoped API Keys (ag_live_)?",
+    a: "M2M client_credentials exchanges a clientId and clientSecret at /oidc/token for short-lived RS256 OAuth JWTs verified locally by microservices via /oidc/jwks (useJwks: true). Scoped API Keys (x-api-key: ag_live_... or ag_test_...) are SHA-256 hashed machine keys created in /api-keys for direct Core CRM/HR access with per-resource HTTP method matrices and PII field redaction.",
+  },
+];

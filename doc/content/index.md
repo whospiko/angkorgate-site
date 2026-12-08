@@ -1,6 +1,6 @@
 ---
 title: AngkorGate Documentation
-description: One Gateway. Every Identity. Open-source, self-hostable IAM with OIDC 1.0, Passkeys, RBAC, Step-Up Auth, and full-stack TypeScript SDKs.
+description: Self-hosted open-source IAM platform with OIDC 1.0, OAuth 2.0 PKCE, RBAC, Passkeys, Scoped API Keys, Docker deployment, and TypeScript SDKs.
 layout: landing
 order: 1
 ---
@@ -131,4 +131,20 @@ Configure Core and Console `.env` variables, database modes, WebAuthn origins, w
 [Connect Your App & Official SDKs](/guides/connect-your-app/)
 Register an external app in `/apps` (`SPA / React`, `Confidential Web`, or `M2M Service`) and wire `@angkorgate/sdk`, `@angkorgate/react`, `@angkorgate/nextjs`, `@angkorgate/express`, or `@angkorgate/nestjs`.
 @end
+@end
+
+@section{variant=story}
+## Frequently Asked Questions
+
+### What is AngkorGate IAM?
+AngkorGate is an open-source, self-hosted, single-tenant Identity & Access Management (IAM) platform built on NestJS 12, Next.js 16, and `oidc-provider` v9 with standards-compliant OIDC 1.0 / OAuth 2.0, RBAC, and official TypeScript SDKs.
+
+### Does AngkorGate require Docker or PostgreSQL for local development?
+No. Local development runs out of the box with embedded SQLite (`better-sqlite3`) and an in-memory cache via `npm run setup && npm run dev`, or in a single container using `docker run ... start-dev`, and promotes to PostgreSQL 16 and Redis 7 in production (`start`).
+
+### Are Passkeys and Magic Links enabled by default on a fresh boot?
+No. On a fresh `v0.0.3` boot, `WEBAUTHN_ENABLED` and `PASSWORDLESS_*_ENABLED` default to `false` so new installs start with password and configured Social OAuth login; administrators can enable Passkeys, Magic Links, and Email/SMS OTP live in **Settings → Environment** (`/settings/environment`).
+
+### Which OIDC clients are seeded automatically in v0.0.3?
+A clean boot seeds **only** the first-party `angkorgate-console` client (`clinic-app` is removed, and `demo-app` is opt-in via `SEED_DEMO_APPS=true`). Register external apps directly in `/apps` using the `SPA / React`, `Confidential Web`, or `M2M Service` presets.
 @end

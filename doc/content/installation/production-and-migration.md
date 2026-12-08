@@ -1,6 +1,6 @@
 ---
 title: Keycloak Migration & Hardening
-description: 4-step OIDC client wizard, 1-click Keycloak JSON import/export, zero-downtime dual-secret rotation, production hardening checklist, and troubleshooting.
+description: Migrate OIDC clients from Keycloak via JSON import/export, pick OAuth flow presets, rotate dual secrets, and apply production hardening checklists.
 order: 4
 ---
 

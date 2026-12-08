@@ -1,6 +1,6 @@
 ---
 title: RBAC, API Keys & Webhooks
-description: Role-based access control, per-user GRANT/REVOKE overrides, dual-secret client rotation, scoped API keys with PII projections, and HMAC webhooks.
+description: Configure AngkorGate RBAC roles, per-user GRANT/REVOKE overrides, dual-secret OIDC client rotation, scoped API keys with PII redaction, and webhooks.
 order: 3
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: OIDC, Passkeys & Step-Up Auth
-description: OpenID Connect 1.0 / OAuth 2.0 protocol engine, scopes, token lifetimes, WebAuthn Passkeys, MFA, Passwordless, and 5-minute Step-Up security.
+description: Understand AngkorGate's OIDC 1.0 and OAuth 2.0 engine, PKCE, RS256 JWKS, scopes, refresh token reuse detection, MFA, Passkeys, and Step-Up auth.
 order: 2
 ---
 
