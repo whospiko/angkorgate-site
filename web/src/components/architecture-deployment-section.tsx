@@ -108,7 +108,7 @@ const FAQS = [
   },
   {
     q: "How do I test Magic Links and OTPs locally without SMTP or Twilio?",
-    a: "When Mail/SMS providers are in console mode, AngkorGate's DevOutboxService captures generated emails, Magic Links, and 6-digit OTPs so you can inspect them directly in Console under Settings → Dev Outbox (/settings/dev-inbox).",
+    a: "On fresh boot, Passkeys (WEBAUTHN_ENABLED) and Magic Link / OTP (PASSWORDLESS_*_ENABLED) are disabled (false) by default. Enable them in Console under Settings → Environment (/settings/environment). When Mail/SMS providers are in console mode, DevOutboxService captures generated emails, Magic Links, and 6-digit OTPs in Settings → Dev Outbox (/settings/dev-inbox).",
   },
   {
     q: "Can I hide the HR & Workforce modules for a pure SSO deployment?",

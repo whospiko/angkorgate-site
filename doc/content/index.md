@@ -45,7 +45,7 @@ $ npm run setup && npm run dev
 Start developing immediately with embedded `better-sqlite3` and automatic dev seeding—no Docker or external database required—then promote seamlessly to **PostgreSQL 15/16+** and **Redis** (`ioredis`) via TypeORM migrations.
 
 - **Keycloak-Grade OIDC 1.0 & OAuth 2.0**: RS256 JWKS, PKCE (RFC 7636), Client Credentials (M2M), Introspection (RFC 7662), Revocation (RFC 7009), and 1-click Keycloak JSON import/export.
-- **Passwordless, Passkeys & Step-Up ("Sudo")**: FIDO2 WebAuthn Passkeys, Magic Links, Email/SMS OTP with a built-in Dev Outbox, and masked secrets gated behind a 5-minute Step-Up window.
+- **Passwordless, Passkeys & Step-Up ("Sudo")**: Opt-in FIDO2 WebAuthn Passkeys, Magic Links, and Email/SMS OTP (enabled in `/settings/environment` with a built-in Dev Outbox), plus masked secrets gated behind a 5-minute Step-Up window.
 - **Zero-Downtime Operations**: Dual-secret rotation grace windows (`1h` to `7d`), live OAuth provider hot-reload, and runtime config encrypted at rest with AES-256-GCM.
 
 @button[Read Overview & Highlights](/getting-started/overview/){secondary}
@@ -128,7 +128,7 @@ Configure Core and Console `.env` variables, database modes, WebAuthn origins, w
 
 ---
 
-[Official SDKs & Guides](/guides/sdk-packages/)
-Integrate `@angkorgate/sdk`, `@angkorgate/react`, `@angkorgate/nextjs`, `@angkorgate/express`, and `@angkorgate/nestjs`, or configure Nginx + Cloudflare.
+[Connect Your App & Official SDKs](/guides/connect-your-app/)
+Register an external app in `/apps` (`SPA / React`, `Confidential Web`, or `M2M Service`) and wire `@angkorgate/sdk`, `@angkorgate/react`, `@angkorgate/nextjs`, `@angkorgate/express`, or `@angkorgate/nestjs`.
 @end
 @end

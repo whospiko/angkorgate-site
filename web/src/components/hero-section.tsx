@@ -151,7 +151,7 @@ export function HeroSection() {
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <CheckCircle2 className="size-3.5 text-[#34a853]" />
-                      8 Seeded Roles + 3 OIDC Apps
+                      8 Seeded Roles + Console OIDC App
                     </span>
                   </div>
                 </TabsContent>

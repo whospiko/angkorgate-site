@@ -32,6 +32,7 @@ AngkorGate splits configuration cleanly into **boot-time `.env` variables** (dat
 | `OIDC_JWKS` | *(derived from key)* | Optional JSON JWKS (`{ "keys": [...] }`) overriding `OIDC_PRIVATE_KEY` |
 | `OAUTH_ENABLED` | `true` | Enable inbound social identity brokering |
 | `CREATE_DEV_ADMIN` | `true` *(in SQLite dev)* | Seed 8 dev role accounts on first SQLite boot |
+| `SEED_DEMO_APPS` | `false` | Set `true` in non-production dev boots to also seed the optional `demo-app` OIDC client for `examples/*` and OIDC Debugger |
 | `AG_PUBLIC_URL` | *(from `--hostname`)* | Public base URL used by Docker entrypoint to derive `OIDC_ISSUER`, `APP_WEB_URL`, and `CONSOLE_URL` |
 | `AG_BOOTSTRAP_ADMIN_EMAIL` | `admin@angkorgate.local` | Override seeded admin email in Docker `start-dev` (maps to `ADMIN_EMAIL`) |
 | `AG_BOOTSTRAP_ADMIN_PASSWORD` | `admin1234` | Override seeded admin password in Docker `start-dev` (maps to `ADMIN_PASSWORD`) |

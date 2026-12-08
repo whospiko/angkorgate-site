@@ -1,14 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { Check, Code2, FolderGit2, KeyRound, Layers, Server, Shield } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Check, Code2, FolderGit2, KeyRound, Layers, Server, Shield } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CopyButton } from "@/components/copy-button";
 import { SectionShapesSdks } from "@/components/osg-illustrations";
-import { ANGKORGATE_SDK_VERSION, SDK_TABS } from "@/lib/angkorgate-data";
+import { ANGKORGATE_SDK_VERSION, CONNECT_APP_STEPS, SDK_TABS } from "@/lib/angkorgate-data";
 
 const FEATURED_PROJECT_CARDS = [
   {
@@ -158,6 +159,53 @@ export function SdkIntegrationSection() {
               </Card>
             );
           })}
+        </div>
+
+        {/* 4-Step Connect an External App Strip */}
+        <div
+          id="connect-app-steps"
+          className="mt-10 rounded-[8px] border border-border bg-[var(--surface-grey)] p-5 sm:p-6"
+        >
+          <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h3 className="text-base font-medium tracking-tight text-foreground">
+                Connect an External App in 4 Steps
+              </h3>
+              <p className="text-xs text-muted-foreground">
+                Register an OIDC client in Console (<code className="font-mono text-foreground">/apps</code>), pick a flow preset, and wire the matching SDK.
+              </p>
+            </div>
+            <Link
+              href="/docs#connect-app"
+              className="inline-flex items-center gap-1 font-mono text-xs font-medium text-primary hover:underline"
+            >
+              Full presets &amp; .env guide
+              <ArrowRight className="size-3.5" />
+            </Link>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {CONNECT_APP_STEPS.map((item) => (
+              <div
+                key={item.step}
+                className="flex flex-col rounded-[6px] border border-border bg-background p-4"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded-[4px] bg-accent px-2 py-0.5 font-mono text-[11px] font-medium text-primary">
+                    Step {item.step}
+                  </span>
+                  <span className="truncate font-mono text-[11px] text-muted-foreground">
+                    {item.summary}
+                  </span>
+                </div>
+                <p className="mt-2.5 text-sm font-medium text-foreground">
+                  {item.title}
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                  {item.detail}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Interactive 5-Tab SDK Code Viewer */}

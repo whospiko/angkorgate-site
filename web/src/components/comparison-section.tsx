@@ -17,18 +17,13 @@ import {
 const SEEDED_CLIENTS = [
   {
     id: "angkorgate-console",
-    type: "Public SPA (PKCE)",
-    note: "Admin Center & /account portal on :4000",
-  },
-  {
-    id: "clinic-app",
-    type: "Confidential (PKCE + M2M)",
-    note: "Pre-seeded with secret your-secret-key",
+    type: "Public SPA (PKCE • Default)",
+    note: "Seeded on clean boot — Admin Center & /account portal on :4000",
   },
   {
     id: "demo-app",
-    type: "Public SPA",
-    note: "Ready for oidcdebugger.com & localhost:3000/5173",
+    type: "Public SPA (Opt-In: SEED_DEMO_APPS=true)",
+    note: "Optional test client for oidcdebugger.com & localhost:3000/5173",
   },
 ];
 
@@ -113,11 +108,25 @@ export function ComparisonSection() {
                 </span>
               </div>
               <CardTitle className="text-lg font-medium">
-                Pre-Seeded Roles, OIDC Apps &amp; Dev Outbox
+                Seeded Roles, Console Client &amp; Dev Outbox
               </CardTitle>
               <CardDescription className="text-xs leading-relaxed">
-                First SQLite boot seeds all 8 system roles, 3 OIDC client apps,
-                and captures local Magic Links &amp; OTPs in{" "}
+                Clean SQLite boot seeds all 8 system roles and{" "}
+                <code className="font-mono text-foreground">
+                  angkorgate-console
+                </code>{" "}
+                (<code className="font-mono text-foreground">demo-app</code> is
+                opt-in via{" "}
+                <code className="font-mono text-foreground">
+                  SEED_DEMO_APPS=true
+                </code>
+                ). Passkeys &amp; Magic Link / OTP start disabled (
+                <code className="font-mono text-foreground">false</code>);
+                enable them in{" "}
+                <code className="font-mono text-foreground">
+                  /settings/environment
+                </code>{" "}
+                and inspect local OTPs in{" "}
                 <code className="font-mono text-foreground">
                   /settings/dev-inbox
                 </code>
@@ -142,7 +151,7 @@ export function ComparisonSection() {
               </div>
               <div className="space-y-2 rounded-[6px] border border-border bg-muted/30 p-3">
                 <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Pre-Seeded OIDC Clients
+                  Default &amp; Opt-In OIDC Clients
                 </p>
                 {SEEDED_CLIENTS.map((client) => (
                   <div

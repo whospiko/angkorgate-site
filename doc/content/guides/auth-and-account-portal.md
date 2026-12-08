@@ -17,7 +17,7 @@ On a fresh AngkorGate boot, **Passkey / Biometrics** (`WEBAUTHN_ENABLED=false`) 
 End users (`CUSTOMER` and non-admin roles, or any signed-in user) can visit `/account` directly or be linked from downstream applications using query parameters:
 
 ```text
-http://localhost:4000/account?return_url=https://app.example.com/dashboard&app_name=Clinic+App
+http://localhost:4000/account?return_url=https://app.example.com/dashboard&app_name=My+App
 ```
 
 Inside `/account`, users can:

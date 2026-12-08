@@ -8,6 +8,10 @@ AngkorGate ships five official TypeScript/JavaScript packages under `packages/`,
 
 **Current SDK Release:** `v0.0.3`
 
+@note{type="tip" title="Register your client before wiring an SDK"}
+Follow [Connect Your App](/guides/connect-your-app/) to create an `SPA / React`, `Confidential Web`, or `M2M Service` client in Console `/apps` and configure Redirect URIs, Web Origins, and Scopes first.
+@end
+
 ## Package Ecosystem Overview
 
 | Package | Version | Target Environment | Key Capabilities |
@@ -37,7 +41,7 @@ import {
 
 const client = new AngkorGateClient({
   baseUrl: "http://localhost:8080",
-  clientId: "clinic-app",
+  clientId: "my-m2m-service",
   clientSecret: process.env.ANGKORGATE_CLIENT_SECRET,
   useJwks: true,
   issuer: "http://localhost:8080/oidc",
@@ -52,7 +56,7 @@ if (hasRole(user, "ADMIN")) {
 // Start an OIDC PKCE flow
 const { url, transaction } = await buildAuthorizationUrl({
   baseUrl: "http://localhost:8080",
-  clientId: "demo-app",
+  clientId: "my-spa-app",
   redirectUri: "http://localhost:3001/callback",
   scope: "openid profile email roles offline_access",
 });
@@ -81,7 +85,7 @@ import {
 export function App() {
   return (
     <AngkorGateProvider
-      clientId="demo-app"
+      clientId="my-spa-app"
       baseUrl="http://localhost:8080"
       consoleUrl="http://localhost:4000"
     >

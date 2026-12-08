@@ -27,7 +27,7 @@ export function SiteFooter() {
                 <code className="font-mono text-foreground">:8080</code> and
                 Console on{" "}
                 <code className="font-mono text-foreground">:4000</code> with
-                pre-seeded RBAC roles, OIDC clients, and official SDKs for
+                pre-seeded RBAC roles, Console OIDC app, and official SDKs for
                 Next.js, React, Express, and NestJS.
               </p>
             </div>

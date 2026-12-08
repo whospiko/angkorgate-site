@@ -18,6 +18,8 @@ site:
       url: https://angkorgate-web.vercel.app
     - label: Quickstart
       url: /getting-started/quickstart/
+    - label: Connect App
+      url: /guides/connect-your-app/
     - label: Architecture
       url: /architecture/overview/
     - label: SDKs

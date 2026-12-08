@@ -28,6 +28,8 @@
       link: /installation/production-and-migration/
 - label: Guides & Tutorials
   items:
+    - label: Connect Your App
+      link: /guides/connect-your-app/
     - label: Official SDKs & Packages
       link: /guides/sdk-packages/
     - label: Account Portal & Passwordless

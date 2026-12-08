@@ -2,7 +2,11 @@ import Link from "next/link";
 import {
   ArrowLeft,
   BookOpen,
+  Check,
   ExternalLink,
+  KeyRound,
+  Minus,
+  PlugZap,
   Server,
   Shield,
   Terminal,
@@ -29,6 +33,11 @@ import {
   DOCKER_PROD_COMMANDS,
   DOCKER_PROD_K8S_SNIPPET,
   DOCKER_QUICKSTART_COMMANDS,
+  NESTJS_APP_ENV_SNIPPET,
+  NESTJS_APP_WIRING_SNIPPET,
+  NEXTJS_APP_ENV_SNIPPET,
+  NEXTJS_APP_WIRING_SNIPPET,
+  OAUTH_FLOW_PRESETS,
   QUICKSTART_COMMANDS,
   REPO_URL,
 } from "@/lib/angkorgate-data";
@@ -258,13 +267,17 @@ export default function DocsHubPage() {
                   2. Default Dev Accounts (SQLite Boot)
                 </h2>
                 <p className="text-sm text-muted-foreground">
-                  First SQLite boot seeds all 8 system roles with default password{" "}
+                  Clean SQLite boot seeds all 8 system roles with default password{" "}
                   <code className="rounded-[4px] bg-muted px-1.5 py-0.5 font-mono text-foreground">
                     admin1234
                   </code>{" "}
-                  plus 3 OIDC clients (<code className="font-mono">clinic-app</code>,{" "}
-                  <code className="font-mono">angkorgate-console</code>,{" "}
-                  <code className="font-mono">demo-app</code>).
+                  and the Console OIDC client (<code className="font-mono">angkorgate-console</code>);{" "}
+                  <code className="font-mono">demo-app</code> is opt-in via{" "}
+                  <code className="font-mono">SEED_DEMO_APPS=true</code>. Passkeys (
+                  <code className="font-mono">WEBAUTHN_ENABLED</code>) and Magic Link / OTP (
+                  <code className="font-mono">PASSWORDLESS_*_ENABLED</code>) are disabled (
+                  <code className="font-mono">false</code>) by default on fresh boot and can be enabled in{" "}
+                  <code className="font-mono">Settings → Environment</code>.
                 </p>
               </div>
               <div className="overflow-x-auto rounded-[8px] border border-border bg-background">
@@ -295,11 +308,177 @@ export default function DocsHubPage() {
               </div>
             </div>
 
+            {/* Connect Your Application */}
+            <div id="connect-app" className="min-w-0 scroll-mt-24 space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="space-y-1">
+                  <h2 className="flex items-center gap-2 text-2xl font-normal tracking-tight">
+                    <PlugZap className="size-5 text-primary" />
+                    3. Connect Your Application
+                  </h2>
+                  <p className="text-sm text-muted-foreground">
+                    Create a client in Console (<code className="font-mono">/apps</code>), select the OAuth 2.0 flow preset matching your runtime, configure redirect URIs &amp; CORS Web Origins, and wire the SDK.
+                  </p>
+                </div>
+                <a
+                  href={`${MPRESS_DOCS_URL.replace(/\/+$/, "")}/guides/connect-your-app`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-[4px] border border-border bg-background px-3 py-1.5 text-xs font-medium text-primary hover:bg-accent"
+                >
+                  Full Connect Your App Guide
+                  <ExternalLink className="size-3.5" />
+                </a>
+              </div>
+
+              {/* 3 OAuth 2.0 Flow Presets */}
+              <div className="overflow-hidden rounded-[8px] border border-border bg-background">
+                <div className="border-b border-border bg-[var(--surface-grey)] px-4 py-2.5 font-mono text-xs text-muted-foreground">
+                  OAuth 2.0 &amp; Security Flow Presets (Console → /apps → Section 3)
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[720px] text-left text-xs">
+                    <thead className="border-b border-border bg-muted/40 font-mono text-[11px] text-muted-foreground">
+                      <tr>
+                        <th className="px-4 py-2.5">Preset</th>
+                        <th className="px-3 py-2.5">Confidential Client</th>
+                        <th className="px-3 py-2.5">Authorization Code</th>
+                        <th className="px-3 py-2.5">Direct Access Grants</th>
+                        <th className="px-3 py-2.5">Service Accounts (M2M)</th>
+                        <th className="px-3 py-2.5">Enforce PKCE (S256)</th>
+                        <th className="px-4 py-2.5">Credentials &amp; Use Case</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border/80">
+                      {OAUTH_FLOW_PRESETS.map((preset) => {
+                        const renderToggle = (enabled: boolean) =>
+                          enabled ? (
+                            <span className="inline-flex items-center gap-1 rounded-[4px] bg-[#e6f4ea] px-2 py-0.5 font-mono text-[11px] font-medium text-[#137333] dark:bg-[#193b27] dark:text-[#81c995]">
+                              <Check className="size-3" /> ON
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 rounded-[4px] bg-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
+                              <Minus className="size-3" /> OFF
+                            </span>
+                          );
+                        return (
+                          <tr key={preset.name} className="hover:bg-muted/20">
+                            <td className="px-4 py-3 font-mono font-medium text-primary">
+                              {preset.name}
+                            </td>
+                            <td className="px-3 py-3">{renderToggle(preset.confidentialClient)}</td>
+                            <td className="px-3 py-3">{renderToggle(preset.authorizationCode)}</td>
+                            <td className="px-3 py-3">{renderToggle(preset.directAccessGrants)}</td>
+                            <td className="px-3 py-3">{renderToggle(preset.serviceAccountsM2m)}</td>
+                            <td className="px-3 py-3">{renderToggle(preset.enforcePkce)}</td>
+                            <td className="px-4 py-3 text-muted-foreground">
+                              <span className="block font-medium text-foreground">{preset.useCase}</span>
+                              <span className="font-mono text-[11px]">{preset.credentials}</span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Redirect URIs, Web Origins, Scopes & API Key vs M2M Separation */}
+              <div className="grid gap-4 md:grid-cols-2">
+                <Card className="min-w-0 rounded-[8px] border border-border bg-background shadow-none">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium">
+                      Redirect URIs, Web Origins &amp; Scopes
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-2 text-xs leading-relaxed text-muted-foreground">
+                    <p>
+                      <strong className="text-foreground">Valid Redirect URIs:</strong> Register exact callback URLs (e.g., <code className="font-mono text-foreground">http://localhost:3000/callback</code>) — avoid wildcards in production.
+                    </p>
+                    <p>
+                      <strong className="text-foreground">Post-Logout Redirect URIs:</strong> Add allowed return URLs for RP-Initiated Logout (<code className="font-mono text-foreground">/oidc/session/end</code>).
+                    </p>
+                    <p>
+                      <strong className="text-foreground">Web Origins (CORS):</strong> Required for browser SPAs (<code className="font-mono text-foreground">http://localhost:5173</code>, <code className="font-mono text-foreground">https://app.example.com</code>) so PKCE <code className="font-mono text-foreground">POST /oidc/token</code> passes CORS.
+                    </p>
+                    <p>
+                      <strong className="text-foreground">Scopes:</strong> Default <code className="font-mono text-foreground">openid profile email roles offline_access</code>; optionally add <code className="font-mono text-foreground">permissions</code>, <code className="font-mono text-foreground">erp:customer</code>, or <code className="font-mono text-foreground">hr:employee</code>.
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="min-w-0 rounded-[8px] border border-border bg-background shadow-none">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="flex items-center gap-1.5 text-sm font-medium">
+                      <KeyRound className="size-4 text-primary" />
+                      API Keys (<code className="font-mono">x-api-key</code>) vs M2M <code className="font-mono">client_credentials</code>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-2 text-xs leading-relaxed text-muted-foreground">
+                    <p>
+                      <strong className="text-foreground">Keep Browser &amp; Backend Clients Separate:</strong> Never put a <code className="font-mono text-foreground">client_secret</code> or <code className="font-mono text-foreground">ag_live_</code> key in client-side code. Use <code className="font-mono text-foreground">SPA / React</code> in browsers and <code className="font-mono text-foreground">M2M Service</code> on servers.
+                    </p>
+                    <p>
+                      <strong className="text-foreground">M2M <code className="font-mono text-foreground">client_credentials</code>:</strong> Issues short-lived OAuth JWTs (<code className="font-mono text-foreground">Authorization: Bearer ...</code>) verified locally by microservices via <code className="font-mono text-foreground">/oidc/jwks</code> (<code className="font-mono text-foreground">useJwks: true</code>).
+                    </p>
+                    <p>
+                      <strong className="text-foreground">Scoped API Keys (<code className="font-mono text-foreground">x-api-key: ag_live_...</code>):</strong> Machine keys created in <code className="font-mono text-foreground">/api-keys</code> for direct Core CRM/HR data-sharing with HTTP method policies and PII field redaction.
+                    </p>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Copyable .env & Starter Wiring for Next.js & NestJS */}
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="min-w-0 space-y-4">
+                  <div className="min-w-0 overflow-hidden rounded-[8px] border border-border bg-background">
+                    <div className="flex items-center justify-between border-b border-border bg-[var(--surface-grey)] px-4 py-2 font-mono text-xs text-muted-foreground">
+                      <span>Next.js App — .env.local (@angkorgate/nextjs)</span>
+                      <CopyButton value={NEXTJS_APP_ENV_SNIPPET} label="Copy" />
+                    </div>
+                    <pre className="overflow-x-auto p-4 font-mono text-xs leading-6">
+                      <code>{NEXTJS_APP_ENV_SNIPPET}</code>
+                    </pre>
+                  </div>
+                  <div className="min-w-0 overflow-hidden rounded-[8px] border border-border bg-background">
+                    <div className="flex items-center justify-between border-b border-border bg-[var(--surface-grey)] px-4 py-2 font-mono text-xs text-muted-foreground">
+                      <span>Next.js Starter — Provider + Callback + Middleware</span>
+                      <CopyButton value={NEXTJS_APP_WIRING_SNIPPET} label="Copy" />
+                    </div>
+                    <pre className="overflow-x-auto p-4 font-mono text-xs leading-6">
+                      <code>{NEXTJS_APP_WIRING_SNIPPET}</code>
+                    </pre>
+                  </div>
+                </div>
+
+                <div className="min-w-0 space-y-4">
+                  <div className="min-w-0 overflow-hidden rounded-[8px] border border-border bg-background">
+                    <div className="flex items-center justify-between border-b border-border bg-[var(--surface-grey)] px-4 py-2 font-mono text-xs text-muted-foreground">
+                      <span>NestJS API — .env (@angkorgate/nestjs)</span>
+                      <CopyButton value={NESTJS_APP_ENV_SNIPPET} label="Copy" />
+                    </div>
+                    <pre className="overflow-x-auto p-4 font-mono text-xs leading-6">
+                      <code>{NESTJS_APP_ENV_SNIPPET}</code>
+                    </pre>
+                  </div>
+                  <div className="min-w-0 overflow-hidden rounded-[8px] border border-border bg-background">
+                    <div className="flex items-center justify-between border-b border-border bg-[var(--surface-grey)] px-4 py-2 font-mono text-xs text-muted-foreground">
+                      <span>NestJS Starter — AngkorGateModule.forRootAsync</span>
+                      <CopyButton value={NESTJS_APP_WIRING_SNIPPET} label="Copy" />
+                    </div>
+                    <pre className="overflow-x-auto p-4 font-mono text-xs leading-6">
+                      <code>{NESTJS_APP_WIRING_SNIPPET}</code>
+                    </pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             {/* Environment Variables & Deployment */}
             <div id="deployment" className="scroll-mt-24 space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-2xl font-normal tracking-tight">
-                  3. Docker Production (start), Kubernetes &amp; Environment
+                  4. Docker Production (start), Kubernetes &amp; Environment
                 </h2>
                 <a
                   href={`${MPRESS_DOCS_URL.replace(/\/+$/, "")}/installation/kubernetes/`}
@@ -333,7 +512,7 @@ export default function DocsHubPage() {
               </div>
 
               <div className="grid gap-4 md:grid-cols-2">
-                <div className="overflow-hidden rounded-[8px] border border-border bg-background">
+                <div className="min-w-0 overflow-hidden rounded-[8px] border border-border bg-background">
                   <div className="flex items-center justify-between border-b border-border bg-[var(--surface-grey)] px-4 py-2 font-mono text-xs text-muted-foreground">
                     <span>angkorgate-core/.env</span>
                     <CopyButton value={CORE_ENV_SNIPPET} label="Copy" />
@@ -342,7 +521,7 @@ export default function DocsHubPage() {
                     <code>{CORE_ENV_SNIPPET}</code>
                   </pre>
                 </div>
-                <div className="overflow-hidden rounded-[8px] border border-border bg-background">
+                <div className="min-w-0 overflow-hidden rounded-[8px] border border-border bg-background">
                   <div className="flex items-center justify-between border-b border-border bg-[var(--surface-grey)] px-4 py-2 font-mono text-xs text-muted-foreground">
                     <span>angkorgate-console/.env</span>
                     <CopyButton value={CONSOLE_ENV_SNIPPET} label="Copy" />

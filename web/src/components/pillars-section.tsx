@@ -9,14 +9,14 @@ const PILLARS = [
     title: "Deploy",
     subtitle: "Zero-config local dev",
     description:
-      "Boot Core (:8080) and Console (:4000) in seconds with SQLite, auto-seeded roles, OIDC clients, and built-in Dev Outbox — then scale to PostgreSQL 16 and Redis 7.",
+      "Boot Core (:8080) and Console (:4000) in seconds with SQLite, auto-seeded roles, Console OIDC client, and built-in Dev Outbox — then scale to PostgreSQL 16 and Redis 7.",
     icon: PillarIconBlue,
   },
   {
     title: "Authenticate",
     subtitle: "OIDC 1.0 & Passkeys",
     description:
-      "Standard Discovery, RS256 JWKS, PKCE, Client Credentials, Touch ID / Face ID WebAuthn Passkeys, TOTP MFA, Magic Links, and 6 social OAuth providers.",
+      "Standard Discovery, RS256 JWKS, PKCE, Client Credentials, plus opt-in WebAuthn Passkeys, TOTP MFA, Magic Links (disabled by default on fresh boot), and 6 social OAuth providers.",
     icon: PillarIconYellow,
   },
   {

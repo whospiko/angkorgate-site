@@ -106,7 +106,7 @@ Once `npm run dev` is running, open `http://localhost:4000`:
 
 | Route | Purpose |
 | --- | --- |
-| `http://localhost:4000/login` | Unified login (email/phone + password, Passkeys, Magic Link/OTP, Social OAuth) |
+| `http://localhost:4000/login` | Unified login (email/phone + password & Social OAuth by default; enable Passkeys and Magic Link/OTP in **Settings → Environment**) |
 | `http://localhost:4000/dashboard` | Admin Center Portal Hub, KPI metrics, Quick Actions, and `Cmd+K` Command Palette |
 | `http://localhost:4000/account` | End-user Self-Service Account Portal (profile, MFA, Passkeys, active sessions) |
 | `http://localhost:4000/docs` | Built-in Console quick reference |
@@ -135,13 +135,16 @@ When running against PostgreSQL (`DB_TYPE=postgres`), schema is managed with `np
 
 ## Pre-Seeded OIDC Client Applications
 
-SQLite dev bootstrap also provisions three ready-to-test OIDC clients:
+On a clean `v0.0.3` boot (SQLite or PostgreSQL), AngkorGate seeds **only** the first-party Admin Console client (`angkorgate-console`):
 
-| Client ID (`appCode`) | Client Type | Default Secret / Redirects |
+| Client ID (`appCode`) | Client Type | Default Behavior |
 | --- | --- | --- |
-| `clinic-app` | Confidential | Secret `your-secret-key`, PKCE enabled, `client_credentials` + `authorization_code` + `refresh_token` |
-| `angkorgate-console` | Public SPA | No secret, PKCE required |
-| `demo-app` | Public SPA | Configured for `https://oidcdebugger.com/debug` and `http://localhost:3000|3001|4000|5173/callback` |
+| `angkorgate-console` | Public SPA | Auto-seeded (`isPublicClient: true`, PKCE required) for Console sign-in |
+| `demo-app` *(opt-in)* | Public SPA | Seeded **only** when `SEED_DEMO_APPS=true`; whitelists `https://oidcdebugger.com/debug` and `http://localhost:3001/callback` |
+
+@note{type="tip" title="Connecting your own application"}
+`clinic-app` is no longer seeded in `v0.0.3`. Register your own `SPA / React`, `Confidential Web`, or `M2M Service` client in **Console → Client Applications** (`/apps`) by following the [Connect Your App](/guides/connect-your-app/) guide.
+@end
 
 ## Verification & Quality Scripts
 

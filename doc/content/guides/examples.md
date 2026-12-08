@@ -26,7 +26,7 @@ $ cp .env.example .env.local
 $ npm install
 $ npm run dev
 @end
-Open `http://localhost:3001/dashboard`. It uses the pre-seeded public OIDC client `demo-app`, routes through AngkorGate Console (`http://localhost:4000/login`), and exchanges the PKCE code against `http://localhost:8080/oidc/token`.
+Open `http://localhost:3001/dashboard`. By default it expects `demo-app` (start Core with `SEED_DEMO_APPS=true`, or register your own `SPA / React` client in `/apps` and set `NEXT_PUBLIC_OIDC_CLIENT_ID`), routes through AngkorGate Console (`http://localhost:4000/login`), and exchanges the PKCE code against `http://localhost:8080/oidc/token`.
 
 [simple-todo-list-sdk (React + Express)]
 @terminal{title="Run examples/simple-todo-list-sdk" frame="macos" prompt="$" comment="#"}
@@ -53,13 +53,13 @@ $ npm run dev
 
 ## End-to-End Testing with OIDC Debugger
 
-Because [https://oidcdebugger.com/](https://oidcdebugger.com/) executes OAuth/OIDC requests directly from your browser, it can test `http://localhost:8080` over loopback without needing ngrok or a public tunnel. The pre-seeded `demo-app` client already whitelists `https://oidcdebugger.com/debug`.
+Because [https://oidcdebugger.com/](https://oidcdebugger.com/) executes OAuth/OIDC requests directly from your browser, it can test `http://localhost:8080` over loopback without needing ngrok or a public tunnel. Either start Core with `SEED_DEMO_APPS=true` to seed `demo-app`, or register a `SPA / React` client in `/apps` with `https://oidcdebugger.com/debug` in **Valid Redirect URIs**.
 
 | Field | Value | Notes |
 | --- | --- | --- |
 | **Authorize URI** | `http://localhost:8080/oidc/auth` | AngkorGate Core authorize endpoint |
-| **Redirect URI** | `https://oidcdebugger.com/debug` | Pre-seeded on `demo-app` |
-| **Client ID** | `demo-app` | Public SPA client (`client_secret` blank) |
+| **Redirect URI** | `https://oidcdebugger.com/debug` | Added on `demo-app` (when `SEED_DEMO_APPS=true`) or your custom client |
+| **Client ID** | `demo-app` | Or your registered `SPA / React` client (`client_secret` blank) |
 | **Scope** | `openid profile email roles` | Space-separated OIDC scopes |
 | **Response type** | `code` | Authorization Code flow |
 | **Response mode** | `query` or `form_post` | Both modes supported |
@@ -90,10 +90,10 @@ $ ADMIN_TOKEN=$(curl -s -X POST "http://localhost:8080/auth/login" \
 # 2. Inspect OIDC Discovery metadata
 $ curl -s http://localhost:8080/oidc/.well-known/openid-configuration | jq '{issuer, token_endpoint, jwks_uri}'
 
-# 3. M2M Client Credentials token using pre-seeded clinic-app
+# 3. M2M Client Credentials token using an M2M Service client registered in /apps
 $ curl -s -X POST "http://localhost:8080/oidc/token" \
   -H "Content-Type: application/x-www-form-urlencoded" \
-  -u "clinic-app:your-secret-key" \
+  -u "my-m2m-service:<YOUR_CLIENT_SECRET>" \
   -d "grant_type=client_credentials&scope=openid roles" | jq .
 
 # 4. Call UserInfo (/oidc/me) with an OIDC access token

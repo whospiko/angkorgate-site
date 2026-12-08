@@ -15,13 +15,19 @@ Click **+ Register Client** in **Console → Client Applications** (`/apps`):
 
 @steps
 ### General Settings
-Enter a unique `Client ID` (`appCode`, such as `clinic-api` or `mobile-app`), display name, and description.
+Enter a unique `Client ID` (`appCode`, such as `my-web-app` or `mobile-app`), display name, and description.
 
-### Capabilities & Flows
-Choose **Confidential** (server backends requiring `client_secret`) or **Public SPA** (browsers/mobile apps without a secret), then toggle **Standard Flow** (`authorization_code`), **Service Accounts / M2M** (`client_credentials`), and **Require PKCE** (RFC 7636 `S256`, strictly enforced for public clients).
+### Capabilities & Flows (or 1-Click Presets)
+Use the 3 quick flow presets in the Client Inspector Sheet (**Section 3: OAuth 2.0 & Security Flows**) or toggle flags manually:
+
+| Preset | Confidential | Auth Code | Direct Access | Service Accounts (M2M) | Enforce PKCE (`S256`) |
+| --- | --- | --- | --- | --- | --- |
+| **`SPA / React`** | OFF | ON | OFF | OFF | ON |
+| **`Confidential Web`** | ON | ON | OFF | OFF | ON |
+| **`M2M Service`** | ON | OFF | OFF | ON | OFF |
 
 ### Redirect URIs & Web Origins
-Configure exact callback URLs or wildcards (e.g., `http://localhost:3001/*`) and allowed CORS origins. Test candidate URLs right away in the Client Sheet → **Redirect Simulator** tab.
+Configure exact callback URLs (for example, `http://localhost:3001/callback` or `https://app.example.com/callback`, avoiding wildcards), Post-Logout Redirect URIs, and allowed CORS Web Origins. Test candidate URLs right away in the Client Sheet → **Redirect Simulator** tab.
 
 ### Scopes & Instant Secret Reveal
 Attach OIDC scopes (`openid`, `profile`, `email`, `roles`, `permissions`, `offline_access`). Confidential clients immediately mint a 64-character secret with 1-click copy.
@@ -61,6 +67,7 @@ Keep Core (`:8080`), Console (`:4000`), PostgreSQL, and Redis on a private Docke
 If you are deploying strictly as an SSO/OIDC gateway, toggle `enableErpHrModules` off under **Settings → Content Management** (`/settings/content`).
 @end
 
+@linkcard{title="Connect Your App Guide" href="/guides/connect-your-app/" description="End-to-end walkthrough for SPA/React, Confidential Web, and M2M Service presets, Redirect URIs, Web Origins, and @angkorgate/* SDKs."}
 @linkcard{title="Kubernetes Multi-Replica Deployment Guide" href="/installation/kubernetes/" description="Deploy stateless AngkorGate pods with OIDC_PRIVATE_KEY secrets, migration Jobs, Redis, and Ingress TLS."}
 
 ## Troubleshooting Matrix

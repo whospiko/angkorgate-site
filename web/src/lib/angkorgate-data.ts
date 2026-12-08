@@ -29,6 +29,24 @@ export interface SdkTabItem {
   code: string;
 }
 
+export interface ConnectStepItem {
+  step: string;
+  title: string;
+  summary: string;
+  detail: string;
+}
+
+export interface FlowPresetItem {
+  name: string;
+  useCase: string;
+  confidentialClient: boolean;
+  authorizationCode: boolean;
+  directAccessGrants: boolean;
+  serviceAccountsM2m: boolean;
+  enforcePkce: boolean;
+  credentials: string;
+}
+
 export interface ComparisonRow {
   capability: string;
   angkorgate: string;
@@ -129,10 +147,10 @@ export const FEATURE_HIGHLIGHTS: FeatureItem[] = [
     badge: "Passkeys & Passwordless",
     title: "WebAuthn, TOTP MFA & Magic Links",
     description:
-      "First-class Touch ID, Face ID, and security key passkeys via @simplewebauthn, plus TOTP 2FA with 10 single-use backup codes, Magic Links, and Email/SMS OTP.",
+      "Opt-in Touch ID, Face ID, and security key passkeys via @simplewebauthn, plus TOTP 2FA with 10 single-use backup codes, Magic Links, and Email/SMS OTP (disabled by default on fresh boot; toggle in Settings → Environment).",
     bullets: [
+      "Password-only default on clean boot (WEBAUTHN_ENABLED=false)",
       "Built-in Dev Outbox (/settings/dev-inbox) for local OTP testing",
-      "Refresh Token Rotation with family reuse detection",
       "5-attempt brute-force lockout & 5/min login throttling",
     ],
     accent: "emerald",
@@ -215,9 +233,9 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
     image: "/images/console-apps.png",
     alt: "AngkorGate Client Applications page listing Public SPA and Confidential OIDC clients with PKCE and M2M badges",
     summary:
-      "Register Public SPAs (PKCE) or Confidential M2M clients in a 4-step wizard, import/export Keycloak JSON, simulate regex redirect URIs, and rotate secrets without downtime.",
+      "Register SPA / React, Confidential Web, or M2M Service clients in a 4-step wizard, import/export Keycloak JSON, simulate regex redirect URIs, and rotate secrets without downtime.",
     highlights: [
-      "Pre-seeded angkorgate-console, clinic-app & demo-app",
+      "Seeds angkorgate-console by default (demo-app via SEED_DEMO_APPS=true)",
       "Expiring secondary secrets (1h–7d grace periods)",
       "Built-in multi-framework SDK snippet generator",
     ],
@@ -305,11 +323,11 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
     image: "/images/console-login.png",
     alt: "AngkorGate unified login page supporting email/password, WebAuthn Passkeys, and Magic Link or OTP authentication",
     summary:
-      "White-label sign-in screen supporting email/phone + password, Touch ID / Face ID WebAuthn passkeys, Magic Link / 6-digit OTP, and 6 social OAuth providers.",
+      "White-label sign-in screen defaulting to email/phone + password on fresh boot, with opt-in WebAuthn passkeys, Magic Link / 6-digit OTP (Settings → Environment), and 6 social OAuth providers.",
     highlights: [
       "Handles both direct Console auth and OIDC interactions",
+      "Passkeys & Magic Link / OTP disabled by default until enabled",
       "Custom branding, logo, /terms & /privacy CMS links",
-      "Seamless single-use ticket handoff for OAuth logins",
     ],
   },
   {
@@ -353,7 +371,7 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
   },
   {
     capability: "Passkeys, TOTP & Magic Links",
-    angkorgate: "Built-in + Dev Outbox (/settings/dev-inbox)",
+    angkorgate: "Built-in (opt-in via Settings) + Dev Outbox",
     keycloak: "SPI plugins / template edits",
     saas: "Often gated behind paid tiers",
     diy: "High implementation burden",
@@ -381,6 +399,143 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
   },
 ];
 
+export const CONNECT_APP_STEPS: ConnectStepItem[] = [
+  {
+    step: "01",
+    title: "Register Client & Pick Preset",
+    summary: "Console /apps → + Create Client",
+    detail:
+      "Choose SPA / React (Public PKCE), Confidential Web (BFF + secret), or M2M Service (client_credentials).",
+  },
+  {
+    step: "02",
+    title: "Set Redirect URIs, Web Origins & Scopes",
+    summary: "Exact callback + CORS + claims",
+    detail:
+      "Add exact /callback URIs (no wildcards), Post-Logout URIs, CORS Web Origins for SPAs, and openid profile email roles.",
+  },
+  {
+    step: "03",
+    title: "Wire Env Vars & @angkorgate/* SDK",
+    summary: "Provider, middleware & guards",
+    detail:
+      "Configure NEXT_PUBLIC_ANGKORGATE_* or ANGKORGATE_* variables and mount the matching framework adapter.",
+  },
+  {
+    step: "04",
+    title: "Verify via Discovery & JWKS",
+    summary: "RS256 & endpoint health",
+    detail:
+      "Check /oidc/.well-known/openid-configuration and /oidc/jwks, then test login or M2M token exchange.",
+  },
+];
+
+export const OAUTH_FLOW_PRESETS: FlowPresetItem[] = [
+  {
+    name: "SPA / React",
+    useCase: "Browser SPAs, Vite React, Next.js <AngkorGateProvider>",
+    confidentialClient: false,
+    authorizationCode: true,
+    directAccessGrants: false,
+    serviceAccountsM2m: false,
+    enforcePkce: true,
+    credentials: "Public clientId only (no client_secret)",
+  },
+  {
+    name: "Confidential Web",
+    useCase: "Server-side web apps & BFF token exchanges",
+    confidentialClient: true,
+    authorizationCode: true,
+    directAccessGrants: false,
+    serviceAccountsM2m: false,
+    enforcePkce: true,
+    credentials: "clientId + clientSecret (Step-Up reveal)",
+  },
+  {
+    name: "M2M Service",
+    useCase: "Backend microservices using client_credentials",
+    confidentialClient: true,
+    authorizationCode: false,
+    directAccessGrants: false,
+    serviceAccountsM2m: true,
+    enforcePkce: false,
+    credentials: "clientId + clientSecret (Basic auth)",
+  },
+];
+
+export const NEXTJS_APP_ENV_SNIPPET = `NEXT_PUBLIC_ANGKORGATE_URL=http://localhost:8080
+NEXT_PUBLIC_ANGKORGATE_CONSOLE_URL=http://localhost:4000
+NEXT_PUBLIC_ANGKORGATE_CLIENT_ID=my-next-app
+# Optional server-only override inside Docker / VPC:
+# ANGKORGATE_URL=http://angkorgate-core:8080`;
+
+export const NEXTJS_APP_WIRING_SNIPPET = `// 1. app/layout.tsx — wrap app with AngkorGateProvider
+import { AngkorGateProvider } from "@angkorgate/nextjs";
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <AngkorGateProvider
+          clientId={process.env.NEXT_PUBLIC_ANGKORGATE_CLIENT_ID!}
+          baseUrl={process.env.NEXT_PUBLIC_ANGKORGATE_URL!}
+          consoleUrl={process.env.NEXT_PUBLIC_ANGKORGATE_CONSOLE_URL}
+        >
+          {children}
+        </AngkorGateProvider>
+      </body>
+    </html>
+  );
+}
+
+// 2. app/callback/page.tsx — mount <OidcCallback /> on your registered redirect URI
+"use client";
+import { OidcCallback } from "@angkorgate/nextjs";
+export default function CallbackPage() {
+  return <OidcCallback fallbackRedirect="/dashboard" />;
+}
+
+// 3. middleware.ts — local JWKS route protection + refresh rotation
+import { angkorgateMiddleware } from "@angkorgate/nextjs/server";
+export default angkorgateMiddleware({
+  protectedRoutes: ["/dashboard/*"],
+  publicRoutes: ["/", "/login", "/callback"],
+  loginPath: "/login",
+  callbackPath: "/callback",
+});`;
+
+export const NESTJS_APP_ENV_SNIPPET = `ANGKORGATE_URL=http://localhost:8080
+# For M2M Service client_credentials & RFC 7662 introspection:
+ANGKORGATE_CLIENT_ID=my-nest-service
+ANGKORGATE_CLIENT_SECRET=ag_secret_...
+# Optional Scoped API Key for Core CRM/HR data sharing (x-api-key):
+ANGKORGATE_API_KEY=ag_live_...
+ANGKORGATE_WEBHOOK_SECRET=whsec_...`;
+
+export const NESTJS_APP_WIRING_SNIPPET = `// app.module.ts — async config + global JWKS verification
+import { Module } from "@nestjs/common";
+import { ConfigModule, ConfigService } from "@nestjs/config";
+import { AngkorGateModule } from "@angkorgate/nestjs";
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    AngkorGateModule.forRootAsync({
+      isGlobal: true,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        baseUrl: config.getOrThrow("ANGKORGATE_URL"),
+        clientId: config.get("ANGKORGATE_CLIENT_ID"),
+        clientSecret: config.get("ANGKORGATE_CLIENT_SECRET"),
+        apiKey: config.get("ANGKORGATE_API_KEY"),
+        webhookSecret: config.get("ANGKORGATE_WEBHOOK_SECRET"),
+        useJwks: true,
+      }),
+    }),
+  ],
+})
+export class AppModule {}`;
+
 export const SDK_TABS: SdkTabItem[] = [
   {
     id: "sdk",
@@ -391,7 +546,7 @@ export const SDK_TABS: SdkTabItem[] = [
       "Zero runtime dependencies. Works on Node.js, Bun, Deno, Edge runtimes, and browsers using Web fetch & crypto.subtle.",
     highlights: [
       "Local RS*/PS*/ES* JWKS verification + 30s token cache",
-      "RFC 7662 Introspection, M2M Client Credentials & Revocation",
+      "M2M client_credentials, RFC 7662 Introspection & Revocation",
       "PKCE helpers, RBAC checks & HMAC webhook verification",
     ],
     filename: "auth-client.ts",
@@ -405,12 +560,16 @@ export const angkorgate = new AngkorGateClient({
   issuer: "http://localhost:8080/oidc",
 });
 
-// Verifies JWTs locally via JWKS, opaque tokens, or ag_live_ API keys
+// 1. Verify incoming Bearer JWTs, opaque tokens, or x-api-key headers
 const user = await angkorgate.verifyToken(bearerOrApiKey);
-
 if (!hasPermission(user, "customer:read")) {
   throw new Error("Missing customer:read permission");
-}`,
+}
+
+// 2. Acquire an M2M service token via client_credentials (M2M Service preset)
+const { access_token } = await angkorgate.getClientCredentialsToken({
+  scope: "openid roles",
+});`,
   },
   {
     id: "nextjs",
@@ -418,14 +577,16 @@ if (!hasPermission(user, "customer:read")) {
     framework: "Next.js App Router",
     installCmd: "npm install @angkorgate/nextjs",
     tagline:
-      "Drop-in middleware with local JWKS verification, transparent refresh rotation, Server Component helpers, and client RBAC guards.",
+      "Drop-in App Router provider & middleware with NEXT_PUBLIC_ANGKORGATE_* env config, local JWKS verification, and transparent refresh rotation.",
     highlights: [
-      "angkorgateMiddleware() with publicRoutes & afterAuth hook",
-      "auth(), currentUser(), requireAuth() for Server Components",
-      "withAngkorGateAuth() for API Route Handlers",
+      "NEXT_PUBLIC_ANGKORGATE_URL & NEXT_PUBLIC_ANGKORGATE_CLIENT_ID",
+      "<AngkorGateProvider> + <OidcCallback /> + angkorgateMiddleware()",
+      "auth(), currentUser(), requireAuth() & withAngkorGateAuth()",
     ],
     filename: "middleware.ts",
-    code: `import { NextResponse } from "next/server";
+    code: `// .env.local: NEXT_PUBLIC_ANGKORGATE_URL, NEXT_PUBLIC_ANGKORGATE_CLIENT_ID
+// app/layout.tsx wraps children with <AngkorGateProvider clientId=... baseUrl=... />
+import { NextResponse } from "next/server";
 import { angkorgateMiddleware } from "@angkorgate/nextjs/server";
 
 export default angkorgateMiddleware({
@@ -451,15 +612,16 @@ export default angkorgateMiddleware({
     framework: "React 18 / 19",
     installCmd: "npm install @angkorgate/react",
     tagline:
-      "Full OIDC Authorization Code + PKCE provider, declarative RBAC components, and authenticated fetch hooks.",
+      "Full OIDC Authorization Code + PKCE provider (SPA / React preset), declarative RBAC components, and authenticated fetch hooks.",
     highlights: [
       "<AngkorGateProvider> validates nonce, iss, aud & exp",
-      "<SignedIn>, <SignedOut>, <Protect>, <UserButton>",
+      "<OidcCallback />, <SignedIn>, <SignedOut>, <Protect>, <UserButton>",
       "useAuth(), useUser(), useRequireAuth(), useAuthFetch()",
     ],
     filename: "App.tsx",
     code: `import {
   AngkorGateProvider,
+  OidcCallback,
   Protect,
   SignedIn,
   SignedOut,
@@ -470,10 +632,12 @@ export default angkorgateMiddleware({
 export function App() {
   return (
     <AngkorGateProvider
-      clientId="demo-app"
+      clientId="my-app" // Registered in Console /apps with SPA / React preset
       baseUrl="http://localhost:8080"
       consoleUrl="http://localhost:4000"
+      redirectUri="http://localhost:5173/callback"
     >
+      {window.location.pathname === "/callback" && <OidcCallback />}
       <SignedOut>
         <SignInButton />
       </SignedOut>
@@ -530,14 +694,16 @@ app.post("/webhooks/angkorgate", ag.webhook({
     tagline:
       "Idiomatic NestJS module with global/async config, Auth/RBAC/Webhook guards, decorators, and cached M2M AngkorGateService.",
     highlights: [
+      "AngkorGateModule.forRootAsync() with JWKS, M2M & API key support",
       "AngkorGateAuthGuard + AngkorGateRolesGuard + PermissionsGuard",
       "@Public(), @Roles(), @RequirePermissions(), @CurrentAuthUser()",
-      "AngkorGateService with auto-cached M2M client_credentials",
     ],
-    filename: "app.controller.ts",
-    code: `import { Controller, Get, UseGuards } from "@nestjs/common";
+    filename: "app.module.ts",
+    code: `import { Controller, Get, Module, UseGuards } from "@nestjs/common";
+import { ConfigModule, ConfigService } from "@nestjs/config";
 import {
   AngkorGateAuthGuard,
+  AngkorGateModule,
   AngkorGatePermissionsGuard,
   AngkorGateRolesGuard,
   CurrentAuthUser,
@@ -545,6 +711,23 @@ import {
   Roles,
   type AngkorGateUser,
 } from "@angkorgate/nestjs";
+
+@Module({
+  imports: [
+    AngkorGateModule.forRootAsync({
+      isGlobal: true,
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        baseUrl: config.getOrThrow("ANGKORGATE_URL"),
+        clientId: config.get("ANGKORGATE_CLIENT_ID"),
+        clientSecret: config.get("ANGKORGATE_CLIENT_SECRET"),
+        useJwks: true,
+      }),
+    }),
+  ],
+})
+export class AppModule {}
 
 @Controller("records")
 @UseGuards(AngkorGateAuthGuard, AngkorGateRolesGuard, AngkorGatePermissionsGuard)
