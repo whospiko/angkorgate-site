@@ -58,16 +58,39 @@ export const DOCKER_PERSISTENT_COMMANDS = `docker run -d --name angkorgate \\
   -e AG_BOOTSTRAP_ADMIN_PASSWORD=SuperSecretPassword123 \\
   ghcr.io/whospiko/angkorgate:latest start-dev --hostname=http://localhost:8080`;
 
-export const DOCKER_PROD_K8S_SNIPPET = `# 1. Docker Production (external PostgreSQL 16 + Redis 7 + start)
-docker run -d --name angkorgate -p 127.0.0.1:8080:8080 -v angkorgate_data:/data \\
-  -e DB_TYPE=postgres -e DB_HOST=<pg-host> -e DB_USERNAME=angkorgate -e DB_PASSWORD=<pass> -e DB_NAME=angkorgate \\
-  -e REDIS_ENABLED=true -e REDIS_HOST=<redis-host> \\
-  -e JWT_ACCESS_SECRET=<64-hex> -e JWT_REFRESH_SECRET=<64-hex> -e MFA_ENCRYPTION_KEY=<64-hex> \\
-  ghcr.io/whospiko/angkorgate:latest start --hostname=https://auth.example.com
+export const DOCKER_PROD_COMMANDS = `# 1. Create an isolated internal network (no public DB/Redis ports)
+docker network create angkorgate-net
 
-# 2. Kubernetes Multi-Replica Pod Env (replicas >= 2, stateless)
+docker run -d --name angkorgate-db --network angkorgate-net \\
+  --restart unless-stopped -v angkorgate_pgdata:/var/lib/postgresql/data \\
+  -e POSTGRES_USER=angkorgate -e POSTGRES_PASSWORD=strong_pg_password \\
+  -e POSTGRES_DB=angkorgate postgres:16-alpine
+
+docker run -d --name angkorgate-redis --network angkorgate-net \\
+  --restart unless-stopped -v angkorgate_redis:/data redis:7-alpine
+
+# 2. Generate 64-char hex secrets (run 3 times: access, refresh, MFA)
+openssl rand -hex 32
+
+# 3. Launch AngkorGate in production ('start' mode, CREATE_DEV_ADMIN=false)
+docker run -d --name angkorgate --network angkorgate-net --restart unless-stopped \\
+  -p 127.0.0.1:8080:8080 \\
+  -v angkorgate_data:/data \\
+  -v angkorgate_uploads:/app/angkorgate-core/uploads \\
+  -e DB_TYPE=postgres -e DB_HOST=angkorgate-db -e DB_PORT=5432 \\
+  -e DB_USERNAME=angkorgate -e DB_PASSWORD=strong_pg_password -e DB_NAME=angkorgate \\
+  -e REDIS_ENABLED=true -e REDIS_HOST=angkorgate-redis -e REDIS_PORT=6379 \\
+  -e JWT_ACCESS_SECRET="<64-hex>" -e JWT_REFRESH_SECRET="<64-hex>" -e MFA_ENCRYPTION_KEY="<64-hex>" \\
+  -e TRUST_PROXY=2 -e COOKIE_SECURE=true \\
+  ghcr.io/whospiko/angkorgate:latest start --hostname=https://auth.yourdomain.com
+
+# 4. Front 127.0.0.1:8080 with HTTPS Reverse Proxy (Nginx/Caddy + Cloudflare Full Strict)
+# 5. Open https://auth.yourdomain.com/setup to create your first Root Admin`;
+
+export const DOCKER_PROD_K8S_SNIPPET = `# Kubernetes Multi-Replica Pod Env (replicas >= 2, stateless)
 # Run one-off TypeORM migration Job first, then set on Deployment pods:
-#   command: ["start", "--hostname=https://auth.example.com"]
+#   image: ghcr.io/whospiko/angkorgate:latest
+#   args: ["start", "--hostname=https://auth.yourdomain.com"]
 AG_SKIP_MIGRATIONS=true
 DB_TYPE=postgres
 REDIS_ENABLED=true
@@ -75,6 +98,7 @@ TRUST_PROXY=true
 COOKIE_SECURE=true
 # Shared RS256 signing key from Kubernetes Secret (avoids split-brain JWKS):
 OIDC_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\\n...\\n-----END PRIVATE KEY-----"
+# Optional RWX volume at /app/angkorgate-core/uploads if HR employee documents are enabled
 # Probes: GET /system/setup-status (readiness), GET /oidc/.well-known/openid-configuration (liveness)`;
 
 export const FEATURE_HIGHLIGHTS: FeatureItem[] = [

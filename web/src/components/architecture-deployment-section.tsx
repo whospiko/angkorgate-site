@@ -1,6 +1,9 @@
+"use client";
+
 import Image from "next/image";
 import {
   Boxes,
+  CheckCircle2,
   Container,
   Database,
   ServerCog,
@@ -14,6 +17,21 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CopyButton } from "@/components/copy-button";
+import {
+  DOCKER_PROD_COMMANDS,
+  DOCKER_PROD_K8S_SNIPPET,
+  DOCKER_QUICKSTART_COMMANDS,
+} from "@/lib/angkorgate-data";
+
+const PROD_STEPS = [
+  "1. Private Docker network (`angkorgate-net`) with `postgres:16-alpine` & `redis:7-alpine` (no public `5432`/`6379` ports).",
+  "2. Generate 3 distinct 64-char hex secrets via `openssl rand -hex 32` (`JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `MFA_ENCRYPTION_KEY`).",
+  "3. Run `ghcr.io/whospiko/angkorgate:latest start --hostname=https://auth.yourdomain.com` on `127.0.0.1:8080:8080` with `-v angkorgate_data:/data` & `-v angkorgate_uploads:/app/angkorgate-core/uploads`.",
+  "4. Front `127.0.0.1:8080` with Nginx / Caddy / Traefik + Cloudflare Full (Strict) TLS forwarding `X-Forwarded-Proto`, `X-Forwarded-Host`, and `proxy_buffering off`.",
+  "5. Complete first-time admin onboarding at `/setup` (`CREATE_DEV_ADMIN=false`), then configure SMTP/SMS in `/settings/environment` and `enableErpHrModules` in `/settings/content`.",
+];
 
 const FAQS = [
   {
@@ -21,16 +39,16 @@ const FAQS = [
     a: "No. AngkorGate is intentionally designed as a focused, single-tenant IAM gateway. Multi-tenancy is explicitly listed as a non-feature so your roles, OIDC scopes, branding CMS, and security policies remain clean and predictable.",
   },
   {
-    q: "Do I need PostgreSQL or Redis just to evaluate locally?",
-    a: "No. Run docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/whospiko/angkorgate:latest start-dev (or npm run dev) in default SQLite mode. DevBootstrapService automatically creates the schema, seeds 8 role accounts, 19 permissions, 9 OIDC scopes, and 3 OIDC apps (clinic-app, angkorgate-console, demo-app), while caching falls back to an in-memory LRU store.",
+    q: "What is the difference between Docker start-dev and production start?",
+    a: "start-dev boots SQLite (/data/angkorgate.sqlite), auto-generates secrets, sets CREATE_DEV_ADMIN=true, and seeds admin@angkorgate.local / admin1234. Production start defaults to PostgreSQL, sets CREATE_DEV_ADMIN=false (you onboard at /setup), requires explicit secrets, and honors TRUST_PROXY=2 and COOKIE_SECURE=true behind HTTPS.",
+  },
+  {
+    q: "Which volumes should I persist in Docker production?",
+    a: "Mount -v angkorgate_data:/data (for symlinked /data/oidc-keys/private.pem unless OIDC_PRIVATE_KEY or OIDC_JWKS is passed) AND -v angkorgate_uploads:/app/angkorgate-core/uploads (where EmployeeDocumentsService stores HR documents).",
   },
   {
     q: "How do I run multiple stateless replicas on Kubernetes without split-brain JWKS or migration races?",
     a: "Provide a shared OIDC_PRIVATE_KEY (or OIDC_JWKS) via a Kubernetes Secret so all pods sign RS256 tokens with the same key, set AG_SKIP_MIGRATIONS=true on Deployment pods after a single Kubernetes migration Job finishes, enable REDIS_ENABLED=true, and set TRUST_PROXY=true and COOKIE_SECURE=true.",
-  },
-  {
-    q: "How does AngkorGate handle RSA keys for OIDC RS256 signing?",
-    a: "If OIDC_PRIVATE_KEY and OIDC_JWKS are omitted, angkorgate-core automatically generates a 2048-bit RSA key pair on startup at angkorgate-core/oidc-keys/private.pem (symlinked to /data/oidc-keys in Docker) and serves the public keys at /oidc/jwks.",
   },
   {
     q: "How do I test Magic Links and OTPs locally without SMTP or Twilio?",
@@ -55,8 +73,8 @@ export function ArchitectureDeploymentSection() {
           </h2>
           <p className="text-base leading-relaxed text-muted-foreground">
             From single-command Docker <code className="font-mono text-sm text-foreground">start-dev</code>{" "}
-            and SQLite to Docker Compose and stateless multi-replica Kubernetes
-            in production.
+            to isolated PostgreSQL + Redis production (<code className="font-mono text-sm text-foreground">start</code>)
+            and stateless multi-replica Kubernetes.
           </p>
         </div>
 
@@ -73,8 +91,92 @@ export function ArchitectureDeploymentSection() {
           </div>
         </div>
 
+        {/* Interactive Deployment Playbook Tabs */}
+        <div className="mt-10 rounded-[8px] border border-border bg-background p-4 sm:p-6">
+          <Tabs defaultValue="prod" className="space-y-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h3 className="text-lg font-medium text-foreground">
+                  Deployment Playbook
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Switch between local dev, production Docker (`start`), and
+                  stateless Kubernetes.
+                </p>
+              </div>
+              <div className="overflow-x-auto pb-1">
+                <TabsList className="h-auto w-max justify-start gap-1 rounded-[6px] border border-border bg-muted/60 p-1">
+                  <TabsTrigger
+                    value="dev"
+                    className="rounded-[4px] px-3 py-1.5 font-mono text-xs data-active:bg-background data-active:text-primary"
+                  >
+                    Docker (start-dev)
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="prod"
+                    className="rounded-[4px] px-3 py-1.5 font-mono text-xs data-active:bg-background data-active:text-primary"
+                  >
+                    Docker Production (start)
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="k8s"
+                    className="rounded-[4px] px-3 py-1.5 font-mono text-xs data-active:bg-background data-active:text-primary"
+                  >
+                    Kubernetes
+                  </TabsTrigger>
+                </TabsList>
+              </div>
+            </div>
+
+            <TabsContent value="dev" className="mt-0 space-y-3">
+              <div className="flex items-center justify-between rounded-t-[6px] border border-b-0 border-border bg-muted/40 px-4 py-2 font-mono text-xs text-muted-foreground">
+                <span>Single-container SQLite dev mode on 127.0.0.1:8080</span>
+                <CopyButton value={DOCKER_QUICKSTART_COMMANDS} label="Copy" />
+              </div>
+              <pre className="mt-0 overflow-x-auto rounded-b-[6px] border border-border bg-muted/20 p-4 font-mono text-xs leading-6 text-foreground">
+                <code>{DOCKER_QUICKSTART_COMMANDS}</code>
+              </pre>
+            </TabsContent>
+
+            <TabsContent value="prod" className="mt-0 grid gap-6 lg:grid-cols-12">
+              <div className="min-w-0 space-y-2.5 lg:col-span-5">
+                <p className="font-mono text-xs font-medium uppercase tracking-wider text-primary">
+                  5-Step Production Setup
+                </p>
+                <ul className="space-y-2.5 text-xs leading-relaxed text-muted-foreground">
+                  {PROD_STEPS.map((step) => (
+                    <li key={step} className="flex items-start gap-2">
+                      <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#34a853]" />
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="min-w-0 overflow-hidden rounded-[6px] border border-border bg-muted/20 lg:col-span-7">
+                <div className="flex items-center justify-between border-b border-border bg-muted/40 px-4 py-2 font-mono text-xs text-muted-foreground">
+                  <span>angkorgate-net + postgres + redis + start</span>
+                  <CopyButton value={DOCKER_PROD_COMMANDS} label="Copy" />
+                </div>
+                <pre className="overflow-x-auto p-4 font-mono text-xs leading-6 text-foreground">
+                  <code>{DOCKER_PROD_COMMANDS}</code>
+                </pre>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="k8s" className="mt-0 space-y-3">
+              <div className="flex items-center justify-between rounded-t-[6px] border border-b-0 border-border bg-muted/40 px-4 py-2 font-mono text-xs text-muted-foreground">
+                <span>Stateless replicas &gt;= 2 with shared OIDC_PRIVATE_KEY &amp; Migration Job</span>
+                <CopyButton value={DOCKER_PROD_K8S_SNIPPET} label="Copy" />
+              </div>
+              <pre className="mt-0 overflow-x-auto rounded-b-[6px] border border-border bg-muted/20 p-4 font-mono text-xs leading-6 text-foreground">
+                <code>{DOCKER_PROD_K8S_SNIPPET}</code>
+              </pre>
+            </TabsContent>
+          </Tabs>
+        </div>
+
         {/* 6-Card Deployment Grid (3x2 on desktop) */}
-        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           <Card className="osg-card-hover rounded-[8px] border border-border bg-background shadow-none">
             <CardHeader className="space-y-2">
               <div className="inline-flex size-9 items-center justify-center rounded-[6px] border border-[#cbf0f8] bg-[#e4f7fb] text-[#007b83] dark:border-[#25525e] dark:bg-[#183840] dark:text-[#24c1e0]">
@@ -88,16 +190,17 @@ export function ArchitectureDeploymentSection() {
               <p>
                 Run{" "}
                 <code className="font-mono text-foreground">
-                  docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/whospiko/angkorgate:latest start-dev
+                  ghcr.io/whospiko/angkorgate:latest
                 </code>{" "}
-                for Console, Core, OIDC, and SQLite on a single origin.
+                in <code className="font-mono text-foreground">start-dev</code>{" "}
+                for zero-config SQLite or{" "}
+                <code className="font-mono text-foreground">start</code> for
+                PostgreSQL production.
               </p>
               <p>
                 Supports <code className="font-mono text-foreground">--hostname</code>,{" "}
-                <code className="font-mono text-foreground">-v angkorgate_data:/data</code>,{" "}
-                <code className="font-mono text-foreground">AG_BOOTSTRAP_ADMIN_*</code>,
-                and <code className="font-mono text-foreground">start</code> for
-                production.
+                <code className="font-mono text-foreground">-v angkorgate_data:/data</code>,
+                and <code className="font-mono text-foreground">-v angkorgate_uploads:/app/angkorgate-core/uploads</code>.
               </p>
             </CardContent>
           </Card>
@@ -138,21 +241,20 @@ export function ArchitectureDeploymentSection() {
                 <ServerCog className="size-4" />
               </div>
               <CardTitle className="text-base font-medium">
-                PostgreSQL 16 &amp; Redis 7 (<code className="font-mono">start</code>)
+                PostgreSQL 16 &amp; Redis 7 (Production)
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 text-xs leading-relaxed text-muted-foreground">
               <p>
-                Switch to production with{" "}
-                <code className="font-mono text-foreground">
-                  ghcr.io/whospiko/angkorgate:latest start
-                </code>{" "}
-                against external PostgreSQL 16 and Redis 7 (
-                <code className="font-mono">REDIS_ENABLED=true</code>).
+                Run <code className="font-mono text-foreground">postgres:16-alpine</code>{" "}
+                and <code className="font-mono text-foreground">redis:7-alpine</code>{" "}
+                on an isolated <code className="font-mono text-foreground">angkorgate-net</code>{" "}
+                bridge with <code className="font-mono text-foreground">REDIS_ENABLED=true</code>.
               </p>
               <p>
-                Runs 33 TypeORM migrations and encrypts DB runtime secrets at
-                rest with <code className="font-mono text-foreground">AES-256-GCM</code>.
+                <code className="font-mono text-foreground">start</code> executes
+                33 TypeORM migrations and activates <code className="font-mono text-foreground">/setup</code>{" "}
+                onboarding (<code className="font-mono">CREATE_DEV_ADMIN=false</code>).
               </p>
             </CardContent>
           </Card>
@@ -168,7 +270,7 @@ export function ArchitectureDeploymentSection() {
             </CardHeader>
             <CardContent className="space-y-2 text-xs leading-relaxed text-muted-foreground">
               <p>
-                Scale stateless <code className="font-mono text-foreground">ghcr.io/whospiko/angkorgate:latest start</code>{" "}
+                Scale stateless <code className="font-mono text-foreground">angkorgate:latest start</code>{" "}
                 pods (<code className="font-mono">replicas &gt;= 2</code>) with a
                 shared <code className="font-mono text-foreground">OIDC_PRIVATE_KEY</code>{" "}
                 K8s Secret, <code className="font-mono text-foreground">REDIS_ENABLED=true</code>,
@@ -194,18 +296,16 @@ export function ArchitectureDeploymentSection() {
             </CardHeader>
             <CardContent className="space-y-2 text-xs leading-relaxed text-muted-foreground">
               <p>
-                Route <code className="font-mono text-foreground">/oidc/</code>,{" "}
-                <code className="font-mono text-foreground">/api/</code>, and{" "}
-                <code className="font-mono text-foreground">/.well-known/</code>{" "}
-                to Core and <code className="font-mono text-foreground">/</code>{" "}
-                to Console with <code className="font-mono">oidc.proxy = true</code>.
+                Front <code className="font-mono text-foreground">127.0.0.1:8080</code>{" "}
+                with Nginx/Caddy + Cloudflare Full (Strict) TLS forwarding{" "}
+                <code className="font-mono text-foreground">X-Forwarded-Proto</code>,{" "}
+                <code className="font-mono text-foreground">X-Forwarded-Host</code>,
+                and <code className="font-mono">proxy_buffering off</code>.
               </p>
               <p>
-                Eliminates cross-origin cookie/CORS issues behind{" "}
-                <code className="font-mono text-foreground">
-                  OIDC_ISSUER=https://your-domain/oidc
-                </code>
-                .
+                Set <code className="font-mono text-foreground">TRUST_PROXY=2</code>{" "}
+                and <code className="font-mono text-foreground">COOKIE_SECURE=true</code>{" "}
+                in production.
               </p>
             </CardContent>
           </Card>

@@ -1,6 +1,6 @@
 ---
-title: Docker & Production Compose
-description: Single-command Keycloak-style Docker container (start-dev & start), CLI flags, /data persistence, and production Docker Compose with PostgreSQL and Redis.
+title: Docker (start-dev & Production)
+description: Single-command Keycloak-style Docker container (start-dev & start), CLI flags, /data and uploads persistence, and step-by-step production deployment with PostgreSQL and Redis.
 order: 3
 ---
 
@@ -48,32 +48,86 @@ $ docker run -d --name angkorgate \
 Inside the unified container, Nginx (`docker/nginx.conf.template`) routes OIDC (`/.well-known/`, `/oidc/auth`, `/oidc/token`, `/oidc/me`, `/oidc/jwks`, etc.), Swagger (`/api`, `/api-json`), and Core REST APIs to `127.0.0.1:8081`, while routing UI pages (`/` , `/login`, `/dashboard`, `/account`, `/oidc`, `/oidc/discovery`, `/system/health`, `/system/cache`, etc.) to Next.js standalone on `127.0.0.1:4000`—with content-negotiation rules for shared prefixes like `/users`, `/webhooks`, `/employees`, and `/attendance`.
 @end
 
-## Production Container Launch (`start`)
+## Production on Docker (`start`)
 
-For production or staging on a single VM/VPS, run the unified `ghcr.io/whospiko/angkorgate:latest` image (`start`) against external **PostgreSQL 16** and **Redis 7** behind a TLS reverse proxy:
+In `start` mode, `docker/entrypoint.sh` sets `CORE_NODE_ENV=production`, `DB_TYPE=postgres`, `CREATE_DEV_ADMIN=false` (no `admin1234` dev accounts are seeded), and `REDIS_ENABLED=false` unless explicitly enabled. Follow these five steps to deploy on a production VM/VPS:
 
-@terminal{title="Launch production container with PostgreSQL & Redis" frame="macos" prompt="$" comment="#"}
+@steps
+### Create an isolated Docker network, PostgreSQL 16 & Redis 7
+
+Keep database and cache ports strictly private inside `angkorgate-net` (do **not** expose `5432` or `6379` to the host):
+
+@terminal{title="Step 1: Private network, Postgres 16 & Redis 7" frame="macos" prompt="$" comment="#"}
+$ docker network create angkorgate-net
+
+$ docker run -d --name angkorgate-db \
+  --network angkorgate-net \
+  --restart unless-stopped \
+  -e POSTGRES_USER=angkorgate \
+  -e POSTGRES_PASSWORD=<strong-db-password> \
+  -e POSTGRES_DB=angkorgate \
+  -v angkorgate_pgdata:/var/lib/postgresql/data \
+  postgres:16-alpine
+
+$ docker run -d --name angkorgate-redis \
+  --network angkorgate-net \
+  --restart unless-stopped \
+  -v angkorgate_redis:/data \
+  redis:7-alpine
+@end
+
+### Generate 3 cryptographic 64-character hex secrets
+
+Generate distinct secrets for JWT signing and AES-256-GCM encryption:
+
+@terminal{title="Step 2: Generate 64-char hex secrets" frame="macos" prompt="$" comment="#"}
+$ JWT_ACCESS_SECRET=$(openssl rand -hex 32)
+$ JWT_REFRESH_SECRET=$(openssl rand -hex 32)
+$ MFA_ENCRYPTION_KEY=$(openssl rand -hex 32)
+@end
+
+### Launch `ghcr.io/whospiko/angkorgate:latest start`
+
+Bind the unified gateway strictly to `127.0.0.1:8080:8080`, mount both `/data` (persists `/data/oidc-keys/private.pem`) and `/app/angkorgate-core/uploads` (persists HR `employee-documents` disk storage), enable Redis, and set `TRUST_PROXY=2` + `COOKIE_SECURE=true`:
+
+@terminal{title="Step 3: Start production AngkorGate container" frame="macos" prompt="$" comment="#"}
 $ docker run -d --name angkorgate \
+  --network angkorgate-net \
   --restart unless-stopped \
   -p 127.0.0.1:8080:8080 \
   -v angkorgate_data:/data \
+  -v angkorgate_uploads:/app/angkorgate-core/uploads \
   -e DB_TYPE=postgres \
-  -e DB_HOST=<postgres-host> \
+  -e DB_HOST=angkorgate-db \
   -e DB_PORT=5432 \
   -e DB_USERNAME=angkorgate \
   -e DB_PASSWORD=<strong-db-password> \
   -e DB_NAME=angkorgate \
   -e REDIS_ENABLED=true \
-  -e REDIS_HOST=<redis-host> \
+  -e REDIS_HOST=angkorgate-redis \
   -e REDIS_PORT=6379 \
-  -e JWT_ACCESS_SECRET=<openssl-rand-hex-32> \
-  -e JWT_REFRESH_SECRET=<openssl-rand-hex-32> \
-  -e MFA_ENCRYPTION_KEY=<openssl-rand-hex-32> \
-  ghcr.io/whospiko/angkorgate:latest start --hostname=https://auth.example.com
+  -e JWT_ACCESS_SECRET="$JWT_ACCESS_SECRET" \
+  -e JWT_REFRESH_SECRET="$JWT_REFRESH_SECRET" \
+  -e MFA_ENCRYPTION_KEY="$MFA_ENCRYPTION_KEY" \
+  -e TRUST_PROXY=2 \
+  -e COOKIE_SECURE=true \
+  ghcr.io/whospiko/angkorgate:latest start --hostname=https://auth.yourdomain.com
 @end
 
-@note{type="warning" title="Production TLS & secrets"}
-Generate all three secrets with `openssl rand -hex 32`, mount `-v angkorgate_data:/data` (or pass `OIDC_PRIVATE_KEY` / `OIDC_JWKS`) to preserve RS256 OIDC signing keys across restarts, keep `COOKIE_SECURE` unset or `"true"`, and place TLS termination (Nginx / Cloudflare **Full (Strict)**) in front of `127.0.0.1:8080`.
+@note{type="info" title="What start mode handles automatically"}
+On boot, `start` runs pending TypeORM migrations (`typeorm migration:run` unless `AG_SKIP_MIGRATIONS=true`), auto-generates and persists RS256 OIDC keys under `/data/oidc-keys/private.pem` (unless `OIDC_PRIVATE_KEY` or `OIDC_JWKS` is injected), and aligns `OIDC_ISSUER`, `APP_WEB_URL`, `CONSOLE_URL`, and `WEBAUTHN_ORIGINS` to `https://auth.yourdomain.com`.
+@end
+
+### Front `127.0.0.1:8080` with an HTTPS Reverse Proxy
+
+Terminate TLS in front of `127.0.0.1:8080` using **Nginx**, **Caddy**, or **Cloudflare Full (Strict)** SSL. Ensure your proxy forwards `X-Forwarded-Proto`, `X-Forwarded-Host`, `X-Forwarded-For`, and sets `proxy_buffering off` for OIDC authorization redirects.
+
+### Complete First-Time `/setup` Onboarding & Post-Setup Config
+
+Because `CREATE_DEV_ADMIN=false` in `start` mode, no default `admin1234` accounts exist:
+1. Visit `https://auth.yourdomain.com/setup` to create your initial `SUPER_ADMIN` / `ADMIN` account.
+2. Configure SMTP mail, SMS (Twilio/webhook), and token TTLs under **Settings → Environment** (`/settings/environment`).
+3. Customize branding and toggle `enableErpHrModules` (Pure-IAM vs ERP/HR mode) under **Settings → Content Management** (`/settings/content`).
 @end
 
 ## Bare-Metal Production Build & Launch

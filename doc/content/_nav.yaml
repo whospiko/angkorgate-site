@@ -20,7 +20,7 @@
       link: /installation/core-and-console/
     - label: Environment & Runtime Config
       link: /installation/environment-and-runtime/
-    - label: Docker Compose & Production
+    - label: Docker (start-dev & Production)
       link: /installation/docker-compose/
     - label: Kubernetes Deployment
       link: /installation/kubernetes/

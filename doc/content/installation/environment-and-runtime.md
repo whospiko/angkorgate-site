@@ -36,6 +36,7 @@ AngkorGate splits configuration cleanly into **boot-time `.env` variables** (dat
 | `AG_BOOTSTRAP_ADMIN_EMAIL` | `admin@angkorgate.local` | Override seeded admin email in Docker `start-dev` (maps to `ADMIN_EMAIL`) |
 | `AG_BOOTSTRAP_ADMIN_PASSWORD` | `admin1234` | Override seeded admin password in Docker `start-dev` (maps to `ADMIN_PASSWORD`) |
 | `AG_SKIP_MIGRATIONS` | `false` | Set `true` in Kubernetes `Deployment` pods when running migrations via a separate `Job` |
+| `EMPLOYEE_DOCS_DIR` | `./uploads/employee-documents` | Disk directory for HR document uploads (`/app/angkorgate-core/uploads/employee-documents` in Docker; mount `-v angkorgate_uploads:/app/angkorgate-core/uploads`) |
 
 [Console (`angkorgate-console/.env`)]
 | Variable | Default | Purpose |
@@ -43,7 +44,7 @@ AngkorGate splits configuration cleanly into **boot-time `.env` variables** (dat
 | `CORE_API_URL` | `http://localhost:8080` | Server-side URL used by Next.js Server Actions & Route Handlers |
 | `NEXT_PUBLIC_CORE_API_URL` | `http://localhost:8080` | Browser-facing Core API URL (defaults to `window.location.origin` in single-origin mode) |
 | `NEXT_PUBLIC_CONSOLE_URL` | `http://localhost:4000` | Public Console URL for post-authentication redirects |
-| `COOKIE_SECURE` | *(auto)* | Set `false` for plain HTTP local `start-dev` testing; `true` behind HTTPS |
+| `COOKIE_SECURE` | `true` *(in prod)* / `false` *(`start-dev`)* | Set `false` for plain HTTP local `start-dev` testing; `true` behind HTTPS |
 | `TRUST_PROXY` | `1` *(Docker)* | Proxy trust passed to Express (`true`, hop count like `1`/`2`, or `false`) for `X-Forwarded-*` headers |
 @end
 

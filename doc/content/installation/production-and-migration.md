@@ -43,16 +43,16 @@ Avoid synchronized microservice restarts when rotating confidential client crede
 
 @steps
 ### Lock Down Database & Onboarding
-Set `NODE_ENV=production`, `DB_TYPE=postgres`, and `CREATE_DEV_ADMIN=false`. Run `npm run migration:run` (or use a dedicated Kubernetes migration `Job` with `AG_SKIP_MIGRATIONS=true` on pods) and onboard your initial administrator via `/setup`.
+Set `NODE_ENV=production`, `DB_TYPE=postgres`, and `CREATE_DEV_ADMIN=false` (automatic in Docker `start` mode—no `admin1234` dev accounts are seeded). Run `npm run migration:run` (or use a dedicated Kubernetes migration `Job` with `AG_SKIP_MIGRATIONS=true` on pods) and onboard your initial administrator via `/setup`.
 
-### Supply Distinct Cryptographic Secrets & OIDC Keys
-Provide unique 64-character hex secrets for `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `MFA_ENCRYPTION_KEY`. For stateless multi-replica Core deployments, set `OIDC_PRIVATE_KEY` (PKCS#8 PEM) or `OIDC_JWKS` explicitly instead of relying on local `oidc-keys/private.pem`.
+### Persist Signing Keys & HR Document Uploads
+Provide unique 64-character hex secrets (`openssl rand -hex 32`) for `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `MFA_ENCRYPTION_KEY`. Mount `-v angkorgate_data:/data` (or pass `OIDC_PRIVATE_KEY` / `OIDC_JWKS` for stateless multi-replica pods) and mount `-v angkorgate_uploads:/app/angkorgate-core/uploads` (or set `EMPLOYEE_DOCS_DIR`) if HR employee document uploads are enabled.
 
 ### Enable Redis Distributed Cache
-Set `REDIS_ENABLED=true` so refresh-token reuse detection families, 60-second OAuth tickets, and 5-minute Step-Up windows stay synchronized across Core replicas.
+Set `REDIS_ENABLED=true` (required explicitly in Docker `start` mode) so refresh-token reuse detection families, 60-second OAuth tickets, and 5-minute Step-Up windows stay synchronized across Core replicas.
 
 ### Align Public Domain, Proxy Trust & Cookies
-Set `AG_PUBLIC_URL`, `OIDC_ISSUER`, `APP_WEB_URL`, `CONSOLE_URL`, `WEBAUTHN_RP_ID`, `WEBAUTHN_ORIGINS`, `NEXT_PUBLIC_CORE_API_URL`, and `NEXT_PUBLIC_CONSOLE_URL` to your single-origin HTTPS domain. Set `TRUST_PROXY=true` (or exact proxy hop count) and `COOKIE_SECURE=true` behind TLS.
+Set `AG_PUBLIC_URL`, `OIDC_ISSUER`, `APP_WEB_URL`, `CONSOLE_URL`, `WEBAUTHN_RP_ID`, `WEBAUTHN_ORIGINS`, `NEXT_PUBLIC_CORE_API_URL`, and `NEXT_PUBLIC_CONSOLE_URL` to your single-origin HTTPS domain. Set `TRUST_PROXY=2` (external reverse proxy + internal container Nginx) or `TRUST_PROXY=true` and `COOKIE_SECURE=true` behind TLS.
 
 ### Terminate TLS via Nginx + Cloudflare Full (Strict)
 Keep Core (`:8080`), Console (`:4000`), PostgreSQL, and Redis on a private Docker bridge network behind Nginx (`proxy_buffering off` and `X-Forwarded-*` headers) and Cloudflare **Full (Strict)** SSL (never Flexible).

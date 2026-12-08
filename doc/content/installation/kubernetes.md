@@ -50,6 +50,9 @@ Behind a Kubernetes Ingress + internal container Nginx gateway, traffic crosses 
 
 [Redis Cache]
 Set **`REDIS_ENABLED="true"`** so refresh-token reuse detection families, 60-second OAuth login tickets, and 5-minute Step-Up ("Sudo") windows are shared across every replica.
+
+[HR Document Uploads]
+If `enableErpHrModules` is enabled and staff upload documents, `EmployeeDocumentsService` writes files to `/app/angkorgate-core/uploads/employee-documents` (`EMPLOYEE_DOCS_DIR`). Mount a shared `ReadWriteMany` (`RWX`) PVC at `/app/angkorgate-core/uploads`; Pure-IAM deployments require zero shared PVCs.
 @end
 
 ## Kubernetes Manifests

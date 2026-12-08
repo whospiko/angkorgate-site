@@ -63,7 +63,7 @@ angkorgate/
 │   ├── nest-sdk/                 # NestJS API using @angkorgate/nestjs + @angkorgate/sdk
 │   ├── simple-todo-list/         # React (Vite) + Express + TypeORM + SQLite using pure fetch
 │   └── simple-todo-list-sdk/     # React (Vite) + Express + TypeORM + SQLite using @angkorgate/react + @angkorgate/express
-└── docs/                         # Technical guides (how-to-use.md, nginx-cloudflare-reverse-proxy.md, network-policy.md)
+└── docs/                         # Technical guides (how-to-use.md, nginx-cloudflare-reverse-proxy.md, network-policy.md, release.md)
 ```
 
 ### Verified Tech Stack
@@ -379,14 +379,42 @@ All 5 packages build dual ESM + CJS + `.d.ts` bundles via `tsup` (`npm run build
   - `COOKIE_SECURE` (`shouldUseSecureCookies()` in `angkorgate-console/lib/env.ts`): `"false"`/`"0"` allows plain HTTP cookies in `start-dev`; `"true"`/`"1"` (or `NODE_ENV=production` default) enforces `Secure`.
   - `TRUST_PROXY` (`angkorgate-core/src/main.ts`): configures Express `app.set('trust proxy', ...)` (`true`, numeric hop count, `false`, or default `1`).
 
-#### Production Container Launch (`start`)
-- Run `ghcr.io/whospiko/angkorgate:latest start --hostname=https://auth.example.com` against external **PostgreSQL 16** (`DB_TYPE=postgres`) and **Redis 7** (`REDIS_ENABLED=true`) with explicit `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `MFA_ENCRYPTION_KEY`, and persistent `/data` volume (`angkorgate_data:/data`).
+#### Production Container Launch (`start` — Step-by-Step)
+In `start` mode (`docker/entrypoint.sh`), `CREATE_DEV_ADMIN` is `false` (no seeded `admin1234` accounts), `DB_TYPE` defaults to `postgres`, `REDIS_ENABLED` defaults to `false` (set `REDIS_ENABLED=true` explicitly when attaching Redis), and `COOKIE_SECURE` defaults to `true` via `shouldUseSecureCookies()` (`NODE_ENV=production`).
+
+1. **Create an isolated Docker network & private PostgreSQL 16 + Redis 7** (no public `5432` or `6379` host ports):
+   ```bash
+   docker network create angkorgate-net
+
+   docker run -d --name angkorgate-db --network angkorgate-net --restart unless-stopped \
+     -e POSTGRES_USER=angkorgate -e POSTGRES_PASSWORD="<db-pass>" -e POSTGRES_DB=angkorgate \
+     -v angkorgate_pgdata:/var/lib/postgresql/data postgres:16-alpine
+
+   docker run -d --name angkorgate-redis --network angkorgate-net --restart unless-stopped \
+     -v angkorgate_redis:/data redis:7-alpine
+   ```
+2. **Generate 3 strong 64-char hex secrets** (`openssl rand -hex 32` for `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `MFA_ENCRYPTION_KEY`).
+3. **Launch `ghcr.io/whospiko/angkorgate:latest start`** bound to `127.0.0.1:8080:8080` with both `/data` (RSA signing keys at `/data/oidc-keys`) and `/app/angkorgate-core/uploads` (HR `EmployeeDocumentsService` storage at `EMPLOYEE_DOCS_DIR` / `uploads/employee-documents`) persisted:
+   ```bash
+   docker run -d --name angkorgate --network angkorgate-net --restart unless-stopped \
+     -p 127.0.0.1:8080:8080 \
+     -v angkorgate_data:/data \
+     -v angkorgate_uploads:/app/angkorgate-core/uploads \
+     -e DB_TYPE=postgres -e DB_HOST=angkorgate-db -e DB_PORT=5432 \
+     -e DB_USERNAME=angkorgate -e DB_PASSWORD="<db-pass>" -e DB_NAME=angkorgate \
+     -e REDIS_ENABLED=true -e REDIS_HOST=angkorgate-redis -e REDIS_PORT=6379 \
+     -e JWT_ACCESS_SECRET="<64-char-hex>" -e JWT_REFRESH_SECRET="<64-char-hex>" -e MFA_ENCRYPTION_KEY="<64-char-hex>" \
+     -e TRUST_PROXY=2 -e COOKIE_SECURE=true \
+     ghcr.io/whospiko/angkorgate:latest start --hostname=https://auth.yourdomain.com
+   ```
+4. **Front with an HTTPS Reverse Proxy** (Nginx / Caddy / Traefik + Cloudflare Full Strict TLS) proxying to `http://127.0.0.1:8080` with `X-Forwarded-Proto`, `X-Forwarded-Host`, and `proxy_buffering off`.
+5. **Complete First-Time Onboarding at `/setup`**: Open `https://auth.yourdomain.com/setup` to create the initial root `ADMIN` account (`SystemService.executeInitialSetup()` locks `/setup` once complete), then configure Mail/SMS/TTLs in **Settings → Environment** (`/settings/environment`) and branding or `enableErpHrModules` in **Settings → Content Management** (`/settings/content`).
 
 #### Kubernetes Multi-Replica Production Blueprint
 When running `ghcr.io/whospiko/angkorgate:latest start` with `replicas >= 2` in Kubernetes:
 1. **Stateless OIDC Signing Keys**: Supply `OIDC_PRIVATE_KEY` or `OIDC_JWKS` via a Kubernetes `Secret` (`OidcService.resolveJwks()` in `angkorgate-core/src/oidc/services/oidc.service.ts` loads `OIDC_JWKS` or `OIDC_PRIVATE_KEY` before falling back to `oidc-keys/private.pem` on disk) so pods do not generate conflicting RSA keys or require a `ReadWriteMany` PVC.
 2. **Race-Free Database Migrations**: Set `AG_SKIP_MIGRATIONS=true` on the `Deployment` pods and run TypeORM migrations once per release in a dedicated Kubernetes `Job` (or init/pre-upgrade hook) executing `node ./node_modules/.bin/typeorm migration:run -d dist/database/data-source.js`.
-3. **Shared Distributed State**: Enable `REDIS_ENABLED=true` (`REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`) so refresh token families, OAuth ephemeral tickets, and 5-minute step-up sudo windows are shared across all pods.
+3. **Shared Distributed State & HR Uploads**: Enable `REDIS_ENABLED=true` (`REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`) so refresh token families, OAuth ephemeral tickets, and 5-minute step-up sudo windows are shared across all pods. If HR employee document uploads are enabled (`enableErpHrModules=true`), mount shared storage (`RWX` PVC) at `/app/angkorgate-core/uploads` (or `EMPLOYEE_DOCS_DIR`).
 4. **Proxy, TLS & Cookies**: Set `COOKIE_SECURE=true`, `TRUST_PROXY=true` (or exact proxy hop count such as `2` when fronted by Ingress + internal Nginx), `AG_PUBLIC_URL=https://auth.example.com`, `OIDC_ISSUER=https://auth.example.com/oidc`, `WEBAUTHN_RP_ID=auth.example.com`, and `WEBAUTHN_ORIGINS=https://auth.example.com`.
 5. **Health Probes & Ingress**: Configure `readinessProbe` on `GET /system/setup-status` and `livenessProbe` on `GET /oidc/.well-known/openid-configuration` (port `8080`), terminate TLS via `cert-manager`, and set `nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"` (and `"128k"` if large OIDC/cookie headers are expected) on the Ingress.
 
