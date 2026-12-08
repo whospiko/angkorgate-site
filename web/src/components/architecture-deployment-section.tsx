@@ -26,11 +26,67 @@ import {
 } from "@/lib/angkorgate-data";
 
 const PROD_STEPS = [
-  "1. Private Docker network (`angkorgate-net`) with `postgres:16-alpine` & `redis:7-alpine` (no public `5432`/`6379` ports).",
-  "2. Generate 3 distinct 64-char hex secrets via `openssl rand -hex 32` (`JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `MFA_ENCRYPTION_KEY`).",
-  "3. Run `ghcr.io/whospiko/angkorgate:latest start --hostname=https://auth.yourdomain.com` on `127.0.0.1:8080:8080` with `-v angkorgate_data:/data` & `-v angkorgate_uploads:/app/angkorgate-core/uploads`.",
-  "4. Front `127.0.0.1:8080` with Nginx / Caddy / Traefik + Cloudflare Full (Strict) TLS forwarding `X-Forwarded-Proto`, `X-Forwarded-Host`, and `proxy_buffering off`.",
-  "5. Complete first-time admin onboarding at `/setup` (`CREATE_DEV_ADMIN=false`), then configure SMTP/SMS in `/settings/environment` and `enableErpHrModules` in `/settings/content`.",
+  {
+    id: "net",
+    content: (
+      <>
+        1. Private Docker network (<code className="font-mono text-foreground">angkorgate-net</code>) with{" "}
+        <code className="font-mono text-foreground">postgres:16-alpine</code> &amp;{" "}
+        <code className="font-mono text-foreground">redis:7-alpine</code> (no public{" "}
+        <code className="font-mono text-foreground">5432</code>/<code className="font-mono text-foreground">6379</code> ports).
+      </>
+    ),
+  },
+  {
+    id: "secrets",
+    content: (
+      <>
+        2. Generate 3 distinct 64-char hex secrets via{" "}
+        <code className="font-mono text-foreground">openssl rand -hex 32</code> (
+        <code className="font-mono text-foreground">JWT_ACCESS_SECRET</code>,{" "}
+        <code className="font-mono text-foreground">JWT_REFRESH_SECRET</code>,{" "}
+        <code className="font-mono text-foreground">MFA_ENCRYPTION_KEY</code>).
+      </>
+    ),
+  },
+  {
+    id: "run",
+    content: (
+      <>
+        3. Run{" "}
+        <code className="font-mono text-foreground">
+          ghcr.io/whospiko/angkorgate:latest start --hostname=https://auth.yourdomain.com
+        </code>{" "}
+        on <code className="font-mono text-foreground">127.0.0.1:8080:8080</code> with{" "}
+        <code className="font-mono text-foreground">-v angkorgate_data:/data</code> &amp;{" "}
+        <code className="font-mono text-foreground">-v angkorgate_uploads:/app/angkorgate-core/uploads</code>.
+      </>
+    ),
+  },
+  {
+    id: "proxy",
+    content: (
+      <>
+        4. Front <code className="font-mono text-foreground">127.0.0.1:8080</code> with Nginx / Caddy / Traefik + Cloudflare Full (Strict) TLS forwarding{" "}
+        <code className="font-mono text-foreground">X-Forwarded-Proto</code>,{" "}
+        <code className="font-mono text-foreground">X-Forwarded-Host</code>, and{" "}
+        <code className="font-mono text-foreground">proxy_buffering off</code>.
+      </>
+    ),
+  },
+  {
+    id: "setup",
+    content: (
+      <>
+        5. Complete first-time admin onboarding at{" "}
+        <code className="font-mono text-foreground">/setup</code> (
+        <code className="font-mono text-foreground">CREATE_DEV_ADMIN=false</code>), then configure SMTP/SMS in{" "}
+        <code className="font-mono text-foreground">/settings/environment</code> and{" "}
+        <code className="font-mono text-foreground">enableErpHrModules</code> in{" "}
+        <code className="font-mono text-foreground">/settings/content</code>.
+      </>
+    ),
+  },
 ];
 
 const FAQS = [
@@ -92,7 +148,10 @@ export function ArchitectureDeploymentSection() {
         </div>
 
         {/* Interactive Deployment Playbook Tabs */}
-        <div className="mt-10 rounded-[8px] border border-border bg-background p-4 sm:p-6">
+        <div
+          id="deployment-playbook"
+          className="mt-10 rounded-[8px] border border-border bg-background p-4 sm:p-6"
+        >
           <Tabs defaultValue="prod" className="space-y-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -100,7 +159,8 @@ export function ArchitectureDeploymentSection() {
                   Deployment Playbook
                 </h3>
                 <p className="text-xs text-muted-foreground">
-                  Switch between local dev, production Docker (`start`), and
+                  Switch between local dev, production Docker (
+                  <code className="font-mono text-foreground">start</code>), and
                   stateless Kubernetes.
                 </p>
               </div>
@@ -145,9 +205,9 @@ export function ArchitectureDeploymentSection() {
                 </p>
                 <ul className="space-y-2.5 text-xs leading-relaxed text-muted-foreground">
                   {PROD_STEPS.map((step) => (
-                    <li key={step} className="flex items-start gap-2">
+                    <li key={step.id} className="flex items-start gap-2">
                       <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#34a853]" />
-                      <span>{step}</span>
+                      <span>{step.content}</span>
                     </li>
                   ))}
                 </ul>
