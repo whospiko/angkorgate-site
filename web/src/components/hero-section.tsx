@@ -8,6 +8,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CopyButton } from "@/components/copy-button";
 import { HeroGatewayEmblem } from "@/components/osg-illustrations";
 import {
+  ANGKORGATE_DOCKER_TAG,
+  ANGKORGATE_RELEASE_TAG,
+  ANGKORGATE_RELEASE_URL,
   DOCKER_QUICKSTART_COMMANDS,
   QUICKSTART_COMMANDS,
 } from "@/lib/angkorgate-data";
@@ -19,9 +22,19 @@ export function HeroSection() {
         <div className="grid items-center gap-12 lg:grid-cols-12">
           {/* Left 7 columns: Google Open Source clean display typography + CTAs + Quickstart */}
           <div className="min-w-0 space-y-6 lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#dadce0] bg-background px-3 py-1 font-mono text-xs text-muted-foreground dark:border-border">
-              <span className="size-2 rounded-full bg-[#34a853]" />
-              <span>NestJS 12 Core • Next.js 16 Console • Single-Command Docker</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#dadce0] bg-background px-3 py-1 font-mono text-xs text-muted-foreground dark:border-border">
+                <span className="size-2 rounded-full bg-[#34a853]" />
+                <span>NestJS 12 Core • Next.js 16 Console • Single-Command Docker</span>
+              </div>
+              <a
+                href={ANGKORGATE_RELEASE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-accent px-3 py-1 font-mono text-xs font-medium text-primary transition-colors hover:bg-primary/10"
+              >
+                <span>Latest {ANGKORGATE_RELEASE_TAG}</span>
+              </a>
             </div>
 
             <div className="space-y-4">
@@ -109,6 +122,10 @@ export function HeroSection() {
                     <span className="inline-flex items-center gap-1.5">
                       <CheckCircle2 className="size-3.5 text-[#34a853]" />
                       Auto-seeded admin@angkorgate.local
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <CheckCircle2 className="size-3.5 text-[#34a853]" />
+                      GHCR tag: {ANGKORGATE_DOCKER_TAG}
                     </span>
                   </div>
                 </TabsContent>

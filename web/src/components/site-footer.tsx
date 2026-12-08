@@ -2,7 +2,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, BookOpen, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { REPO_URL } from "@/lib/angkorgate-data";
+import {
+  ANGKORGATE_RELEASE_TAG,
+  ANGKORGATE_RELEASE_URL,
+  REPO_URL,
+} from "@/lib/angkorgate-data";
 
 export function SiteFooter() {
   return (
@@ -118,7 +122,15 @@ export function SiteFooter() {
             Contributions closed
           </p>
           <p className="font-mono">
-            Core: NestJS 12 (:8080) • Console: Next.js 16 (:4000)
+            <a
+              href={ANGKORGATE_RELEASE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-foreground underline-offset-4 hover:underline"
+            >
+              {ANGKORGATE_RELEASE_TAG}
+            </a>{" "}
+            • Core: NestJS 12 (:8080) • Console: Next.js 16 (:4000)
           </p>
         </div>
       </div>

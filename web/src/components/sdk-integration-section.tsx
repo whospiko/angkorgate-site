@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CopyButton } from "@/components/copy-button";
 import { SectionShapesSdks } from "@/components/osg-illustrations";
-import { SDK_TABS } from "@/lib/angkorgate-data";
+import { ANGKORGATE_SDK_VERSION, SDK_TABS } from "@/lib/angkorgate-data";
 
 const FEATURED_PROJECT_CARDS = [
   {
@@ -90,9 +90,17 @@ export function SdkIntegrationSection() {
         {/* Split 67/33 header matching opensource.google Projects band */}
         <div className="grid items-center gap-8 md:grid-cols-12">
           <div className="min-w-0 space-y-3 md:col-span-8">
-            <h2 className="text-3xl font-normal tracking-tight text-foreground sm:text-4xl">
-              Official SDKs &amp; Packages
-            </h2>
+            <div className="flex flex-wrap items-center gap-3">
+              <h2 className="text-3xl font-normal tracking-tight text-foreground sm:text-4xl">
+                Official SDKs &amp; Packages
+              </h2>
+              <Badge
+                variant="outline"
+                className="rounded-[4px] border-primary/30 bg-accent font-mono text-xs text-primary"
+              >
+                v{ANGKORGATE_SDK_VERSION}
+              </Badge>
+            </div>
             <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
               Five TypeScript packages built with{" "}
               <code className="font-mono text-sm text-foreground">tsup</code>{" "}
@@ -183,7 +191,7 @@ export function SdkIntegrationSection() {
                           {sdk.framework}
                         </Badge>
                         <span className="font-mono text-xs text-muted-foreground">
-                          ESM + CJS
+                          v{ANGKORGATE_SDK_VERSION} • ESM + CJS
                         </span>
                       </div>
                       <CardTitle className="font-mono text-xl font-medium text-foreground">

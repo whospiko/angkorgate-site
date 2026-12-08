@@ -1,0 +1,104 @@
+name: Sync AngkorGate Version
+
+on:
+  repository_dispatch:
+    types: [angkorgate-release]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "AngkorGate SemVer version (e.g. 0.0.3 or 0.1.3)"
+        required: true
+      tag:
+        description: "Source Git tag (e.g. v0.0.3 or sdk-v0.0.3)"
+        required: false
+        default: ""
+      release_type:
+        description: "Release scope (full or sdk)"
+        type: choice
+        options: [full, sdk]
+        required: false
+        default: full
+
+concurrency:
+  group: sync-angkorgate-version
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Sync Version, Verify Web & Docs, and Push
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Resolve incoming release payload
+        id: payload
+        run: |
+          if [[ "${GITHUB_EVENT_NAME}" == "repository_dispatch" ]]; then
+            VERSION="${{ github.event.client_payload.version }}"
+            TAG="${{ github.event.client_payload.tag }}"
+            RELEASE_TYPE="${{ github.event.client_payload.release_type }}"
+          else
+            VERSION="${{ github.event.inputs.version }}"
+            TAG="${{ github.event.inputs.tag }}"
+            RELEASE_TYPE="${{ github.event.inputs.release_type }}"
+          fi
+
+          if [[ -z "$VERSION" ]]; then
+            echo "ERROR: Missing version payload." >&2
+            exit 1
+          fi
+
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "release_type=${RELEASE_TYPE:-full}" >> "$GITHUB_OUTPUT"
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Update version manifests and docs
+        run: |
+          ARGS=(--version "${{ steps.payload.outputs.version }}" --release-type "${{ steps.payload.outputs.release_type }}")
+          if [[ -n "${{ steps.payload.outputs.tag }}" ]]; then
+            ARGS+=(--tag "${{ steps.payload.outputs.tag }}")
+          fi
+          node scripts/sync-version.mjs "${ARGS[@]}"
+
+      - name: Verify web build after version sync
+        working-directory: web
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm lint
+          pnpm exec tsc --noEmit
+          pnpm build
+
+      - name: Verify M-Press docs build after version sync
+        working-directory: doc
+        run: |
+          curl -fsSL https://github.com/leaanthony/mpress/releases/download/v1.0.34/mpress-linux-amd64.tar.gz \
+            | tar -xz -C /tmp mpress
+          /tmp/mpress build --strict
+          /tmp/mpress check site --json
+
+      - name: Commit and push updated version to main
+        run: |
+          if git diff --quiet; then
+            echo "No version changes to commit."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore(version): sync AngkorGate v${{ steps.payload.outputs.version }}"
+          git push origin main

@@ -20,6 +20,10 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CopyButton } from "@/components/copy-button";
 import {
+  ANGKORGATE_DOCKER_TAG,
+  ANGKORGATE_RELEASE_TAG,
+  ANGKORGATE_RELEASE_URL,
+  ANGKORGATE_SDK_VERSION,
   DEV_ACCOUNTS,
   DOCKER_PERSISTENT_COMMANDS,
   DOCKER_PROD_COMMANDS,
@@ -77,6 +81,18 @@ export default function DocsHubPage() {
             <div className="flex flex-wrap items-center gap-2">
               <Badge className="rounded-[4px] bg-accent font-mono text-xs text-primary hover:bg-accent">
                 AngkorGate Docs Hub
+              </Badge>
+              <a
+                href={ANGKORGATE_RELEASE_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 rounded-[4px] border border-primary/30 bg-background px-2.5 py-0.5 font-mono text-xs text-primary hover:bg-accent"
+              >
+                Release {ANGKORGATE_RELEASE_TAG} • SDK v{ANGKORGATE_SDK_VERSION}
+                <ExternalLink className="size-3" />
+              </a>
+              <Badge variant="outline" className="rounded-[4px] bg-background font-mono text-xs">
+                GHCR :{ANGKORGATE_DOCKER_TAG}
               </Badge>
               <Badge variant="outline" className="rounded-[4px] bg-background font-mono text-xs">
                 Core :8080 • Console :4000

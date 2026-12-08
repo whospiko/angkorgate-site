@@ -37,6 +37,15 @@ export interface ComparisonRow {
   diy: string;
 }
 
+import versionInfo from "./angkorgate-version.json";
+
+export const ANGKORGATE_VERSION = versionInfo.version;
+export const ANGKORGATE_SDK_VERSION = versionInfo.sdkVersion;
+export const ANGKORGATE_DOCKER_TAG = versionInfo.dockerTag;
+export const ANGKORGATE_RELEASE_TAG = versionInfo.tag;
+export const ANGKORGATE_RELEASE_URL = versionInfo.releaseUrl;
+export const ANGKORGATE_RELEASE_UPDATED_AT = versionInfo.updatedAt;
+
 export const REPO_URL = "https://github.com/whospiko/angkorgate";
 export const REPO_GIT_URL = "https://github.com/whospiko/angkorgate.git";
 

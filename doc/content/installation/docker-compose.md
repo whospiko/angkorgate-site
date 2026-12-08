@@ -18,6 +18,8 @@ $ docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/whospiko/angkorgate:latest star
 # docker build -t angkorgate:latest .
 @end
 
+> Pin to the current release tag for reproducible deployments: `ghcr.io/whospiko/angkorgate:0.0.2`
+
 ### Persisting `/data` & Customizing Bootstrap Admin
 
 Mount `/data` to retain `/data/angkorgate.sqlite`, auto-generated secrets (`/data/.angkorgate-dev-secrets.env`), and RSA signing keys (`/data/oidc-keys`) across container restarts:
