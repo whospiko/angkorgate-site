@@ -18,7 +18,7 @@ $ docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/whospiko/angkorgate:latest star
 # docker build -t angkorgate:latest .
 @end
 
-> Pin to the current release tag for reproducible deployments: `ghcr.io/whospiko/angkorgate:0.1.0`
+> Pin to the current release tag for reproducible deployments: `ghcr.io/whospiko/angkorgate:0.1.1`
 
 ### Persisting `/data` & Customizing Bootstrap Admin
 
