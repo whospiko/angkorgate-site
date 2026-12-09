@@ -32,9 +32,8 @@ angkorgate/
 │   │   ├── cache/                # Redis (ioredis) with automatic in-memory LRU fallback
 │   │   ├── common/               # Filters, TransformInterceptor, RequestIdMiddleware, AppThrottlerGuard, DB helpers
 │   │   ├── config/               # Environment & database configuration loader
-│   │   ├── customers/            # Optional CRM: customers, contacts, duplicates/merge, CSV, attribute schemas
-│   │   ├── database/             # TypeORM data-source & 33 incremental migrations
-│   │   ├── employees/            # Optional HR/Workforce: staff, org chart, departments, schedules, attendance, leaves, docs
+│   │   ├── database/             # TypeORM data-source & 34 incremental migrations
+│   │   ├── employees/            # Optional HR/Workforce: staff, org chart, departments, schedules, attendance, leaves, docs, position schemas
 │   │   ├── notifications/        # Mail (console/SMTP), SMS (console/Twilio/webhook), and DevOutbox capture
 │   │   ├── oauth/                # Inbound Social Identity Brokering (Google, GitHub, Discord, Microsoft, Telegram, Apple)
 │   │   ├── oidc/                 # OpenID Connect 1.0 & OAuth 2.0 Provider (oidc-provider v9 + custom TypeORM adapter)
@@ -153,7 +152,7 @@ angkorgate/
   - RP-Initiated Logout: `GET/POST /oidc/session/end`
   - Reverse Proxy Trust: `oidc.proxy = true` is enabled in `OidcService` to honor `X-Forwarded-Proto` and `X-Forwarded-Host`.
 - **Scopes & Claims (`src/scopes/`, `DevBootstrapService`)**:
-  - Seeded scopes: `openid` (`sub`), `profile` (`name`, `preferred_username`, `given_name`, `family_name`), `email` (`email`, `email_verified`), `phone` (`phone`, `phone_verified`), `roles` (`roles`, `https://angkorgate.com/roles`), `permissions` (`permissions`, `https://angkorgate.com/permissions`), `erp:customer` (`customer`, `https://angkorgate.com/customer`), `hr:employee` (`employee`, `https://angkorgate.com/employee`), and `offline_access`.
+  - Seeded scopes: `openid` (`sub`), `profile` (`name`, `preferred_username`, `given_name`, `family_name`), `email` (`email`, `email_verified`), `phone` (`phone`, `phone_verified`), `roles` (`roles`, `https://angkorgate.com/roles`), `permissions` (`permissions`, `https://angkorgate.com/permissions`), `hr:employee` (`employee`, `https://angkorgate.com/employee`), and `offline_access`.
   - Admin scope management at `/admin/scopes`.
 - **Google-Aligned Default Token Lifetimes**:
   - Access Token & ID Token TTLs default to **`3600s` (1 hour)**; Refresh Token TTL defaults to **`15552000s` (180 days / 6 months)** — live-configurable in **Settings → Environment** (`/settings/environment`).
@@ -174,16 +173,16 @@ angkorgate/
 
 ### 3.6 RBAC, Console Access & Dynamic Sidebar (`src/rbac/`, `src/system/`)
 - **8 Default System Roles (`SeedRbac`)**:
-  1. `SUPER_ADMIN` — Unrestricted platform, security, RBAC, and system config access (all 19 permissions)
-  2. `ADMIN` — Full operational access across users, apps, OAuth, audit, and directory (all 19 permissions)
-  3. `DEVELOPER` — Client apps, OAuth/OIDC, API keys, read-only users/directory/audit (`app:*`, `oauth:*`, `apikey:*`, `user:read`, `employee:read`, `customer:read`, `audit:read`)
-  4. `MANAGER` — Team oversight, staff/leave/attendance, customer CRM, audit visibility
+  1. `SUPER_ADMIN` — Unrestricted platform, security, RBAC, and system config access (all 17 permissions)
+  2. `ADMIN` — Full operational access across users, apps, OAuth, audit, and directory (all 17 permissions)
+  3. `DEVELOPER` — Client apps, OAuth/OIDC, API keys, read-only users/directory/audit (`app:*`, `oauth:*`, `apikey:*`, `user:read`, `employee:read`, `audit:read`)
+  4. `MANAGER` — Team oversight, staff/leave/attendance, user read, audit visibility
   5. `HR` — Employee directory, org structure, schedules, attendance, leave queue, user read/write
-  6. `ACCOUNTING` — Customer CRM read, staff directory read, audit read
-  7. `RECEPTIONIST` — Front-desk customer CRM read/write, staff directory read
+  6. `ACCOUNTING` — Staff directory read, audit read
+  7. `RECEPTIONIST` — Front-desk staff directory read
   8. `CUSTOMER` — Self-service `/account` portal access only (0 admin permissions)
-- **19 Default `resource:action` Permissions**:
-  - `user:read`, `user:write`, `user:delete`, `role:read`, `role:write`, `permission:read`, `permission:write`, `employee:read`, `employee:write`, `customer:read`, `customer:write`, `audit:read`, `app:read`, `app:write`, `oauth:read`, `oauth:write`, `apikey:read`, `apikey:write`, `apikey:delete`.
+- **17 Default `resource:action` Permissions**:
+  - `user:read`, `user:write`, `user:delete`, `role:read`, `role:write`, `permission:read`, `permission:write`, `employee:read`, `employee:write`, `audit:read`, `app:read`, `app:write`, `oauth:read`, `oauth:write`, `apikey:read`, `apikey:write`, `apikey:delete`.
 - **Per-User Permission Overrides**: Explicit `GRANT` or `REVOKE` exceptions computed as `(Role Permissions + User Grants) - User Revocations` (`POST/DELETE /rbac/overrides`, `GET /rbac/users/:userId/permissions`).
 - **Role-Driven Console Access & Sidebar Visibility**:
   - `allowedDashboardRoles` (stored in `system_config`, configurable in Console) controls which roles can enter the Admin Center vs being redirected to `/account`.
@@ -192,7 +191,7 @@ angkorgate/
 ### 3.7 API Keys Gateway & HMAC Webhooks (`src/api-keys/`, `src/webhooks/`)
 - **Scoped API Keys (`/api-keys`, `/admin/api-keys/*`)**:
   - Generates `ag_live_<64-hex>` or `ag_test_<64-hex>` keys (SHA-256 hashed in DB; secret shown once on creation).
-  - Supports allowed resources (`customers`, `employees`), per-resource HTTP method matrices (`GET`, `POST`, `PATCH`, `DELETE`), **field-level PII projections** (e.g., withholding `dateOfBirth`, `phone`, `nationalId`, `address`), per-key rate limits, expiration dates, and instant revocation.
+  - Supports allowed resources (`employees`, `users`), per-resource HTTP method matrices (`GET`, `POST`, `PATCH`, `DELETE`), **field-level PII projections** (e.g., withholding `dateOfBirth`, `phone`, `nationalId`, `address` on `employees`; `email`, `phone` on `users`), sparse `?fields=...` intersection, per-key rate limits, expiration dates, and instant revocation.
 - **HMAC-SHA256 Webhooks (`/webhooks`, `/webhooks/*`)**:
   - Signed with `X-AngkorGate-Signature: sha256=<hex>` using `whsec_*` endpoint secrets.
   - Includes delivery history (`GET /webhooks/:id/deliveries`), connectivity test ping (`POST /webhooks/:id/test`), and delivery retry (`POST /webhooks/deliveries/:deliveryId/retry`).
@@ -200,7 +199,6 @@ angkorgate/
     - Employee/HR: `employee.onboarded`, `employee.updated`, `employee.terminated`
     - Leave: `leave.requested`, `leave.approved`, `leave.rejected`, `leave.cancelled`
     - Attendance: `attendance.clocked_in`, `attendance.clocked_out`
-    - CRM: `customer.created`
     - Test: `webhook.test`
 
 ### 3.8 Admin Console, Command Palette, Self-Service Portal & White-Label CMS
@@ -223,10 +221,10 @@ angkorgate/
   - **Interactive Swagger API Explorer (`/api-explorer` in Console, `/api` in Core)**: Includes auto-authorization script on login in Core Swagger UI.
   - **Dev Outbox (`/settings/dev-inbox`, `/system/dev-outbox`)**: Inspects locally captured emails, Magic Links, and Email/SMS OTPs without external mail/SMS providers.
 
-### 3.9 Optional HR, Workforce & CRM Modules (`src/employees/`, `src/customers/`)
-*(Hidden cleanly from the Console UI when `enableErpHrModules` is disabled)*
-- **HR & Workforce**: Staff directory, one-click **Assign as Staff**, resignation/termination (with `terminationDate` and automatic deactivation of linked auth accounts), hierarchical Org Chart, Departments tree + template seeding (`POST /departments/seed/:template`), Job Titles, Positions + custom attributes, Work Schedules & Overrides, Team Roster, Attendance Policies (multi-session, Wi-Fi/IP CIDR allowlist + `GET /attendance-policies/client-ip`, GPS geofence with interactive Leaflet map picker), Attendance Log correction + soft-delete/restore, Monthly Timesheet & Overtime Summary + CSV export, Leave Requests/Approvals/Policies, Public Holidays, Expiring Employee Documents upload/download, and Employee Self-Service (`/employees/me/*`).
-- **CRM (`customers`)**: Customer profiles, contacts, duplicate detection (`GET /customers/duplicates`), customer merge (`POST /customers/merge`), CSV export (`GET /customers/export`), bulk import (`POST /customers/import`), and custom attribute schemas (`/attribute-schemas`).
+### 3.9 Users Open API & Optional HR/Workforce Modules (`src/users/`, `src/employees/`)
+*(HR & Workforce routes are hidden cleanly from the Console UI when `enableErpHrModules` is disabled)*
+- **Users Open API (`/users*`)**: Exposes user directory (`GET /users`), detail hydration (`GET /users/:id`), create/invite, status toggles, and admin session controls via `UnifiedAuthGuard` (`x-api-key` + Bearer JWT) and `FieldProjectionInterceptor` (`?fields=...`).
+- **HR & Workforce**: Staff directory, one-click **Assign as Staff**, resignation/termination (with `terminationDate` and automatic deactivation of linked auth accounts), hierarchical Org Chart, Departments tree + template seeding (`POST /departments/seed/:template`), Job Titles, Positions + custom attribute schemas (`/attribute-schemas` for `EMPLOYEE_POSITION`), Work Schedules & Overrides, Team Roster, Attendance Policies (multi-session, Wi-Fi/IP CIDR allowlist + `GET /attendance-policies/client-ip`, GPS geofence with interactive Leaflet map picker), Attendance Log correction + soft-delete/restore, Monthly Timesheet & Overtime Summary + CSV export, Leave Requests/Approvals/Policies, Public Holidays, Expiring Employee Documents upload/download, and Employee Self-Service (`/employees/me/*`).
 
 ---
 
@@ -328,7 +326,7 @@ NEXT_PUBLIC_CONSOLE_URL=http://localhost:4000
 All 5 packages build dual ESM + CJS + `.d.ts` bundles via `tsup` (`npm run build:packages` from root):
 
 1. **`@angkorgate/sdk`** (`packages/sdk`) — Framework-agnostic client with **zero runtime dependencies**:
-   - `AngkorGateClient`: `verifyToken()` (local JWKS RS*/PS*/ES* verification, `/oidc/me`, `/oidc/introspect`, and `x-api-key` verification), `getDiscovery()`, `getClientCredentialsToken()`, `introspectToken()`, `revokeToken()`, `getOpenApiSpec()`, direct auth (`login`, `loginMfa`, `register`, `refresh`, `logout`, `logoutAll`, `getMe`, `listSessions`, etc.), plus resource namespaces (`.auth`, `.oidc`, `.customers`, `.employees`, `.users`, `.rbac`, `.webhooks`, `.audit`, `.apiKeys`, `.apps`, `.scopes`, `.system`).
+   - `AngkorGateClient`: `verifyToken()` (local JWKS RS*/PS*/ES* verification, `/oidc/me`, `/oidc/introspect`, and `x-api-key` verification), `getDiscovery()`, `getClientCredentialsToken()`, `introspectToken()`, `revokeToken()`, `getOpenApiSpec()`, direct auth (`login`, `loginMfa`, `register`, `refresh`, `logout`, `logoutAll`, `getMe`, `listSessions`, etc.), Users Open API helpers (`listUsers`, `getUser`, `createUser`, `inviteUser`, `updateUser`, `deleteUser`, etc.), plus resource namespaces (`.auth`, `.oidc`, `.employees`, `.users`, `.rbac`, `.webhooks`, `.audit`, `.apiKeys`, `.apps`, `.scopes`, `.system`).
    - OIDC/PKCE helpers: `randomBase64Url`, `createPkceChallenge`, `buildAuthorizationUrl`, `exchangeAuthorizationCode`, `refreshAccessToken`, `buildEndSessionUrl`, `decodeJwtPayload`, `isJwtUnexpired`.
    - RBAC & Webhook helpers: `hasRole`, `hasAnyRole`, `hasAllRoles`, `hasPermission`, `hasAnyPermission`, `hasAllPermissions`, `verifyWebhookSignature`.
 

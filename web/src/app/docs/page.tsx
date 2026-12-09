@@ -497,7 +497,7 @@ export default function DocsHubPage() {
                       <strong className="text-foreground">Web Origins (CORS):</strong> Required for browser SPAs (<code className="font-mono text-foreground">http://localhost:5173</code>, <code className="font-mono text-foreground">https://app.example.com</code>) so PKCE <code className="font-mono text-foreground">POST /oidc/token</code> passes CORS.
                     </p>
                     <p>
-                      <strong className="text-foreground">Scopes:</strong> Default <code className="font-mono text-foreground">openid profile email roles offline_access</code>; optionally add <code className="font-mono text-foreground">permissions</code>, <code className="font-mono text-foreground">erp:customer</code>, or <code className="font-mono text-foreground">hr:employee</code>.
+                      <strong className="text-foreground">Scopes:</strong> Default <code className="font-mono text-foreground">openid profile email roles offline_access</code>; optionally add <code className="font-mono text-foreground">permissions</code> or <code className="font-mono text-foreground">hr:employee</code>.
                     </p>
                   </CardContent>
                 </Card>
@@ -517,7 +517,7 @@ export default function DocsHubPage() {
                       <strong className="text-foreground">M2M <code className="font-mono text-foreground">client_credentials</code>:</strong> Issues short-lived OAuth JWTs (<code className="font-mono text-foreground">Authorization: Bearer ...</code>) verified locally by microservices via <code className="font-mono text-foreground">/oidc/jwks</code> (<code className="font-mono text-foreground">useJwks: true</code>).
                     </p>
                     <p>
-                      <strong className="text-foreground">Scoped API Keys (<code className="font-mono text-foreground">x-api-key: ag_live_...</code>):</strong> Machine keys created in <code className="font-mono text-foreground">/api-keys</code> for direct Core CRM/HR data-sharing with HTTP method policies and PII field redaction.
+                      <strong className="text-foreground">Scoped API Keys (<code className="font-mono text-foreground">x-api-key: ag_live_...</code>):</strong> Machine keys created in <code className="font-mono text-foreground">/api-keys</code> for direct Core Users &amp; Employees Open API access with HTTP method policies and PII field redaction.
                     </p>
                   </CardContent>
                 </Card>

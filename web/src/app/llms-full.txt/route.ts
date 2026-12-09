@@ -139,12 +139,12 @@ ${presetsTable}
 - **Valid Redirect URIs**: Exact callback URLs (e.g., \`http://localhost:3000/callback\`, \`https://app.example.com/callback\`) — avoid wildcards in production.
 - **Post-Logout Redirect URIs**: Allowed return URLs for RP-Initiated Logout (\`/oidc/session/end\`).
 - **Web Origins (CORS)**: Required for browser SPAs (\`http://localhost:5173\`, \`https://app.example.com\`) so PKCE \`POST /oidc/token\` passes CORS preflight.
-- **Scopes**: Default \`openid profile email roles offline_access\`; optional \`permissions\`, \`erp:customer\`, \`hr:employee\`.
+- **Scopes**: Default \`openid profile email roles offline_access\`; optional \`permissions\`, \`hr:employee\`.
 
 ### API Keys (\`x-api-key\`) vs M2M \`client_credentials\`
 - Keep browser SPA clients (\`SPA / React\`) strictly separate from backend M2M clients (\`M2M Service\`). Never expose \`client_secret\` or \`ag_live_\` keys in browser code.
 - **M2M \`client_credentials\`**: Exchanges \`clientId\` + \`clientSecret\` at \`/oidc/token\` for RS256 OAuth JWTs verified locally via \`/oidc/jwks\` (\`useJwks: true\`).
-- **Scoped API Keys (\`x-api-key: ag_live_...\`)**: SHA-256 hashed machine keys created in \`/api-keys\` for direct Core CRM/HR data-sharing with HTTP method matrices and PII field redaction.
+- **Scoped API Keys (\`x-api-key: ag_live_...\`)**: SHA-256 hashed machine keys created in \`/api-keys\` for direct Core Users (\`/users*\`) and Employees (\`/employees*\`) Open API access with HTTP method matrices and PII field redaction (\`?fields=...\`).
 
 ### Next.js Starter (\`@angkorgate/nextjs\`)
 \`\`\`env

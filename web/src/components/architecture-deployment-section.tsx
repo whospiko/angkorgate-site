@@ -390,7 +390,7 @@ export function ArchitectureDeploymentSection() {
               </p>
               <p>
                 Or enable Staff Directory, Attendance (IP allowlist + GPS
-                geofence), Leave Queue, and Customer CRM anytime.
+                geofence), and Leave Queue anytime.
               </p>
             </CardContent>
           </Card>

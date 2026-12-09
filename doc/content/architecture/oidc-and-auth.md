@@ -56,7 +56,6 @@ Core -> App: "6. 200 OK (JWT tokens)"
 | `phone` | `phone`, `phone_verified` | Phone number and verification flag |
 | `roles` | `roles`, `https://angkorgate.com/roles` | Assigned RBAC role codes |
 | `permissions` | `permissions`, `https://angkorgate.com/permissions` | Net effective RBAC permission strings |
-| `erp:customer` | `customer`, `https://angkorgate.com/customer` | Linked CRM customer profile summary |
 | `hr:employee` | `employee`, `https://angkorgate.com/employee` | Linked HR employee summary |
 | `offline_access` | *(mints `refresh_token`)* | Long-lived background session renewal |
 

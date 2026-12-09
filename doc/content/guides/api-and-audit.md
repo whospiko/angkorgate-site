@@ -72,15 +72,15 @@ Core enforces IP-based throttling via `@Throttle` across sensitive authenticatio
 `AuditInterceptor` and `@Audit` decorators automatically record security-sensitive mutations—client creation, dual-secret rotation, role/permission updates, user lock/unlock, API key issuance, and Step-Up secret reveals—with actor ID, resource, and metadata under `/audit-logs` (searchable at **Console → Audit Logs** `/audit`).
 
 ### OIDC Scopes Catalog (`/admin/scopes`)
-Manage standard and custom OIDC scope-to-claim mappings (`openid`, `profile`, `email`, `phone`, `roles`, `permissions`, `erp:customer`, `hr:employee`, `offline_access`) via `/admin/scopes` CRUD endpoints.
+Manage standard and custom OIDC scope-to-claim mappings (`openid`, `profile`, `email`, `phone`, `roles`, `permissions`, `hr:employee`, `offline_access`) via `/admin/scopes` CRUD endpoints.
 
 ### System Health & Cache Controls (`/system/health`, `/system/cache`)
 - `GET /` & `GET /system/health`: Reports database connectivity, OIDC readiness, and uptime.
 - `GET /system/cache` & `POST /system/cache/purge`: Inspect Redis vs in-memory LRU status and purge cached entries (also accessible via the Console `Cmd+K` Command Palette).
 
-## Optional HR, Workforce & CRM Modules
+## Users & Employees Open API (`src/users/`, `src/employees/`)
 
-*(Toggle `enableErpHrModules` in **Settings → Content Management** `/settings/content` to show or hide these modules in the Console.)*
+External microservices can call both `/users*` and `/employees*` via **`x-api-key: ag_live_...`** (or `Authorization: Bearer`) with `UnifiedAuthGuard`, per-resource HTTP method policies, and `FieldProjectionInterceptor` (`?fields=...`):
 
-- **HR & Workforce (`src/employees/`, `/employees`, `/attendance`)**: Staff Directory, one-click **Assign as Staff**, resignation/termination (auto-deactivating linked auth accounts), Org Chart, Departments tree + template seeding (`POST /departments/seed/:template`), Job Titles, Work Schedules & Overrides, Team Roster, Attendance Policies (IP allowlists + Leaflet GPS geofence), Attendance Log correction, Monthly Timesheet & Overtime Summary + CSV export, Leave Queue & Policies, Public Holidays, and Expiring Employee Documents.
-- **Customer CRM (`src/customers/`)**: Customer profiles, contacts, duplicate detection (`GET /customers/duplicates`), customer merge (`POST /customers/merge`), CSV export (`GET /customers/export`), bulk import (`POST /customers/import`), and custom attribute schemas (`/attribute-schemas`).
+- **Users Open API (`src/users/`, `/users*`)**: List/search users (`GET /users`), fetch user details (`GET /users/:id` with linked employee `fullName` & `oauthProviders`), create/invite users (`POST /users`, `POST /users/invite`), update/activate/deactivate/unlock accounts, and manage user sessions (`GET /users/:id/sessions`, `/users/:id/sessions/revoke-*`).
+- **HR & Workforce (`src/employees/`, `/employees`, `/attendance`)**: *(Toggle `enableErpHrModules` in **Settings → Content Management** `/settings/content` to show or hide in Console.)* Staff Directory, one-click **Assign as Staff**, resignation/termination (auto-deactivating linked auth accounts), Org Chart, Departments tree + template seeding (`POST /departments/seed/:template`), Job Titles, Work Schedules & Overrides, Position Attribute Schemas (`/attribute-schemas` for `EMPLOYEE_POSITION`), Team Roster, Attendance Policies (IP allowlists + Leaflet GPS geofence), Attendance Log correction, Monthly Timesheet & Overtime Summary + CSV export, Leave Queue & Policies, Public Holidays, and Expiring Employee Documents.
