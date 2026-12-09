@@ -165,7 +165,7 @@ $ npm run start
 In local `start-dev` testing, stop the container and remove its named volume (`docker rm -f angkorgate && docker volume rm angkorgate_data`) before starting the new image so SQLite, `/data/.angkorgate-dev-secrets.env`, and `/data/oidc-keys` are re-initialized cleanly. In production `start` mode, keep `angkorgate_data`, `angkorgate_uploads`, and PostgreSQL volumes intact; `entrypoint.sh` runs pending TypeORM migrations automatically on boot.
 
 ### Are Passkeys and Magic Link / OTP enabled by default on a fresh boot?
-No. Both `WEBAUTHN_ENABLED` and `PASSWORDLESS_*_ENABLED` default to `false` on a fresh `v0.0.3` boot in `start-dev` and `start` modes. Enable them live from **Settings → Environment** (`/settings/environment`) after configuring your domain, `WEBAUTHN_RP_ID`, and SMTP/SMS transport.
+No. Both `WEBAUTHN_ENABLED` and `PASSWORDLESS_*_ENABLED` default to `false` on a fresh `v0.1.0` boot in `start-dev` and `start` modes. Enable them live from **Settings → Environment** (`/settings/environment`) after configuring your domain, `WEBAUTHN_RP_ID`, and SMTP/SMS transport.
 
 ## Next Steps: Edge TLS & Kubernetes
 

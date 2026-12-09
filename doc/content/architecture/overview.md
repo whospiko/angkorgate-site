@@ -22,16 +22,15 @@ angkorgate/
       cache/  Redis (ioredis) with automatic in-memory LRU fallback
       common/  Filters, TransformInterceptor, RequestIdMiddleware, AppThrottlerGuard
       config/  Environment & database configuration loader
-      customers/  Optional CRM module (profiles, contacts, duplicates, CSV, schemas)
-      database/  TypeORM data-source & 33 incremental migrations
-      employees/  Optional HR/Workforce module (staff, org chart, attendance, leaves)
+      database/  TypeORM data-source & 34 incremental migrations
+      employees/  Optional HR/Workforce module (staff, org chart, attendance, leaves, schemas)
       notifications/  Mail (console/SMTP), SMS (console/Twilio/webhook), DevOutbox
       oauth/  Social Identity Brokering (Google, GitHub, Discord, Microsoft, Telegram, Apple)
       oidc/  OpenID Connect 1.0 & OAuth 2.0 Provider (oidc-provider v9)
       rbac/  Roles, resource:action permissions, GRANT/REVOKE overrides, guards
       scopes/  Dynamic OIDC scope-to-claim catalog
       system/  First-time setup, branding CMS, runtime config (AES-256-GCM), maintenance
-      users/  User lifecycle, invites, lock/unlock, activate/deactivate, sessions
+      users/  Users Open API (x-api-key + field projection), lifecycle, invites, sessions
       webhooks/  HMAC-SHA256 lifecycle webhooks with delivery logs & retries
     test/  Unit tests, PostgreSQL e2e suite, SQLite & Postgres smoke tests
   angkorgate-console/  Next.js 16 App Router Console & /account Portal (port 4000)
@@ -72,7 +71,7 @@ All Core API responses pass through `TransformInterceptor`, wrapping payloads in
 
 ### Dual Storage Engine (SQLite + PostgreSQL)
 - **Development (`DB_TYPE=sqlite`)**: Uses `better-sqlite3` (`./dev.sqlite` or `:memory:`). `DevBootstrapService` automatically creates tables and seeds roles, permissions, scopes, dev users, and sample OIDC clients on first boot.
-- **Production (`DB_TYPE=postgres`)**: Connects via `pg` and enforces schema state through 33 versioned TypeORM migrations (`npm run migration:run`).
+- **Production (`DB_TYPE=postgres`)**: Connects via `pg` and enforces schema state through 34 versioned TypeORM migrations (`npm run migration:run`).
 
 ### Cache Abstraction with Graceful Fallback
 `CacheService` uses Redis (`ioredis`) when `REDIS_ENABLED=true` and automatically falls back to an in-memory LRU cache when Redis is disabled—preserving refresh token family tracking, ephemeral OAuth tickets (`60s` TTL), and Step-Up windows (`5m` TTL) across both modes.

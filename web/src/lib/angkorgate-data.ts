@@ -193,8 +193,8 @@ export const FEATURE_HIGHLIGHTS: FeatureItem[] = [
     description:
       "Issue SHA-256 hashed ag_live_ and ag_test_ keys with per-resource HTTP method matrices, field-level PII projections, rate limits, and HMAC-SHA256 signed lifecycle webhooks.",
     bullets: [
-      "Withhold PII fields like phone, nationalId, or address per key",
-      "10 signed events (employee.*, leave.*, attendance.*, customer.created)",
+      "Withhold PII fields like phone, nationalId, or email per key",
+      "9 signed events (employee.*, leave.*, attendance.*)",
       "Delivery history, test pings & one-click retries",
     ],
     accent: "sky",
@@ -204,7 +204,7 @@ export const FEATURE_HIGHLIGHTS: FeatureItem[] = [
     badge: "6 Providers & White-Label",
     title: "Social Identity Hub & Pure-IAM Toggle",
     description:
-      "Broker Google, GitHub, Discord, Microsoft Entra ID, Telegram, and Apple into standard AngkorGate OIDC tokens. Toggle enableErpHrModules to run pure IAM or unlock HR & CRM.",
+      "Broker Google, GitHub, Discord, Microsoft Entra ID, Telegram, and Apple into standard AngkorGate OIDC tokens. Toggle enableErpHrModules to run pure IAM + Users Open API or unlock HR.",
     bullets: [
       "Single-origin Nginx + Cloudflare proxy ready (oidc.proxy = true)",
       "White-label branding, logo, /terms, and /privacy CMS",
@@ -253,7 +253,7 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
     image: "/images/console-oidc-discovery.png",
     alt: "AngkorGate OpenID Discovery view showing published issuer, token, JWKS endpoints, supported scopes, and RS256 public key",
     summary:
-      "Inspect published OIDC metadata endpoints, supported scopes (openid, roles, permissions, erp:customer, hr:employee), PKCE S256 capabilities, and active RS256 JWKS keys.",
+      "Inspect published OIDC metadata endpoints, supported scopes (openid, roles, permissions, hr:employee), PKCE S256 capabilities, and active RS256 JWKS keys.",
     highlights: [
       "One-click copy for Issuer, Token & JWKS URIs",
       "Auto-generated 2048-bit RSA key (angkorgate-key-1)",
@@ -263,10 +263,10 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
   {
     id: "rbac",
     label: "RBAC Matrix",
-    title: "Roles, 19 Resource Permissions & User Overrides",
+    title: "Roles, 17 Resource Permissions & User Overrides",
     route: "/rbac",
     image: "/images/console-rbac.png",
-    alt: "AngkorGate Roles and Permissions RBAC view showing 8 default system roles and 19 resource:action permissions",
+    alt: "AngkorGate Roles and Permissions RBAC view showing 8 default system roles and 17 resource:action permissions",
     summary:
       "Manage system and custom roles, toggle granular resource:action permissions, and apply per-user GRANT or REVOKE overrides without duplicating roles.",
     highlights: [
@@ -283,11 +283,11 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
     image: "/images/console-api-keys.png",
     alt: "AngkorGate API Keys and Integrations page showing SHA-256 hashed ag_live_ key, method policies, and field projections",
     summary:
-      "Generate ag_live_ or ag_test_ keys with strict HTTP method matrices per resource, field-level PII redaction, per-key rate limits, and live handshake metrics.",
+      "Generate ag_live_ or ag_test_ keys for Employees & Users Open APIs with strict HTTP method matrices, field-level PII redaction, per-key rate limits, and live handshake metrics.",
     highlights: [
       "SHA-256 hashed at rest with one-time secret display",
-      "Per-resource GET/POST/PATCH/DELETE method matrix",
-      "Granular field projections (e.g., 5 allowed fields)",
+      "Per-resource GET/POST/PATCH/DELETE method matrix (employees, users)",
+      "Granular field projections & ?fields= intersection",
     ],
   },
   {
@@ -513,7 +513,7 @@ export const NESTJS_APP_ENV_SNIPPET = `ANGKORGATE_URL=http://localhost:8080
 # For M2M Service client_credentials & RFC 7662 introspection:
 ANGKORGATE_CLIENT_ID=my-nest-service
 ANGKORGATE_CLIENT_SECRET=ag_secret_...
-# Optional Scoped API Key for Core CRM/HR data sharing (x-api-key):
+# Optional Scoped API Key for Core Users & Employees Open APIs (x-api-key):
 ANGKORGATE_API_KEY=ag_live_...
 ANGKORGATE_WEBHOOK_SECRET=whsec_...`;
 
@@ -567,11 +567,18 @@ export const angkorgate = new AngkorGateClient({
 
 // 1. Verify incoming Bearer JWTs, opaque tokens, or x-api-key headers
 const user = await angkorgate.verifyToken(bearerOrApiKey);
-if (!hasPermission(user, "customer:read")) {
-  throw new Error("Missing customer:read permission");
+if (!hasPermission(user, "user:read")) {
+  throw new Error("Missing user:read permission");
 }
 
-// 2. Acquire an M2M service token via client_credentials (M2M Service preset)
+// 2. Query Users Open API with x-api-key & sparse ?fields projection
+const directory = await angkorgate.listUsers(process.env.ANGKORGATE_API_KEY!, {
+  page: 1,
+  limit: 20,
+  fields: ["id", "email", "fullName", "roles", "isActive"],
+});
+
+// 3. Acquire an M2M service token via client_credentials (M2M Service preset)
 const { access_token } = await angkorgate.getClientCredentialsToken({
   scope: "openid roles",
 });`,
@@ -648,7 +655,7 @@ export function App() {
       </SignedOut>
       <SignedIn>
         <UserButton showRoles />
-        <Protect allPermissions={["customer:read"]} fallback={<p>Denied</p>}>
+        <Protect allPermissions={["employee:read"]} fallback={<p>Denied</p>}>
           <ProtectedDashboard />
         </Protect>
       </SignedIn>
@@ -739,7 +746,7 @@ export class AppModule {}
 export class RecordsController {
   @Get()
   @Roles("ADMIN", "DEVELOPER")
-  @RequirePermissions("customer:read")
+  @RequirePermissions("user:read")
   list(@CurrentAuthUser() user: AngkorGateUser) {
     return { actor: user.sub, roles: user.roles };
   }
@@ -748,13 +755,13 @@ export class RecordsController {
 ];
 
 export const DEV_ACCOUNTS = [
-  { role: "SUPER_ADMIN", email: "super-admin@angkorgate.local", access: "Full platform, RBAC & runtime config (19 perms)" },
-  { role: "ADMIN", email: "admin@angkorgate.local", access: "Operational admin across apps, users & audit (19 perms)" },
-  { role: "DEVELOPER", email: "developer@angkorgate.local", access: "Apps, OAuth/OIDC, API keys & read-only directory (11 perms)" },
-  { role: "MANAGER", email: "manager@angkorgate.local", access: "Team oversight, staff/leave/attendance & CRM (8 perms)" },
-  { role: "HR", email: "hr@angkorgate.local", access: "Staff directory, schedules, attendance & leaves (5 perms)" },
-  { role: "ACCOUNTING", email: "accounting@angkorgate.local", access: "Customer CRM read, staff directory & audit (3 perms)" },
-  { role: "RECEPTIONIST", email: "receptionist@angkorgate.local", access: "Front-desk customer CRM & staff read (3 perms)" },
+  { role: "SUPER_ADMIN", email: "super-admin@angkorgate.local", access: "Full platform, RBAC & runtime config (17 perms)" },
+  { role: "ADMIN", email: "admin@angkorgate.local", access: "Operational admin across apps, users & audit (17 perms)" },
+  { role: "DEVELOPER", email: "developer@angkorgate.local", access: "Apps, OAuth/OIDC, API keys & read-only directory (10 perms)" },
+  { role: "MANAGER", email: "manager@angkorgate.local", access: "Team oversight, staff/leave/attendance & audit (6 perms)" },
+  { role: "HR", email: "hr@angkorgate.local", access: "Staff directory, schedules, attendance & leaves (4 perms)" },
+  { role: "ACCOUNTING", email: "accounting@angkorgate.local", access: "Staff directory read & audit visibility (2 perms)" },
+  { role: "RECEPTIONIST", email: "receptionist@angkorgate.local", access: "Front-desk staff directory read (1 perm)" },
   { role: "CUSTOMER", email: "customer@angkorgate.local", access: "Self-service /account portal only (0 admin perms)" },
 ];
 
@@ -786,7 +793,7 @@ export const ANGKORGATE_FAQS: FaqItem[] = [
   },
   {
     q: "Are Passkeys and Magic Link / OTP enabled by default on fresh boot?",
-    a: "No. On a clean v0.0.3 boot, WEBAUTHN_ENABLED (Passkeys) and PASSWORDLESS_MAGIC_LINK_ENABLED, PASSWORDLESS_EMAIL_OTP_ENABLED, and PASSWORDLESS_SMS_OTP_ENABLED default to false so first login uses email/phone and password cleanly. Administrators can enable them anytime in Console under Settings → Environment (/settings/environment).",
+    a: "No. On clean boots since v0.0.3, WEBAUTHN_ENABLED (Passkeys) and PASSWORDLESS_MAGIC_LINK_ENABLED, PASSWORDLESS_EMAIL_OTP_ENABLED, and PASSWORDLESS_SMS_OTP_ENABLED default to false so first login uses email/phone and password cleanly. Administrators can enable them anytime in Console under Settings → Environment (/settings/environment).",
   },
   {
     q: "How do I connect a Next.js, React, Express, or NestJS application to AngkorGate?",
@@ -798,6 +805,6 @@ export const ANGKORGATE_FAQS: FaqItem[] = [
   },
   {
     q: "What is the difference between M2M client_credentials and Scoped API Keys (ag_live_)?",
-    a: "M2M client_credentials exchanges a clientId and clientSecret at /oidc/token for short-lived RS256 OAuth JWTs verified locally by microservices via /oidc/jwks (useJwks: true). Scoped API Keys (x-api-key: ag_live_... or ag_test_...) are SHA-256 hashed machine keys created in /api-keys for direct Core CRM/HR access with per-resource HTTP method matrices and PII field redaction.",
+    a: "M2M client_credentials exchanges a clientId and clientSecret at /oidc/token for short-lived RS256 OAuth JWTs verified locally by microservices via /oidc/jwks (useJwks: true). Scoped API Keys (x-api-key: ag_live_... or ag_test_...) are SHA-256 hashed machine keys created in /api-keys for direct Core Users & Employees Open API access with per-resource HTTP method matrices and PII field redaction.",
   },
 ];

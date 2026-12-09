@@ -23,7 +23,7 @@ const PILLARS = [
     title: "Govern",
     subtitle: "Step-Up & Granular RBAC",
     description:
-      "Guard secrets behind a 5-minute Step-Up Sudo window, rotate client secrets with zero downtime, and enforce 8 roles, 19 permissions, and scoped ag_live_ API keys.",
+      "Guard secrets behind a 5-minute Step-Up Sudo window, rotate client secrets with zero downtime, and enforce 8 roles, 17 permissions, and scoped ag_live_ API keys.",
     icon: PillarIconGreen,
   },
 ];

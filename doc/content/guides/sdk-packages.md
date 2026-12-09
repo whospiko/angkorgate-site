@@ -101,8 +101,8 @@ export function App() {
         <UserButton showRoles />
         <UserProfile showRoles showPermissions />
         <Protect
-          allRoles={["DOCTOR"]}
-          allPermissions={["customer:read", "customer:write"]}
+          allRoles={["HR"]}
+          allPermissions={["employee:read", "employee:write"]}
           fallback={<p>Insufficient permissions</p>}
         >
           <ProtectedDashboard />
@@ -179,8 +179,8 @@ app.post(
 ```
 
 [@angkorgate/nestjs]
-```ts {title="src/patients.controller.ts"}
-import { Controller, Get, Post, Body, UseGuards } from "@nestjs/common";
+```ts {title="src/directory.controller.ts"}
+import { Controller, Get, Param, Post, Body, UseGuards } from "@nestjs/common";
 import {
   AngkorGateAuthGuard,
   AngkorGatePermissionsGuard,
@@ -189,20 +189,35 @@ import {
   AngkorGateWebhook,
   CurrentAuthUser,
   Public,
-  RequireAllRoles,
   RequirePermissions,
   type AngkorGateUser,
 } from "@angkorgate/nestjs";
 
-@Controller("patients")
+@Controller("directory")
 @UseGuards(AngkorGateAuthGuard, AngkorGateRolesGuard, AngkorGatePermissionsGuard)
-export class PatientsController {
+export class DirectoryController {
   constructor(private readonly angkorGate: AngkorGateService) {}
 
-  @Get()
-  @RequirePermissions("customer:read")
-  listPatients(@CurrentAuthUser() user: AngkorGateUser) {
-    return this.angkorGate.listCustomers({ type: "PATIENT" });
+  @Get("users")
+  @RequirePermissions("user:read")
+  listUsers(@CurrentAuthUser() user: AngkorGateUser) {
+    return this.angkorGate.listUsers({
+      page: 1,
+      limit: 20,
+      fields: ["id", "email", "fullName", "roles", "isActive"],
+    });
+  }
+
+  @Get("users/:id")
+  @RequirePermissions("user:read")
+  getUser(@Param("id") id: string) {
+    return this.angkorGate.getUser(id, ["id", "email", "fullName", "roles"]);
+  }
+
+  @Get("employees")
+  @RequirePermissions("employee:read")
+  listEmployees() {
+    return this.angkorGate.listEmployees({ status: "ACTIVE" });
   }
 
   @Post("webhooks")
@@ -235,7 +250,7 @@ export default async function DashboardPage() {
   return (
     <div>
       <h1>Welcome {user?.name ?? session.userId}</h1>
-      {hasAnyPermission(["customer:read", "customer:write"]) && <p>CRM Enabled</p>}
+      {hasAnyPermission(["employee:read", "user:read"]) && <p>Directory Access Enabled</p>}
     </div>
   );
 }
@@ -250,21 +265,21 @@ export default async function DashboardPage() {
 
 For API Route Handlers, wrap handlers with `withAngkorGateAuth`:
 
-```ts {title="app/api/patients/[id]/route.ts"}
+```ts {title="app/api/staff/[id]/route.ts"}
 import { NextResponse } from "next/server";
 import { withAngkorGateAuth } from "@angkorgate/nextjs/server";
 
 export const GET = withAngkorGateAuth<{ id: string }>(
   async (_request, { userId, params, hasPermission }) => {
     return NextResponse.json({
-      patientId: params.id,
+      staffId: params.id,
       requestedBy: userId,
-      canEdit: hasPermission("customer:write"),
+      canEdit: hasPermission("employee:write"),
     });
   },
   {
-    roles: ["DOCTOR", "ADMIN"],
-    permission: "customer:read",
+    roles: ["HR", "ADMIN"],
+    permission: "employee:read",
   }
 );
 ```
@@ -276,10 +291,10 @@ export const GET = withAngkorGateAuth<{ id: string }>(
 - `client.auth` — Login, MFA, Passkeys, Magic Link / OTP, Step-Up, Sessions, OAuth linking
 - `client.oidc` — `/oidc/sso-session`, `/oidc/interaction/:uid*`, `/admin/oidc/settings`
 - `client.apps` & `client.scopes` — OIDC client apps, dual-secret rotation, scopes
-- `client.users` & `client.rbac` — Users, invites, roles, permissions, `GRANT`/`REVOKE` overrides
-- `client.apiKeys` & `client.webhooks` — Scoped API keys, webhook deliveries & retries
+- `client.users` & `client.rbac` — Users Open API (`listUsers`, `getUser`, `createUser`, `inviteUser`, `updateUser`, `deleteUser`, `?fields=` projection, sessions) and RBAC roles, permissions, `GRANT`/`REVOKE` overrides
+- `client.apiKeys` & `client.webhooks` — Scoped API keys (`employees`, `users`), webhook deliveries & retries
 - `client.audit` & `client.system` — Audit logs, health, branding, runtime config, cache purge
-- `client.customers` & `client.employees` — CRM and Workforce directories (when enabled)
+- `client.employees` — HR & Workforce directory, schedules, attendance, and leave management (when enabled)
 
 ## Frequently Asked Questions
 

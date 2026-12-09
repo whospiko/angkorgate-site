@@ -4,9 +4,9 @@ description: Register an OIDC client in /apps, pick SPA/React, Confidential Web,
 order: 1
 ---
 
-Registering and connecting an external application to **AngkorGate** (`v0.0.3`) takes four steps: create a client application in **Console → Client Applications** (`/apps`), configure Redirect URIs / Web Origins / Scopes, wire your `.env` and `@angkorgate/*` SDK, and verify OIDC Discovery and secret rotation.
+Registering and connecting an external application to **AngkorGate** (`v0.1.0`) takes four steps: create a client application in **Console → Client Applications** (`/apps`), configure Redirect URIs / Web Origins / Scopes, wire your `.env` and `@angkorgate/*` SDK, and verify OIDC Discovery and secret rotation.
 
-@note{type="info" title="Clean v0.0.3 default clients"}
+@note{type="info" title="Clean v0.1.0 default clients"}
 On a clean boot, AngkorGate seeds **only** the first-party `angkorgate-console` client (`demo-app` is opt-in via `SEED_DEMO_APPS=true`, and `clinic-app` is no longer seeded). Always register a dedicated client in `/apps` for each external frontend or backend service.
 @end
 
@@ -24,7 +24,7 @@ Open **Console → Client Applications** (`/apps`), click **+ Register Client**,
 
 - **Local JWT Verification (`useJwks: true`)**: Backend APIs (Express, NestJS, Next.js Route Handlers) verify incoming `Authorization: Bearer <access_token>` headers locally against `/oidc/jwks` using `AngkorGateClient`—zero round-trips per request.
 - **OIDC M2M (`M2M Service` / `client_credentials`)**: Use when a backend service needs a short-lived RS256 OAuth access token from `POST /oidc/token` to call another OIDC-protected API.
-- **Scoped API Keys (`x-api-key: ag_live_...`)**: Issue in **Console → API Keys** (`/api-keys`) when an integration needs long-lived machine credentials scoped to specific resources (`customers`, `employees`), HTTP methods (`GET`, `POST`, `PATCH`, `DELETE`), rate limits, and field-level PII redaction. `@angkorgate/sdk`, `@angkorgate/express`, and `@angkorgate/nestjs` accept both `Authorization: Bearer <jwt>` and `x-api-key: ag_live_...`.
+- **Scoped API Keys (`x-api-key: ag_live_...`)**: Issue in **Console → API Keys** (`/api-keys`) when an integration needs long-lived machine credentials scoped to specific Open API resources (`employees`, `users`), HTTP methods (`GET`, `POST`, `PATCH`, `DELETE`), rate limits, and field-level PII redaction. `@angkorgate/sdk`, `@angkorgate/express`, and `@angkorgate/nestjs` accept both `Authorization: Bearer <jwt>` and `x-api-key: ag_live_...`.
 
 @note{type="warning" title="Keep browser SPAs and backend M2M clients separate"}
 Never embed a `client_secret` in browser JavaScript or reuse a browser `SPA / React` client ID for backend `client_credentials` calls. Register one `SPA / React` client for your frontend and a separate `M2M Service` client (or Scoped API Key) for each backend service.
@@ -47,7 +47,7 @@ Add every browser origin (scheme + host + port, no trailing slash, e.g. `http://
 ### Allowed OIDC Scopes
 Attach the scopes your application is permitted to request:
 - **Standard defaults**: `openid profile email roles offline_access`
-- **Optional scopes**: `permissions` (effective RBAC strings), `phone`, `erp:customer` (CRM claim), and `hr:employee` (HR summary claim)
+- **Optional scopes**: `permissions` (effective RBAC strings), `phone`, and `hr:employee` (HR summary claim)
 @end
 
 ## Step 3: Wire Environment Variables & SDK Code
@@ -266,6 +266,13 @@ const tokenSet = await m2mClient.getClientCredentialsToken({
 // 2. Verify incoming Bearer JWT or x-api-key (ag_live_ / ag_test_)
 const user = await m2mClient.verifyToken(incomingToken);
 
+// 3. Call Users & Employees Open APIs with x-api-key + sparse ?fields projection
+const directory = await m2mClient.listUsers(process.env.ANGKORGATE_API_KEY!, {
+  page: 1,
+  limit: 20,
+  fields: ["id", "email", "fullName", "roles", "isActive"],
+});
+
 // 3. Or initiate PKCE manually for custom runtimes
 const { url, transaction } = await buildAuthorizationUrl({
   baseUrl: "http://localhost:8080",
@@ -303,14 +310,14 @@ In the Client Inspector Sheet → **Credentials** tab, choose a grace window (`1
 ### When should I choose `SPA / React` vs `Confidential Web` vs `M2M Service`?
 Choose **`SPA / React`** for browser apps and Next.js `<AngkorGateProvider>` clients that cannot hold a secret (`isPublicClient: true`, PKCE `S256` enforced); choose **`Confidential Web`** for server-rendered backends that exchange authorization codes using a `client_secret`; and choose **`M2M Service`** for daemon workers or microservices using `client_credentials` without user login.
 
-### Why isn't `demo-app` seeded by default in `v0.0.3`?
+### Why isn't `demo-app` seeded by default since `v0.0.3`?
 Starting in `v0.0.3`, clean installations seed **only** the first-party `angkorgate-console` client (`clinic-app` was removed) to avoid leaving default test credentials or public callback URIs active. Start Core with `SEED_DEMO_APPS=true` in local dev if you want `demo-app` for `examples/*` or OIDC Debugger.
 
 ### What is the difference between Redirect URIs and Web Origins (CORS)?
 **Valid Redirect URIs** (`validRedirectUris`) whitelist the exact `/callback` URL where Core redirects with `?code=...` after login, whereas **Web Origins** (`webOrigins`) whitelist the browser origin (`scheme://host:port`) permitted by `clientBasedCORS` to make cross-origin `POST /oidc/token` PKCE requests from browser JavaScript.
 
 ### When should I use Scoped API Keys vs M2M `client_credentials`?
-Use **`M2M Service` (`client_credentials`)** when a service needs short-lived RS256 OAuth JWTs validated via `/oidc/jwks`. Use **Scoped API Keys (`x-api-key: ag_live_...`)** from `/api-keys` when you need long-lived machine credentials restricted to specific HTTP methods, resources (`customers`, `employees`), rate limits, and field-level PII redaction.
+Use **`M2M Service` (`client_credentials`)** when a service needs short-lived RS256 OAuth JWTs validated via `/oidc/jwks`. Use **Scoped API Keys (`x-api-key: ag_live_...`)** from `/api-keys` when you need long-lived machine credentials restricted to specific HTTP methods, Open API resources (`employees`, `users`), rate limits, and field-level PII redaction.
 
 ## Next Steps
 
