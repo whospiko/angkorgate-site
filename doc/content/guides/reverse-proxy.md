@@ -4,7 +4,11 @@ description: Deploy AngkorGate Core and Console behind a single HTTPS domain wit
 order: 3
 ---
 
-For production deployments, place **Nginx** in front of `angkorgate-core` and `angkorgate-console` under a single public origin (for example, `https://auth.example.com`). Both internal services—along with PostgreSQL and Redis—stay isolated inside a private Docker bridge network (`angkorgate-net`).
+For production deployments running separate `angkorgate-core` and `angkorgate-console` processes or containers, place **Nginx** in front of `angkorgate-core` and `angkorgate-console` under a single public origin (for example, `https://auth.example.com`). Both internal services—along with PostgreSQL and Redis—stay isolated inside a private Docker bridge network (`angkorgate-net`).
+
+@note{type="info" title="Using the unified Docker image (`ghcr.io/whospiko/angkorgate:latest`)?"}
+The unified GHCR image already runs an internal Nginx gateway on `:8080` that handles `/oidc/*`, `/api/*`, and Console `:4000` routing. If you are deploying the unified image on a single VPS, follow [VPS Hosting](/installation/vps-hosting/) to proxy a single `location /` block to `127.0.0.1:8080` with `TRUST_PROXY=3` (behind Cloudflare) or `TRUST_PROXY=2` (DNS-only).
+@end
 
 ## Unified Gateway Architecture
 

@@ -22,8 +22,12 @@
       link: /installation/environment-and-runtime/
     - label: Docker (start-dev & Production)
       link: /installation/docker-compose/
+    - label: VPS Hosting
+      link: /installation/vps-hosting/
     - label: Kubernetes Deployment
       link: /installation/kubernetes/
+    - label: Kubernetes on VPS (K3s + Traefik)
+      link: /installation/kubernetes-vps/
     - label: Keycloak Migration & Hardening
       link: /installation/production-and-migration/
 - label: Guides & Tutorials

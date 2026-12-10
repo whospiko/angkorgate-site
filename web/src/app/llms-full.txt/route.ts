@@ -87,6 +87,9 @@ export function GET() {
 - **Web Portal**: ${siteUrl}/
 - **Docs Hub**: ${siteUrl}/docs
 - **M-Press Docs**: ${DOCS_SITE_URL}
+- **VPS Hosting Guide (Docker + Nginx + Cloudflare)**: ${DOCS_SITE_URL}/installation/vps-hosting/
+- **Kubernetes on VPS (K3s + Traefik + Cloudflare)**: ${DOCS_SITE_URL}/installation/kubernetes-vps/
+- **Kubernetes Guide**: ${DOCS_SITE_URL}/installation/kubernetes/
 - **OAuth Client Types Guide**: ${DOCS_SITE_URL}/guides/oauth-client-types/
 - **Connect Your App Guide**: ${DOCS_SITE_URL}/guides/connect-your-app/
 - **Repository**: ${REPO_URL}
@@ -130,6 +133,19 @@ ${DOCKER_PROD_COMMANDS}
 \`\`\`env
 ${DOCKER_PROD_K8S_SNIPPET}
 \`\`\`
+
+### VPS Hosting (Docker + Nginx + Cloudflare Full Strict SSL)
+- **Guide**: [VPS Hosting Guide](${DOCS_SITE_URL}/installation/vps-hosting/)
+- **Architecture**: Single-node Ubuntu/Debian VPS running unified \`ghcr.io/whospiko/angkorgate:latest start\` bound to \`127.0.0.1:8080\` (internal Nginx -> Core \`:8081\` + Console \`:4000\`), UFW allowing \`22/tcp\`, \`80/tcp\`, \`443/tcp\`, host Nginx reverse proxy to \`http://127.0.0.1:8080\`, and Cloudflare Full (Strict) SSL / Origin CA (or Let's Encrypt) with persistent \`/data\` and \`/app/angkorgate-core/uploads\` volumes and \`/setup\` wizard onboarding.
+
+### Kubernetes on VPS (K3s + Traefik + Cloudflare DNS)
+- **Guide**: [Kubernetes on VPS (K3s + Traefik) Guide](${DOCS_SITE_URL}/installation/kubernetes-vps/)
+- **Architecture**: Single- or multi-VPS K3s cluster using built-in Traefik (\`forwardedHeaders.trustedIPs\`, \`Ingress\`/\`IngressRoute\`, \`cert-manager\` or Cloudflare Origin Cert Secret) routing to \`Service :8080\`, backed by PostgreSQL 16 + Redis 7, a dedicated \`angkorgate-migrate\` Job, and stateless \`Deployment\` pods (\`AG_SKIP_MIGRATIONS=true\`, shared \`OIDC_PRIVATE_KEY\` Secret).
+
+### Reverse Proxy Hop Counts (\`TRUST_PROXY\`)
+- \`TRUST_PROXY=1\`: Internal container Nginx only (direct container access or \`start-dev\`).
+- \`TRUST_PROXY=2\`: VPS Nginx + internal container Nginx, or K3s Traefik + internal container Nginx (direct DNS without Cloudflare proxy).
+- \`TRUST_PROXY=3\`: Cloudflare (Orange Cloud) + VPS Nginx or K3s Traefik + internal container Nginx.
 
 ---
 

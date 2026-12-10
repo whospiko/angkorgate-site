@@ -6,6 +6,10 @@ order: 5
 
 AngkorGate's unified container (`ghcr.io/whospiko/angkorgate:latest start`) can scale horizontally across multiple Kubernetes pods (`replicas >= 2`) without shared `ReadWriteMany` (`RWX`) volumes—provided you supply a shared OIDC signing key, enable Redis, and run PostgreSQL migrations in a dedicated `Job`.
 
+@note{type="info" title="Running Kubernetes on a bare-metal VPS?"}
+If you are deploying **K3s with built-in Traefik and ServiceLB** on a VPS (instead of Ingress-NGINX on a managed cluster), see [Kubernetes on VPS (K3s + Traefik)](/installation/kubernetes-vps/) for `HelmChartConfig` `forwardedHeaders`, Cloudflare Origin CA / `cert-manager` DNS-01 TLS, and `TRUST_PROXY=3`.
+@end
+
 ## Multi-Replica Architecture
 
 ```d2 title="Stateless Multi-Replica AngkorGate Kubernetes Topology"
@@ -231,3 +235,7 @@ spec:
 @note{type="tip" title="Why proxy-buffer-size: 16k matters"}
 OpenID Connect authorization redirects, Next.js RSC responses, and session cookies can exceed the default 4 KB Nginx Ingress header buffer. Setting `nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"` prevents `502 Bad Gateway` errors during `/oidc/auth` and `/login` callbacks.
 @end
+
+## Next Steps
+
+@linkcard{title="Kubernetes on VPS (K3s + Traefik)" href="/installation/kubernetes-vps/" description="Deploy AngkorGate on a VPS with K3s, Traefik HelmChartConfig, Cloudflare Full (Strict) TLS, and PostgreSQL PVC."}

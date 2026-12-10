@@ -124,7 +124,7 @@ Understand the monorepo topology, OIDC protocol engine, refresh token reuse dete
 ---
 
 [Installation & Configuration](/installation/core-and-console/)
-Configure Core and Console `.env` variables, database modes, WebAuthn origins, white-label CMS branding, and Docker Compose.
+Configure Core and Console `.env` variables, Docker `start` / `start-dev`, [VPS Hosting](/installation/vps-hosting/), and [Kubernetes on VPS (K3s + Traefik)](/installation/kubernetes-vps/).
 
 ---
 

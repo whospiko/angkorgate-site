@@ -136,7 +136,7 @@ On first boot without `/data/config.json` or `DB_HOST`, `start` auto-generates `
 
 ### Front `127.0.0.1:8080` with an HTTPS Reverse Proxy
 
-Terminate TLS in front of `127.0.0.1:8080` using **Nginx**, **Caddy**, or **Cloudflare Full (Strict)** SSL. Ensure your proxy forwards `X-Forwarded-Proto`, `X-Forwarded-Host`, `X-Forwarded-For`, sets `proxy_buffering off` for OIDC authorization redirects, and set `-e TRUST_PROXY=2` when adding an external proxy hop in front of the container's Nginx gateway.
+Terminate TLS in front of `127.0.0.1:8080` using **Nginx**, **Caddy**, or **Cloudflare Full (Strict)** SSL. Ensure your proxy forwards `X-Forwarded-Proto`, `X-Forwarded-Host`, `X-Forwarded-For`, sets `proxy_buffering off` for OIDC authorization redirects, and set `-e TRUST_PROXY=2` (for direct Host Nginx) or `-e TRUST_PROXY=3` (behind Cloudflare Proxy + Host Nginx) so Core resolves real client IPs accurately. See the [VPS Hosting](/installation/vps-hosting/) guide for a complete UFW + Host Nginx + Cloudflare setup.
 
 ### Complete `/setup` Database, Cache, URL & Admin Onboarding
 
@@ -186,7 +186,8 @@ Use `--pull always` (or `docker pull ghcr.io/whospiko/angkorgate:latest` / Compo
 ### Are Passkeys and Magic Link / OTP enabled by default on a fresh boot?
 No. Both `WEBAUTHN_ENABLED` and `PASSWORDLESS_*_ENABLED` default to `false` on a fresh `v0.2.0` boot in `start-dev` and `start` modes. Enable them live from **Settings → Environment** (`/settings/environment`) after configuring your domain, `WEBAUTHN_RP_ID`, and SMTP/SMS transport.
 
-## Next Steps: Edge TLS & Kubernetes
+## Next Steps: VPS, Edge TLS & Kubernetes
 
+@linkcard{title="VPS Hosting (Ubuntu/Debian + Nginx + Cloudflare)" href="/installation/vps-hosting/" description="Deploy the unified Docker image on a VPS behind UFW, Host Nginx on 127.0.0.1:8080, and Cloudflare Full (Strict) SSL."}
 @linkcard{title="Kubernetes Multi-Replica Deployment Guide" href="/installation/kubernetes/" description="Scale AngkorGate horizontally across stateless pods with OIDC_PRIVATE_KEY secrets, migration Jobs, and Redis."}
-@linkcard{title="Nginx & Cloudflare Reverse Proxy Guide" href="/guides/reverse-proxy/" description="Terminate HTTPS in front of AngkorGate with Cloudflare Full (Strict) SSL and X-Forwarded-* headers."}
+@linkcard{title="Nginx & Cloudflare Reverse Proxy Guide" href="/guides/reverse-proxy/" description="Terminate HTTPS in front of split-container Core and Console builds with Cloudflare Full (Strict) SSL."}

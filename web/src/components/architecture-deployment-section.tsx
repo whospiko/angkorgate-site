@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Container,
   Database,
+  ExternalLink,
   ServerCog,
   ShieldAlert,
   SlidersHorizontal,
@@ -24,6 +25,14 @@ import {
   DOCKER_PROD_K8S_SNIPPET,
   DOCKER_QUICKSTART_COMMANDS,
 } from "@/lib/angkorgate-data";
+import { DOCS_SITE_URL } from "@/lib/site-config";
+
+const MPRESS_DOCS_URL = (
+  process.env.NEXT_PUBLIC_DOCS_URL ||
+  (process.env.NODE_ENV === "production"
+    ? DOCS_SITE_URL
+    : "http://localhost:4173")
+).replace(/\/+$/, "");
 
 const PROD_STEPS = [
   {
@@ -70,7 +79,9 @@ const PROD_STEPS = [
         4. Front <code className="font-mono text-foreground">127.0.0.1:8080</code> with Nginx / Caddy / Traefik + Cloudflare Full (Strict) TLS forwarding{" "}
         <code className="font-mono text-foreground">X-Forwarded-Proto</code>,{" "}
         <code className="font-mono text-foreground">X-Forwarded-Host</code>, and{" "}
-        <code className="font-mono text-foreground">proxy_buffering off</code>.
+        <code className="font-mono text-foreground">proxy_buffering off</code> (
+        <code className="font-mono text-foreground">TRUST_PROXY=2</code> for VPS Nginx / Traefik,{" "}
+        <code className="font-mono text-foreground">TRUST_PROXY=3</code> behind Cloudflare Orange Cloud).
       </>
     ),
   },
@@ -160,7 +171,25 @@ export function ArchitectureDeploymentSection() {
                 <p className="text-xs text-muted-foreground">
                   Switch between local dev, production Docker (
                   <code className="font-mono text-foreground">start</code>), and
-                  stateless Kubernetes.
+                  stateless Kubernetes — or follow the full{" "}
+                  <a
+                    href={`${MPRESS_DOCS_URL}/installation/vps-hosting/`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-medium text-primary hover:underline"
+                  >
+                    VPS Hosting
+                  </a>{" "}
+                  and{" "}
+                  <a
+                    href={`${MPRESS_DOCS_URL}/installation/kubernetes-vps/`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-medium text-primary hover:underline"
+                  >
+                    K3s + Traefik
+                  </a>{" "}
+                  guides.
                 </p>
               </div>
               <div className="overflow-x-auto pb-1">
@@ -339,7 +368,21 @@ export function ArchitectureDeploymentSection() {
                 Set <code className="font-mono text-foreground">AG_SKIP_MIGRATIONS=true</code>{" "}
                 after a dedicated K8s migration Job, with{" "}
                 <code className="font-mono text-foreground">/system/setup-status</code>{" "}
-                readiness probes.
+                readiness probes and{" "}
+                <code className="font-mono text-foreground">TRUST_PROXY=2</code>{" "}
+                (K3s Traefik) or{" "}
+                <code className="font-mono text-foreground">3</code> (behind Cloudflare).
+              </p>
+              <p className="pt-1">
+                <a
+                  href={`${MPRESS_DOCS_URL}/installation/kubernetes-vps/`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+                >
+                  Kubernetes on VPS (K3s + Traefik) Guide
+                  <ExternalLink className="size-3" />
+                </a>
               </p>
             </CardContent>
           </Card>
@@ -363,8 +406,21 @@ export function ArchitectureDeploymentSection() {
               </p>
               <p>
                 Set <code className="font-mono text-foreground">TRUST_PROXY=2</code>{" "}
-                and <code className="font-mono text-foreground">COOKIE_SECURE=true</code>{" "}
-                in production.
+                (VPS Nginx / Traefik) or{" "}
+                <code className="font-mono text-foreground">TRUST_PROXY=3</code>{" "}
+                (behind Cloudflare Orange Cloud) and{" "}
+                <code className="font-mono text-foreground">COOKIE_SECURE=true</code>.
+              </p>
+              <p className="pt-1">
+                <a
+                  href={`${MPRESS_DOCS_URL}/installation/vps-hosting/`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+                >
+                  VPS Hosting Guide (Docker + Nginx + Cloudflare)
+                  <ExternalLink className="size-3" />
+                </a>
               </p>
             </CardContent>
           </Card>

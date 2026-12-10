@@ -252,6 +252,24 @@ export default function DocsHubPage() {
                     <ExternalLink className="size-3.5" />
                   </a>
                   <a
+                    href={`${MPRESS_DOCS_URL.replace(/\/+$/, "")}/installation/vps-hosting/`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-[4px] border border-border bg-background px-3 text-xs font-medium text-primary transition-colors hover:bg-accent"
+                  >
+                    VPS Hosting: Docker + Nginx + Cloudflare
+                    <ExternalLink className="size-3" />
+                  </a>
+                  <a
+                    href={`${MPRESS_DOCS_URL.replace(/\/+$/, "")}/installation/kubernetes-vps/`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-[4px] border border-border bg-background px-3 text-xs font-medium text-primary transition-colors hover:bg-accent"
+                  >
+                    Kubernetes on VPS: K3s + Traefik + Cloudflare
+                    <ExternalLink className="size-3" />
+                  </a>
+                  <a
                     href={`${MPRESS_DOCS_URL.replace(/\/+$/, "")}/installation/kubernetes/`}
                     target="_blank"
                     rel="noreferrer"
@@ -691,19 +709,47 @@ export default function DocsHubPage() {
 
             {/* Environment Variables & Deployment */}
             <div id="deployment" className="scroll-mt-24 space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-2xl font-normal tracking-tight">
-                  4. Docker Production (start), Kubernetes &amp; Environment
-                </h2>
-                <a
-                  href={`${MPRESS_DOCS_URL.replace(/\/+$/, "")}/installation/kubernetes/`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-[4px] border border-border bg-background px-3 py-1.5 text-xs font-medium text-primary hover:bg-accent"
-                >
-                  Full Kubernetes Guide
-                  <ExternalLink className="size-3.5" />
-                </a>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="space-y-1">
+                  <h2 className="text-2xl font-normal tracking-tight">
+                    4. Docker Production (start), Kubernetes &amp; Environment
+                  </h2>
+                  <p className="text-sm text-muted-foreground">
+                    Unified image runs internal Nginx on <code className="font-mono text-foreground">:8080</code>. Set{" "}
+                    <code className="font-mono text-foreground">TRUST_PROXY=1</code> (internal Nginx only),{" "}
+                    <code className="font-mono text-foreground">TRUST_PROXY=2</code> (VPS Nginx or K3s Traefik), or{" "}
+                    <code className="font-mono text-foreground">TRUST_PROXY=3</code> (behind Cloudflare Orange Cloud).
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <a
+                    href={`${MPRESS_DOCS_URL.replace(/\/+$/, "")}/installation/vps-hosting/`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-[4px] border border-primary/30 bg-accent px-3 py-1.5 text-xs font-medium text-primary hover:bg-accent/80"
+                  >
+                    VPS Hosting: Docker + Nginx + Cloudflare
+                    <ExternalLink className="size-3.5" />
+                  </a>
+                  <a
+                    href={`${MPRESS_DOCS_URL.replace(/\/+$/, "")}/installation/kubernetes-vps/`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-[4px] border border-primary/30 bg-accent px-3 py-1.5 text-xs font-medium text-primary hover:bg-accent/80"
+                  >
+                    Kubernetes on VPS: K3s + Traefik + Cloudflare
+                    <ExternalLink className="size-3.5" />
+                  </a>
+                  <a
+                    href={`${MPRESS_DOCS_URL.replace(/\/+$/, "")}/installation/kubernetes/`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-[4px] border border-border bg-background px-3 py-1.5 text-xs font-medium text-primary hover:bg-accent"
+                  >
+                    Full Kubernetes Guide
+                    <ExternalLink className="size-3.5" />
+                  </a>
+                </div>
               </div>
 
               <div className="overflow-hidden rounded-[8px] border border-border bg-background">
