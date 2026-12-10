@@ -86,19 +86,20 @@ npm run setup
 npm run dev`;
 
 export const DOCKER_QUICKSTART_COMMANDS = `# Pull & boot Core + Console + Nginx + SQLite on http://127.0.0.1:8080 (no build needed)
-docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/whospiko/angkorgate:latest start-dev`;
+docker run --rm --pull always -p 127.0.0.1:8080:8080 ghcr.io/whospiko/angkorgate:latest start-dev`;
 
 export const DOCKER_PERSISTENT_COMMANDS = `docker run -d --name angkorgate \\
+  --pull always \\
   -p 127.0.0.1:8080:8080 \\
   -v angkorgate_data:/data \\
   -e AG_BOOTSTRAP_ADMIN_EMAIL=admin@example.com \\
   -e AG_BOOTSTRAP_ADMIN_PASSWORD=SuperSecretPassword123 \\
   ghcr.io/whospiko/angkorgate:latest start-dev --hostname=http://localhost:8080`;
 
-export const DOCKER_PROD_COMMANDS = `# 1. Zero-env production launch (persists .angkorgate-secrets.env & config.json in /data)
+export const DOCKER_PROD_COMMANDS = `# 1. Zero-env production launch (--pull always avoids stale :latest cache; persists secrets & config.json in /data)
 docker network create angkorgate-net
 
-docker run -d --name angkorgate --network angkorgate-net --restart unless-stopped -p 127.0.0.1:8080:8080 -v angkorgate_data:/data ghcr.io/whospiko/angkorgate:latest start
+docker run -d --name angkorgate --pull always --network angkorgate-net --restart unless-stopped -p 127.0.0.1:8080:8080 -v angkorgate_data:/data ghcr.io/whospiko/angkorgate:latest start
 
 # 2. Complete setup in your browser at http://127.0.0.1:8080/setup (or https://auth.yourdomain.com/setup):
 #    • Database Settings: PostgreSQL or SQLite + live Test Connection
@@ -858,7 +859,7 @@ export const ANGKORGATE_FAQS: FaqItem[] = [
   },
   {
     q: "Can I start with zero-config SQLite and scale to PostgreSQL and Redis in production?",
-    a: "Yes. Running docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/whospiko/angkorgate:latest start-dev (or npm run dev) boots Core, Console, and SQLite with automatic in-memory fallback. In v0.2.0, production start also boots with zero environment variables: mount -v angkorgate_data:/data and complete Database (PostgreSQL or SQLite), Redis, Server URL, and Admin setup in the /setup wizard (persisted to /data/config.json and .angkorgate-secrets.env), or supply explicit env overrides for CI/CD.",
+    a: "Yes. Running docker run --rm --pull always -p 127.0.0.1:8080:8080 ghcr.io/whospiko/angkorgate:latest start-dev (or npm run dev) boots Core, Console, and SQLite with automatic in-memory fallback. In v0.2.0+, production start also boots with zero environment variables: mount -v angkorgate_data:/data and complete Database (PostgreSQL or SQLite), Redis, Server URL, and Admin setup in the /setup wizard (persisted to /data/config.json and .angkorgate-secrets.env), or supply explicit env overrides for CI/CD (use --pull always or Compose pull_policy: always with :latest to avoid stale image caches).",
   },
   {
     q: "Are Passkeys and Magic Link / OTP enabled by default on fresh boot?",

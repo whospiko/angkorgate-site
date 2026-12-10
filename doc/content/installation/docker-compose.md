@@ -12,13 +12,13 @@ Run AngkorGate locally with one command—just like Keycloak's `start-dev`—wit
 
 @terminal{title="Pull & run AngkorGate in Docker start-dev mode" frame="macos" prompt="$" comment="#"}
 # Pull & boot Core + Console + SQLite + Nginx on http://127.0.0.1:8080
-$ docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/whospiko/angkorgate:latest start-dev
+$ docker run --rm --pull always -p 127.0.0.1:8080:8080 ghcr.io/whospiko/angkorgate:latest start-dev
 
 # Optional: build from source locally instead of pulling GHCR
 # docker build -t angkorgate:latest .
 @end
 
-> Pin to the current release tag for reproducible deployments: `ghcr.io/whospiko/angkorgate:0.2.1`
+> Pin to the current release tag for reproducible deployments: `ghcr.io/whospiko/angkorgate:0.2.1` (or keep `--pull always` / Docker Compose `pull_policy: always` with `:latest` so stale local caches never run old builds).
 
 ### Persisting `/data` & Customizing Bootstrap Admin
 
@@ -26,6 +26,7 @@ Mount `/data` to retain `/data/angkorgate.sqlite`, auto-generated secrets (`/dat
 
 @terminal{title="Run persistent start-dev with custom bootstrap admin" frame="macos" prompt="$" comment="#"}
 $ docker run -d --name angkorgate \
+  --pull always \
   -p 127.0.0.1:8080:8080 \
   -v angkorgate_data:/data \
   -e AG_BOOTSTRAP_ADMIN_EMAIL=admin@example.com \
@@ -87,6 +88,7 @@ Mount `/data` (persists `.angkorgate-secrets.env`, `config.json`, `oidc-keys/pri
 
 @terminal{title="Step 2: Start production container in Setup Mode" frame="macos" prompt="$" comment="#"}
 $ docker run -d --name angkorgate \
+  --pull always \
   --network angkorgate-net \
   --restart unless-stopped \
   -p 127.0.0.1:8080:8080 \
@@ -104,6 +106,7 @@ $ JWT_REFRESH_SECRET=$(openssl rand -hex 32)
 $ MFA_ENCRYPTION_KEY=$(openssl rand -hex 32)
 
 $ docker run -d --name angkorgate \
+  --pull always \
   --network angkorgate-net \
   --restart unless-stopped \
   -p 127.0.0.1:8080:8080 \
@@ -177,8 +180,8 @@ $ npm run start
 ### What is the difference between Docker `start-dev` and `start` mode?
 `start-dev` boots an all-in-one development container backed by SQLite (`/data/angkorgate.sqlite`), auto-generated secrets, `CREATE_DEV_ADMIN=true` (seeded `admin1234` dev accounts), and `COOKIE_SECURE=false` for local HTTP testing. `start` enforces `NODE_ENV=production` and `CREATE_DEV_ADMIN=false`: when launched with zero environment variables it persists secrets in `/data/.angkorgate-secrets.env` and boots into the `/setup` web wizard (saving encrypted settings in `/data/config.json` and auto-detecting `COOKIE_SECURE` from `Server Base URL`), while still honoring explicit `DB_*`, `REDIS_*`, and `JWT_*` env overrides when provided.
 
-### How do I reset `/data` cleanly after an image upgrade?
-In local `start-dev` testing, stop the container and remove its named volume (`docker rm -f angkorgate && docker volume rm angkorgate_data`) before starting the new image so SQLite, `/data/.angkorgate-dev-secrets.env`, and `/data/oidc-keys` are re-initialized cleanly. In production `start` mode, keep `angkorgate_data`, `angkorgate_uploads`, and PostgreSQL volumes intact so `/data/config.json`, `/data/.angkorgate-secrets.env`, and `/data/oidc-keys` survive upgrades; `entrypoint.sh` runs pending PostgreSQL migrations automatically on boot.
+### How do I reset `/data` or refresh `:latest` cleanly after an image upgrade?
+Use `--pull always` (or `docker pull ghcr.io/whospiko/angkorgate:latest` / Compose `pull_policy: always`) before recreating containers so Docker does not keep running a previously cached `:latest` image. In local `start-dev` testing, stop the container and remove its named volume (`docker rm -f angkorgate && docker volume rm angkorgate_data`) before starting the new image so SQLite, `/data/.angkorgate-dev-secrets.env`, and `/data/oidc-keys` are re-initialized cleanly. In production `start` mode, keep `angkorgate_data`, `angkorgate_uploads`, and PostgreSQL volumes intact so `/data/config.json`, `/data/.angkorgate-secrets.env`, and `/data/oidc-keys` survive upgrades; `entrypoint.sh` runs pending PostgreSQL migrations automatically on boot.
 
 ### Are Passkeys and Magic Link / OTP enabled by default on a fresh boot?
 No. Both `WEBAUTHN_ENABLED` and `PASSWORDLESS_*_ENABLED` default to `false` on a fresh `v0.2.0` boot in `start-dev` and `start` modes. Enable them live from **Settings → Environment** (`/settings/environment`) after configuring your domain, `WEBAUTHN_RP_ID`, and SMTP/SMS transport.

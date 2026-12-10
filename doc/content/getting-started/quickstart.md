@@ -23,7 +23,7 @@ Choose **Single-Command Docker (`start-dev`)** for instant SQLite dev on `http:/
 Pull the prebuilt multi-arch image (`linux/amd64` and `linux/arm64`) from GitHub Container Registry and boot Core, Console, SQLite, and Nginx on port `8080`:
 
 @terminal{title="Pull & run single-command start-dev" frame="macos" prompt="$" comment="#"}
-$ docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/whospiko/angkorgate:latest start-dev
+$ docker run --rm --pull always -p 127.0.0.1:8080:8080 ghcr.io/whospiko/angkorgate:latest start-dev
 @end
 
 ### Optional: persist `/data` & customize bootstrap admin
@@ -32,6 +32,7 @@ Mount `/data` to persist `/data/angkorgate.sqlite`, auto-generated secrets, and 
 
 @terminal{title="Persistent Docker start-dev" frame="macos" prompt="$" comment="#"}
 $ docker run -d --name angkorgate \
+  --pull always \
   -p 127.0.0.1:8080:8080 \
   -v angkorgate_data:/data \
   -e AG_BOOTSTRAP_ADMIN_EMAIL=admin@example.com \
@@ -57,6 +58,7 @@ Boot the production container with only a persistent `/data` volume—no manual 
 
 @terminal{title="Start AngkorGate production container in Setup Mode" frame="macos" prompt="$" comment="#"}
 $ docker run -d --name angkorgate \
+  --pull always \
   --network angkorgate-net \
   --restart unless-stopped \
   -p 127.0.0.1:8080:8080 \

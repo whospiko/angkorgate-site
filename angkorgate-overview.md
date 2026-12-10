@@ -370,7 +370,7 @@ All 5 packages build dual ESM + CJS + `.d.ts` bundles via `tsup` (`npm run build
   - Prebuilt multi-arch GHCR image: `ghcr.io/whospiko/angkorgate:latest` (or build locally with `docker build -t angkorgate:latest .`)
   - **Dev Mode (`start-dev`, default)**:
     ```bash
-    docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/whospiko/angkorgate:latest start-dev
+    docker run --rm --pull always -p 127.0.0.1:8080:8080 ghcr.io/whospiko/angkorgate:latest start-dev
     ```
     Auto-generates and persists `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `MFA_ENCRYPTION_KEY` in `/data/.angkorgate-dev-secrets.env`, symlinks `/app/angkorgate-core/oidc-keys` → `/data/oidc-keys`, sets `DB_TYPE=sqlite`, `DB_SQLITE_DATABASE=/data/angkorgate.sqlite`, `REDIS_ENABLED=false`, `CREATE_DEV_ADMIN=true`, `COOKIE_SECURE=false` (unless `--hostname=https://...`), `TRUST_PROXY=1`, and supports `AG_BOOTSTRAP_ADMIN_EMAIL` / `AG_BOOTSTRAP_ADMIN_PASSWORD` (default `admin@angkorgate.local` / `admin1234`), `--hostname=<url>` (or `AG_PUBLIC_URL`), and `--http-port=<port>`.
   - **Production Mode (`start` — Zero-Env Capable + Optional Explicit Overrides)**:
@@ -395,7 +395,7 @@ In `start` mode (`docker/entrypoint.sh`), `CREATE_DEV_ADMIN` is `false` (no seed
    ```
 2. **Launch `ghcr.io/whospiko/angkorgate:latest start` with zero env vars** (or pass explicit `DB_*`, `REDIS_*`, `JWT_*`, `MFA_ENCRYPTION_KEY`, `TRUST_PROXY=2`, `COOKIE_SECURE=true`, `--hostname=https://auth.yourdomain.com` overrides):
    ```bash
-   docker run -d --name angkorgate --network angkorgate-net --restart unless-stopped \
+   docker run -d --name angkorgate --pull always --network angkorgate-net --restart unless-stopped \
      -p 127.0.0.1:8080:8080 \
      -v angkorgate_data:/data \
      -v angkorgate_uploads:/app/angkorgate-core/uploads \

@@ -34,7 +34,8 @@ const PROD_STEPS = [
         <code className="font-mono text-foreground">
           ghcr.io/whospiko/angkorgate:latest start
         </code>{" "}
-        with zero env vars on <code className="font-mono text-foreground">127.0.0.1:8080:8080</code> and{" "}
+        (<code className="font-mono text-foreground">--pull always</code>) with zero env vars on{" "}
+        <code className="font-mono text-foreground">127.0.0.1:8080:8080</code> and{" "}
         <code className="font-mono text-foreground">-v angkorgate_data:/data</code> (auto-persists{" "}
         <code className="font-mono text-foreground">.angkorgate-secrets.env</code> &amp;{" "}
         <code className="font-mono text-foreground">config.json</code>).
