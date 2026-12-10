@@ -38,7 +38,12 @@ export interface ConnectStepItem {
 
 export interface FlowPresetItem {
   name: string;
+  clientKind: string;
   useCase: string;
+  whenToUse: string;
+  howItWorks: string;
+  endpointSummary: string;
+  sdkSummary: string;
   confidentialClient: boolean;
   authorizationCode: boolean;
   directAccessGrants: boolean;
@@ -433,9 +438,9 @@ export const CONNECT_APP_STEPS: ConnectStepItem[] = [
   {
     step: "01",
     title: "Register Client & Pick Preset",
-    summary: "Console /apps → + Create Client",
+    summary: "Console /apps → Section 3",
     detail:
-      "Choose SPA / React (Public PKCE), Confidential Web (BFF + secret), or M2M Service (client_credentials).",
+      "Create a client in Console /apps, then apply a preset in client settings: SPA / React (Public + PKCE), Confidential Web (SSR/BFF + client_secret + PKCE), or M2M Service (client_credentials).",
   },
   {
     step: "02",
@@ -453,17 +458,24 @@ export const CONNECT_APP_STEPS: ConnectStepItem[] = [
   },
   {
     step: "04",
-    title: "Verify via Discovery & JWKS",
+    title: "Verify via Discovery, JWKS & /oidc/me",
     summary: "RS256 & endpoint health",
     detail:
-      "Check /oidc/.well-known/openid-configuration and /oidc/jwks, then test login or M2M token exchange.",
+      "Check /oidc/.well-known/openid-configuration, /oidc/jwks, and UserInfo at /oidc/me, then test login or M2M client_credentials exchange.",
   },
 ];
 
 export const OAUTH_FLOW_PRESETS: FlowPresetItem[] = [
   {
     name: "SPA / React",
+    clientKind: "Public Client + PKCE (S256)",
     useCase: "Browser SPAs, Vite React, Next.js <AngkorGateProvider>",
+    whenToUse:
+      "Use for browser-only SPAs (React, Vite, Vue) and client-side Next.js <AngkorGateProvider> apps where a client_secret cannot be kept private.",
+    howItWorks:
+      "Redirects users to GET /oidc/auth with PKCE (S256), exchanges the code at POST /oidc/token with client_id + code_verifier (token_endpoint_auth_method: none), and loads user claims from GET /oidc/me.",
+    endpointSummary: "GET /oidc/auth -> POST /oidc/token (none + PKCE) -> GET /oidc/me",
+    sdkSummary: "@angkorgate/react or @angkorgate/nextjs (<AngkorGateProvider> + <OidcCallback />)",
     confidentialClient: false,
     authorizationCode: true,
     directAccessGrants: false,
@@ -473,7 +485,14 @@ export const OAUTH_FLOW_PRESETS: FlowPresetItem[] = [
   },
   {
     name: "Confidential Web",
+    clientKind: "Confidential + Secret + PKCE (S256)",
     useCase: "Server-side web apps & BFF token exchanges",
+    whenToUse:
+      "Use for server-rendered web apps and Backend-for-Frontend (BFF) servers (Next.js server, Express, NestJS) that store client_secret safely on the server.",
+    howItWorks:
+      "Redirects users to GET /oidc/auth with PKCE (S256), exchanges the authorization code server-side at POST /oidc/token using HTTP Basic auth (client_secret_basic) + code_verifier, and reads UserInfo from GET /oidc/me.",
+    endpointSummary: "GET /oidc/auth -> POST /oidc/token (Basic + PKCE) -> GET /oidc/me",
+    sdkSummary: "@angkorgate/sdk (buildAuthorizationUrl + exchangeAuthorizationCode with clientSecret)",
     confidentialClient: true,
     authorizationCode: true,
     directAccessGrants: false,
@@ -483,7 +502,14 @@ export const OAUTH_FLOW_PRESETS: FlowPresetItem[] = [
   },
   {
     name: "M2M Service",
+    clientKind: "Confidential + Client Credentials",
     useCase: "Backend microservices using client_credentials",
+    whenToUse:
+      "Use for headless backend services, cron jobs, and microservice-to-microservice APIs authenticating without a human user session.",
+    howItWorks:
+      "Calls POST /oidc/token directly with HTTP Basic auth (clientId:clientSecret) and grant_type=client_credentials (no browser redirect or PKCE). APIs verify the RS256 JWT via GET /oidc/jwks or POST /oidc/introspect.",
+    endpointSummary: "POST /oidc/token (Basic + grant_type=client_credentials) -> /oidc/jwks",
+    sdkSummary: "@angkorgate/sdk (client.getClientCredentialsToken) or @angkorgate/nestjs (AngkorGateService.resolveServiceCredential)",
     confidentialClient: true,
     authorizationCode: false,
     directAccessGrants: false,
@@ -492,6 +518,24 @@ export const OAUTH_FLOW_PRESETS: FlowPresetItem[] = [
     credentials: "clientId + clientSecret (Basic auth)",
   },
 ];
+
+export const OAUTH_ENDPOINT_NOTES = [
+  {
+    label: "UserInfo Endpoint",
+    endpoint: "ALL /oidc/me",
+    note: "AngkorGate serves OIDC UserInfo at /oidc/me (not /oidc/userinfo).",
+  },
+  {
+    label: "M2M Client Credentials",
+    endpoint: "POST /oidc/token",
+    note: "Send HTTP Basic auth (-u \"<clientId>:<clientSecret>\") with grant_type=client_credentials; verify RS256 tokens locally via /oidc/jwks (useJwks: true) or /oidc/introspect.",
+  },
+  {
+    label: "Direct Login vs Password Grant",
+    endpoint: "POST /auth/login",
+    note: "oidc-provider v9 does not expose grant_type=password on /oidc/token. Direct email/password sign-in uses Core POST /auth/login (client.login({ email, password })). Keep Direct Access Grants OFF for OIDC clients.",
+  },
+] as const;
 
 export const NEXTJS_APP_ENV_SNIPPET = `NEXT_PUBLIC_ANGKORGATE_URL=http://localhost:8080
 NEXT_PUBLIC_ANGKORGATE_CONSOLE_URL=http://localhost:4000
@@ -826,7 +870,7 @@ export const ANGKORGATE_FAQS: FaqItem[] = [
   },
   {
     q: "When should I choose SPA / React vs Confidential Web vs M2M Service presets?",
-    a: "Choose SPA / React (Confidential Client: OFF, Authorization Code: ON, Enforce PKCE S256: ON) for browser SPAs and Next.js <AngkorGateProvider> without a client secret; Confidential Web (Confidential Client: ON, Authorization Code: ON, Enforce PKCE S256: ON) for server-side BFF token exchange with client_secret; and M2M Service (Confidential Client: ON, Authorization Code: OFF, Service Accounts M2M: ON) for backend client_credentials services.",
+    a: "Choose SPA / React (Confidential Client: OFF, Authorization Code: ON, Enforce PKCE S256: ON) for browser SPAs and client-side <AngkorGateProvider> that cannot protect a client_secret (uses token_endpoint_auth_method: none and /oidc/me for UserInfo); Confidential Web (Confidential Client: ON, Authorization Code: ON, Enforce PKCE S256: ON) for SSR/BFF servers exchanging codes via HTTP Basic auth with client_secret and reading /oidc/me; and M2M Service (Confidential Client: ON, Authorization Code: OFF, Service Accounts M2M: ON, Enforce PKCE S256: OFF) for backend workers calling POST /oidc/token with grant_type=client_credentials. For direct email/password auth against Core, use POST /auth/login rather than OIDC grant_type=password.",
   },
   {
     q: "What is the difference between M2M client_credentials and Scoped API Keys (ag_live_)?",

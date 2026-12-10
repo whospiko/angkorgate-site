@@ -6,6 +6,10 @@ order: 2
 
 The `examples/` directory contains five complete reference applications comparing pure `fetch` OIDC PKCE integrations against drop-in SDK integrations.
 
+@note{type="tip" title="Public SPA vs Confidential Web vs M2M"}
+Not sure whether your app needs a public `SPA / React` client, a `Confidential Web` BFF client, or an `M2M Service` client? Check [Client Types & OAuth 2.0 Flows](/guides/oauth-client-types/) before registering your app.
+@end
+
 ## Reference Applications (`examples/*`)
 
 | Example | Stack | Auth Integration | Default Ports |
@@ -108,3 +112,7 @@ $ curl -s "http://localhost:8080/rbac/roles" \
 @note{type="info" title="TransformInterceptor response envelope"}
 Core API endpoints (`/auth/login`, `/rbac/roles`, etc.) return `{ success: true, statusCode: 200, data: ... }` via `TransformInterceptor`, whereas standard `/oidc/*` endpoints follow the OpenID Connect JSON wire format directly.
 @end
+
+## Related Guides
+
+@linkcard{title="Client Types & OAuth 2.0 Flows" href="/guides/oauth-client-types/" description="Quick-reference guide comparing SPA / React, Confidential Web, and M2M Service presets, SDK snippets, and common mistakes."}

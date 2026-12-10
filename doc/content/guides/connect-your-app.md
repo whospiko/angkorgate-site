@@ -20,6 +20,10 @@ Open **Console → Client Applications** (`/apps`), click **+ Register Client**,
 | **`Confidential Web`** | **ON** (`isPublicClient: false`) | **ON** | OFF | OFF | **ON** | Server-side BFF / SSR web apps exchanging `code` with `client_secret` on the backend |
 | **`M2M Service`** | **ON** (`isPublicClient: false`) | OFF | OFF | **ON** | OFF | Backend workers, cron jobs, & microservices authenticating via `client_credentials` |
 
+@note{type="tip" title="Not sure which client type to pick?"}
+See [Client Types & OAuth 2.0 Flows: SPA vs Confidential vs M2M](/guides/oauth-client-types/) for a full decision matrix, all 5 Console flow toggles explained (including `/auth/login` vs `grant_type=password`), copy-paste `@angkorgate/*` snippets, and a troubleshooting cheat sheet.
+@end
+
 ### M2M `client_credentials` vs Scoped API Keys vs JWKS
 
 - **Local JWT Verification (`useJwks: true`)**: Backend APIs (Express, NestJS, Next.js Route Handlers) verify incoming `Authorization: Bearer <access_token>` headers locally against `/oidc/jwks` using `AngkorGateClient`—zero round-trips per request.
@@ -294,9 +298,11 @@ When running the unified AngkorGate container (`start-dev` or `start --hostname=
 Confirm Core publishes your issuer metadata and RS256 signing keys before testing login:
 
 @terminal{title="Verify OIDC Discovery & JWKS" frame="macos" prompt="$" comment="#"}
-$ curl -s http://localhost:8080/.well-known/openid-configuration | jq '{issuer, authorization_endpoint, token_endpoint, jwks_uri}'
+$ curl -sL http://localhost:8080/.well-known/openid-configuration | jq '{issuer, authorization_endpoint, token_endpoint, userinfo_endpoint, jwks_uri}'
 $ curl -s http://localhost:8080/oidc/jwks | jq '.keys | length'
 @end
+
+Note that AngkorGate's `userinfo_endpoint` is `/oidc/me` (not `/oidc/userinfo`), and root `/.well-known/openid-configuration` redirects (`302`) to `/oidc/.well-known/openid-configuration` (so use `-L` with `curl`).
 
 ### Reveal Confidential Secrets via Step-Up ("Sudo")
 For `Confidential Web` and `M2M Service` clients, secrets are masked (`••••••••`) in `/apps`. Click **Reveal** in the **Credentials** tab (or **Integration Snippets**), complete the **5-minute Step-Up** verification (`password`, `totp`, `passkey`, or `email_otp`), and copy the secret into your backend `.env`.
@@ -321,5 +327,6 @@ Use **`M2M Service` (`client_credentials`)** when a service needs short-lived RS
 
 ## Next Steps
 
+@linkcard{title="Client Types & OAuth 2.0 Flows" href="/guides/oauth-client-types/" description="Compare SPA / React (Public), Confidential Web (SSR/BFF), and M2M Service flows with architecture diagrams, SDK recipes, and troubleshooting."}
 @linkcard{title="Official SDKs & Packages" href="/guides/sdk-packages/" description="Full API overview of @angkorgate/sdk, @angkorgate/react, @angkorgate/nextjs, @angkorgate/express, and @angkorgate/nestjs."}
 @linkcard{title="Keycloak Migration & Hardening" href="/installation/production-and-migration/" description="Import/export Keycloak client JSON, test redirects, and review the production troubleshooting matrix."}

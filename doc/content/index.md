@@ -128,8 +128,8 @@ Configure Core and Console `.env` variables, database modes, WebAuthn origins, w
 
 ---
 
-[Connect Your App & Official SDKs](/guides/connect-your-app/)
-Register an external app in `/apps` (`SPA / React`, `Confidential Web`, or `M2M Service`) and wire `@angkorgate/sdk`, `@angkorgate/react`, `@angkorgate/nextjs`, `@angkorgate/express`, or `@angkorgate/nestjs`.
+[Connect Your App & OAuth 2.0 Flows](/guides/connect-your-app/)
+Register an external app in `/apps` and pick the right flow in our [Client Types & OAuth 2.0 Flows](/guides/oauth-client-types/) guide (`SPA / React`, `Confidential Web`, or `M2M Service`) with `@angkorgate/*` SDKs.
 @end
 @end
 

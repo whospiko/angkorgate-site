@@ -18,6 +18,7 @@ import {
   NESTJS_APP_WIRING_SNIPPET,
   NEXTJS_APP_ENV_SNIPPET,
   NEXTJS_APP_WIRING_SNIPPET,
+  OAUTH_ENDPOINT_NOTES,
   OAUTH_FLOW_PRESETS,
   QUICKSTART_COMMANDS,
   REPO_URL,
@@ -67,6 +68,15 @@ export function GET() {
       `### \`${sdk.packageName}\` (${sdk.framework})\n${sdk.tagline}\n\nInstall: \`${sdk.installCmd}\`\n\n${sdk.highlights.map((h) => `- ${h}`).join("\n")}\n\n\`\`\`ts\n// ${sdk.filename}\n${sdk.code}\n\`\`\``
   ).join("\n\n");
 
+  const clientTypesGuidanceMd = OAUTH_FLOW_PRESETS.map(
+    (p) =>
+      `- **${p.name}** (\`${p.clientKind}\` — Confidential Client: ${p.confidentialClient ? "ON" : "OFF"}, Authorization Code: ${p.authorizationCode ? "ON" : "OFF"}, Direct Access Grants: ${p.directAccessGrants ? "ON" : "OFF"}, Service Accounts M2M: ${p.serviceAccountsM2m ? "ON" : "OFF"}, Enforce PKCE S256: ${p.enforcePkce ? "ON" : "OFF"}): ${p.whenToUse} Flow: ${p.howItWorks} Endpoints: \`${p.endpointSummary}\`. SDK: ${p.sdkSummary}.`
+  ).join("\n");
+
+  const endpointNotesMd = OAUTH_ENDPOINT_NOTES.map(
+    (n) => `- **${n.label}** (\`${n.endpoint}\`): ${n.note}`
+  ).join("\n");
+
   const faqsMd = ANGKORGATE_FAQS.map((f) => `### ${f.q}\n${f.a}`).join("\n\n");
 
   const body = `# AngkorGate IAM — Complete Technical Dossier (${ANGKORGATE_RELEASE_TAG})
@@ -77,6 +87,8 @@ export function GET() {
 - **Web Portal**: ${siteUrl}/
 - **Docs Hub**: ${siteUrl}/docs
 - **M-Press Docs**: ${DOCS_SITE_URL}
+- **OAuth Client Types Guide**: ${DOCS_SITE_URL}/guides/oauth-client-types/
+- **Connect Your App Guide**: ${DOCS_SITE_URL}/guides/connect-your-app/
 - **Repository**: ${REPO_URL}
 
 ---
@@ -134,6 +146,18 @@ ${stepsMd}
 ### OAuth 2.0 & Security Flow Presets (Console \`/apps\` → Section 3)
 
 ${presetsTable}
+
+### When to Use Which Client Type (SPA vs Confidential Web vs M2M Service)
+
+See full guide: [OAuth Client Types Guide](${DOCS_SITE_URL}/guides/oauth-client-types/)
+
+${clientTypesGuidanceMd}
+
+### OIDC Endpoints & Grant Notes (\`/oidc/me\` & \`POST /auth/login\` vs \`client_credentials\`)
+
+${endpointNotesMd}
+- **Discovery & JWKS**: \`GET /oidc/.well-known/openid-configuration\` (root \`/.well-known/openid-configuration\` redirects here) and \`GET /oidc/jwks\` (RS256).
+- **Introspection & Revocation**: \`POST /oidc/introspect\` (RFC 7662) and \`POST /oidc/revoke\` (RFC 7009).
 
 ### Redirect URIs, Post-Logout, Web Origins & Scopes
 - **Valid Redirect URIs**: Exact callback URLs (e.g., \`http://localhost:3000/callback\`, \`https://app.example.com/callback\`) — avoid wildcards in production.

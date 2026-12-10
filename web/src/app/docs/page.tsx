@@ -39,6 +39,7 @@ import {
   NESTJS_APP_WIRING_SNIPPET,
   NEXTJS_APP_ENV_SNIPPET,
   NEXTJS_APP_WIRING_SNIPPET,
+  OAUTH_ENDPOINT_NOTES,
   OAUTH_FLOW_PRESETS,
   QUICKSTART_COMMANDS,
   REPO_URL,
@@ -415,15 +416,26 @@ export default function DocsHubPage() {
                     Create a client in Console (<code className="font-mono">/apps</code>), select the OAuth 2.0 flow preset matching your runtime, configure redirect URIs &amp; CORS Web Origins, and wire the SDK.
                   </p>
                 </div>
-                <a
-                  href={`${MPRESS_DOCS_URL.replace(/\/+$/, "")}/guides/connect-your-app`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-[4px] border border-border bg-background px-3 py-1.5 text-xs font-medium text-primary hover:bg-accent"
-                >
-                  Full Connect Your App Guide
-                  <ExternalLink className="size-3.5" />
-                </a>
+                <div className="flex flex-wrap items-center gap-2">
+                  <a
+                    href={`${MPRESS_DOCS_URL.replace(/\/+$/, "")}/guides/oauth-client-types/`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-[4px] border border-primary/30 bg-accent px-3 py-1.5 text-xs font-medium text-primary hover:bg-accent/80"
+                  >
+                    OAuth Client Types Guide
+                    <ExternalLink className="size-3.5" />
+                  </a>
+                  <a
+                    href={`${MPRESS_DOCS_URL.replace(/\/+$/, "")}/guides/connect-your-app`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-[4px] border border-border bg-background px-3 py-1.5 text-xs font-medium text-primary hover:bg-accent"
+                  >
+                    Full Connect Your App Guide
+                    <ExternalLink className="size-3.5" />
+                  </a>
+                </div>
               </div>
 
               {/* 3 OAuth 2.0 Flow Presets */}
@@ -475,6 +487,114 @@ export default function DocsHubPage() {
                       })}
                     </tbody>
                   </table>
+                </div>
+              </div>
+
+              {/* When to Use Which: SPA vs Confidential Client vs M2M Service */}
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-base font-medium tracking-tight text-foreground">
+                      SPA vs Confidential Client vs M2M Service — When to Use Which
+                    </h3>
+                    <p className="text-xs text-muted-foreground">
+                      Match your Console <code className="font-mono text-foreground">/apps</code> preset to whether the runtime can safely hold a <code className="font-mono text-foreground">client_secret</code> and whether a human signs in.
+                    </p>
+                  </div>
+                  <a
+                    href={`${MPRESS_DOCS_URL.replace(/\/+$/, "")}/guides/oauth-client-types/`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 font-mono text-xs font-medium text-primary hover:underline"
+                  >
+                    /guides/oauth-client-types/
+                    <ExternalLink className="size-3" />
+                  </a>
+                </div>
+
+                <div className="grid gap-4 md:grid-cols-3">
+                  {OAUTH_FLOW_PRESETS.map((preset) => {
+                    const toggleTags = [
+                      { label: "Confidential", on: preset.confidentialClient },
+                      { label: "Auth Code", on: preset.authorizationCode },
+                      { label: "Direct Grants", on: preset.directAccessGrants },
+                      { label: "M2M", on: preset.serviceAccountsM2m },
+                      { label: "PKCE S256", on: preset.enforcePkce },
+                    ];
+
+                    return (
+                      <Card
+                        key={preset.name}
+                        className="flex min-w-0 flex-col rounded-[8px] border border-border bg-background shadow-none"
+                      >
+                        <CardHeader className="space-y-1.5 pb-2">
+                          <div className="flex flex-wrap items-center justify-between gap-1.5">
+                            <CardTitle className="font-mono text-sm font-medium text-primary">
+                              {preset.name}
+                            </CardTitle>
+                            <Badge
+                              variant="outline"
+                              className="rounded-[4px] font-mono text-[10px]"
+                            >
+                              {preset.clientKind}
+                            </Badge>
+                          </div>
+                          <CardDescription className="text-xs leading-relaxed">
+                            {preset.whenToUse}
+                          </CardDescription>
+                        </CardHeader>
+                        <CardContent className="flex flex-1 flex-col justify-between space-y-3 text-xs leading-relaxed text-muted-foreground">
+                          <div className="space-y-2.5">
+                            <div className="flex flex-wrap gap-1">
+                              {toggleTags.map((t) => (
+                                <span
+                                  key={t.label}
+                                  className={
+                                    t.on
+                                      ? "rounded-[4px] bg-[#e6f4ea] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#137333] dark:bg-[#193b27] dark:text-[#81c995]"
+                                      : "rounded-[4px] bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
+                                  }
+                                >
+                                  {t.label}: {t.on ? "ON" : "OFF"}
+                                </span>
+                              ))}
+                            </div>
+                            <p>
+                              <strong className="text-foreground">How it works:</strong>{" "}
+                              {preset.howItWorks}
+                            </p>
+                          </div>
+                          <div className="space-y-1.5 border-t border-border/70 pt-2.5">
+                            <p className="font-mono text-[11px] text-foreground">
+                              {preset.endpointSummary}
+                            </p>
+                            <p className="text-[11px] text-muted-foreground">
+                              <strong className="text-foreground">SDK:</strong>{" "}
+                              {preset.sdkSummary}
+                            </p>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </div>
+
+                <div className="grid gap-3 rounded-[8px] border border-border bg-[var(--surface-grey)] p-4 text-xs md:grid-cols-3">
+                  {OAUTH_ENDPOINT_NOTES.map((item) => (
+                    <div key={item.label} className="space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-medium text-foreground">
+                          {item.label}
+                        </span>
+                        <code className="rounded-[4px] bg-background px-1.5 py-0.5 font-mono text-[11px] text-primary">
+                          {item.endpoint}
+                        </code>
+                      </div>
+                      <p className="leading-relaxed text-muted-foreground">
+                        {item.note}
+                      </p>
+                    </div>
+                  ))}
                 </div>
               </div>
 

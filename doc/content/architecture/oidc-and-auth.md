@@ -28,6 +28,10 @@ Returns the OpenID Connect Discovery metadata document (issuer, authorization, t
 If `OIDC_PRIVATE_KEY` and `OIDC_JWKS` are omitted from `.env`, `angkorgate-core` automatically generates a 2048-bit RSA key pair at `angkorgate-core/oidc-keys/private.pem` on first startup.
 @end
 
+@note{type="tip" title="Choosing Public SPA vs Confidential Web vs M2M"}
+Need help deciding which OIDC client type and flow preset (`SPA / React`, `Confidential Web`, or `M2M Service`) fits your app? Read [Client Types & OAuth 2.0 Flows](/guides/oauth-client-types/).
+@end
+
 ## Authorization Code + PKCE Flow
 
 ```d2 title="OIDC Authorization Code + PKCE Sequence"
@@ -119,3 +123,8 @@ AngkorGate supports **Google**, **GitHub**, **Discord**, **Microsoft Entra ID**,
 - **Dynamic Strategy Hot-Reload**: OAuth credentials stored in `oauth_providers` reload dynamically without restarting `angkorgate-core`.
 - **Single-Use Ticket Redemption**: Direct Console social logins issue an ephemeral **60-second ticket** redeemed server-side via `POST /auth/oauth/ticket`, so JWTs never appear in URL query strings.
 - **Account Linking**: End users manage linked providers from `/account` (`/auth/oauth/me/accounts`, `POST /auth/oauth/:provider/link/start`).
+
+## Next Steps
+
+@linkcard{title="Client Types & OAuth 2.0 Flows" href="/guides/oauth-client-types/" description="When to choose SPA / React (Public + PKCE), Confidential Web (SSR/BFF), or M2M Service (client_credentials), plus SDK examples."}
+@linkcard{title="Connect Your App to AngkorGate" href="/guides/connect-your-app/" description="Register your OIDC client in /apps, configure Redirect URIs and Web Origins, and verify Discovery."}
