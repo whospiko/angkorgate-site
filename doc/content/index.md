@@ -16,7 +16,7 @@ Self-Hosted IAM.
 
 **AngkorGate** is an open-source, single-tenant Identity & Access Management (IAM) platform built with **NestJS 12**, **Next.js 16**, and **`oidc-provider`**. Ship standards-compliant OIDC 1.0 / OAuth 2.0, WebAuthn Passkeys, TOTP MFA, 5-minute Step-Up Auth, RBAC, scoped API Keys, and HMAC Webhooks with zero-config SQLite dev startup or PostgreSQL + Redis in production.
 
-**Current Release:** [v0.2.0](https://github.com/whospiko/angkorgate/releases/tag/v0.2.0)
+**Current Release:** [v0.2.1](https://github.com/whospiko/angkorgate/releases/tag/v0.2.1)
 
 @actions
 @button[5-Minute Quickstart](/getting-started/quickstart/){primary}
