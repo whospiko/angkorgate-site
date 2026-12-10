@@ -13,6 +13,44 @@
   max-width: 100%;
 }
 
+article {
+  min-width: 0;
+  max-width: 100%;
+}
+
+article table {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent) transparent;
+}
+
+article table th,
+article table td {
+  padding: 0.6rem 0.75rem;
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+
+article table code {
+  font-size: 0.8em;
+  overflow-wrap: break-word;
+}
+
+article table::-webkit-scrollbar {
+  height: 6px;
+}
+
+article table::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 72%, transparent);
+}
+
 .ag-brand-banner {
   display: flex;
   align-items: center;
