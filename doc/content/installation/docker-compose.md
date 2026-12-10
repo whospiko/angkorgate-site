@@ -1,6 +1,6 @@
 ---
 title: Docker (start-dev & Production)
-description: Run AngkorGate in Docker using single-command start-dev or 5-step production start with PostgreSQL 16, Redis 7, persistent volumes, and /setup.
+description: Run AngkorGate in Docker using single-command start-dev or zero-env production start with the /setup web wizard, persistent /data config, PostgreSQL 16, and Redis 7.
 order: 3
 ---
 
@@ -38,12 +38,13 @@ $ docker run -d --name angkorgate \
 | Option / Variable | Mode | Default / Behavior |
 | --- | --- | --- |
 | `start-dev` | Dev *(default)* | SQLite (`/data/angkorgate.sqlite`), `REDIS_ENABLED=false`, `CREATE_DEV_ADMIN=true`, auto-generated secrets persisted in `/data/.angkorgate-dev-secrets.env` |
-| `start` | Production | Requires explicit `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `MFA_ENCRYPTION_KEY`, and external database config (`DB_TYPE=postgres` by default); runs migrations before boot |
+| `start` | Production | Zero-env capable: auto-persists secrets in `/data/.angkorgate-secrets.env` (`0600`) and boots into `/setup` (`SetupAppModule`) if neither `/data/config.json` nor explicit `DB_HOST` / `DB_SQLITE_DATABASE` is present; runs PG migrations once PostgreSQL is configured |
 | `--hostname=<url>` | Both | Sets `AG_PUBLIC_URL`, `OIDC_ISSUER=<url>/oidc`, `APP_WEB_URL`, `CONSOLE_URL`, `PUBLIC_CORE_URL`, `WEBAUTHN_RP_ID`, and `WEBAUTHN_ORIGINS` |
 | `--http-port=<port>` | Both | Overrides the Nginx gateway listen port (defaults to `PORT=8080`) |
 | `AG_BOOTSTRAP_ADMIN_EMAIL` / `ADMIN_EMAIL` | `start-dev` | Override seeded admin account email (defaults to `admin@angkorgate.local`) |
 | `AG_BOOTSTRAP_ADMIN_PASSWORD` / `ADMIN_PASSWORD` | `start-dev` | Override seeded admin password (defaults to `admin1234`) |
-| `COOKIE_SECURE` | Both | Defaults to `false` in `start-dev` for plain HTTP `127.0.0.1` testing (or `true` when `--hostname=https://...`) |
+| `AG_DATA_DIR` | Both | Persistent data directory inside the container (defaults to `/data` when writable) for `.angkorgate-secrets.env`, `config.json`, `oidc-keys/`, and SQLite |
+| `AG_COOKIE_SECURE_AUTO` / `COOKIE_SECURE` | Both | In `start`, if `COOKIE_SECURE` is unset, `AG_COOKIE_SECURE_AUTO=true` automatically aligns `COOKIE_SECURE` to the `--hostname` or `/setup` Server Base URL (`https://` → `true`, `http://` → `false`); `start-dev` defaults to `false` unless `--hostname=https://...` |
 | `TRUST_PROXY` | Both | Defaults to `1` so Core honors `X-Forwarded-*` headers from the internal Nginx gateway |
 
 @note{type="info" title="Same-origin routing without CORS friction"}
@@ -52,10 +53,10 @@ Inside the unified container, Nginx (`docker/nginx.conf.template`) routes OIDC (
 
 ## Production on Docker (`start`)
 
-In `start` mode, `docker/entrypoint.sh` sets `CORE_NODE_ENV=production`, `DB_TYPE=postgres`, `CREATE_DEV_ADMIN=false` (no `admin1234` dev accounts are seeded), and `REDIS_ENABLED=false` unless explicitly enabled. Follow these five steps to deploy on a production VM/VPS:
+In `start` mode, `docker/entrypoint.sh` sets `CORE_NODE_ENV=production` and `CREATE_DEV_ADMIN=false` (no `admin1234` dev accounts are seeded), ensures cryptographic secrets exist in `/data/.angkorgate-secrets.env` (`0600`), and uses a setup-aware `HEALTHCHECK` (skipping `/oidc/.well-known/openid-configuration` while `setupMode: true`). You can either launch with **zero environment variables** and finish setup at `/setup`, or supply explicit `DB_*` / `REDIS_*` / `JWT_*` overrides for automated CI/CD or IaC deployments.
 
 @steps
-### Create an isolated Docker network, PostgreSQL 16 & Redis 7
+### Create an isolated Docker network, PostgreSQL 16 & Redis 7 *(optional if choosing SQLite / In-Memory in `/setup`)*
 
 Keep database and cache ports strictly private inside `angkorgate-net` (do **not** expose `5432` or `6379` to the host):
 
@@ -78,21 +79,30 @@ $ docker run -d --name angkorgate-redis \
   redis:7-alpine
 @end
 
-### Generate 3 cryptographic 64-character hex secrets
+### Launch `ghcr.io/whospiko/angkorgate:latest start`
 
-Generate distinct secrets for JWT signing and AES-256-GCM encryption:
+@tabs
+[Zero-Env (`start` + `/setup` Wizard)]
+Mount `/data` (persists `.angkorgate-secrets.env`, `config.json`, `oidc-keys/private.pem`, and optional SQLite) and `/app/angkorgate-core/uploads` (persists HR `employee-documents`), bind to `127.0.0.1:8080:8080`, and start with **no database or secret env vars**:
 
-@terminal{title="Step 2: Generate 64-char hex secrets" frame="macos" prompt="$" comment="#"}
+@terminal{title="Step 2: Start production container in Setup Mode" frame="macos" prompt="$" comment="#"}
+$ docker run -d --name angkorgate \
+  --network angkorgate-net \
+  --restart unless-stopped \
+  -p 127.0.0.1:8080:8080 \
+  -v angkorgate_data:/data \
+  -v angkorgate_uploads:/app/angkorgate-core/uploads \
+  ghcr.io/whospiko/angkorgate:latest start
+@end
+
+[Explicit Env Overrides (IaC / CI/CD)]
+Explicit environment variables always take precedence over `/data/config.json` and `/data/.angkorgate-secrets.env`. Generate three 64-char hex secrets (`openssl rand -hex 32`) and pass your database, Redis, and proxy configuration directly:
+
+@terminal{title="Step 2 (Optional): Start with explicit env-var overrides" frame="macos" prompt="$" comment="#"}
 $ JWT_ACCESS_SECRET=$(openssl rand -hex 32)
 $ JWT_REFRESH_SECRET=$(openssl rand -hex 32)
 $ MFA_ENCRYPTION_KEY=$(openssl rand -hex 32)
-@end
 
-### Launch `ghcr.io/whospiko/angkorgate:latest start`
-
-Bind the unified gateway strictly to `127.0.0.1:8080:8080`, mount both `/data` (persists `/data/oidc-keys/private.pem`) and `/app/angkorgate-core/uploads` (persists HR `employee-documents` disk storage), enable Redis, and set `TRUST_PROXY=2` + `COOKIE_SECURE=true`:
-
-@terminal{title="Step 3: Start production AngkorGate container" frame="macos" prompt="$" comment="#"}
 $ docker run -d --name angkorgate \
   --network angkorgate-net \
   --restart unless-stopped \
@@ -115,21 +125,27 @@ $ docker run -d --name angkorgate \
   -e COOKIE_SECURE=true \
   ghcr.io/whospiko/angkorgate:latest start --hostname=https://auth.yourdomain.com
 @end
+@end
 
 @note{type="info" title="What start mode handles automatically"}
-On boot, `start` runs pending TypeORM migrations (`typeorm migration:run` unless `AG_SKIP_MIGRATIONS=true`), auto-generates and persists RS256 OIDC keys under `/data/oidc-keys/private.pem` (unless `OIDC_PRIVATE_KEY` or `OIDC_JWKS` is injected), and aligns `OIDC_ISSUER`, `APP_WEB_URL`, `CONSOLE_URL`, and `WEBAUTHN_ORIGINS` to `https://auth.yourdomain.com`.
+On first boot without `/data/config.json` or `DB_HOST`, `start` auto-generates `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `MFA_ENCRYPTION_KEY` into `/data/.angkorgate-secrets.env` (`0600`) and boots `SetupAppModule`. On subsequent restarts—or when explicit PostgreSQL env vars are passed—it reads `/data/config.json` (`0600`), runs pending TypeORM migrations (`typeorm migration:run` unless `AG_SKIP_MIGRATIONS=true`), auto-generates RS256 OIDC keys under `/data/oidc-keys/private.pem` (unless `OIDC_PRIVATE_KEY` or `OIDC_JWKS` is injected), and aligns `OIDC_ISSUER`, `APP_WEB_URL`, `CONSOLE_URL`, and `WEBAUTHN_ORIGINS`.
 @end
 
 ### Front `127.0.0.1:8080` with an HTTPS Reverse Proxy
 
-Terminate TLS in front of `127.0.0.1:8080` using **Nginx**, **Caddy**, or **Cloudflare Full (Strict)** SSL. Ensure your proxy forwards `X-Forwarded-Proto`, `X-Forwarded-Host`, `X-Forwarded-For`, and sets `proxy_buffering off` for OIDC authorization redirects.
+Terminate TLS in front of `127.0.0.1:8080` using **Nginx**, **Caddy**, or **Cloudflare Full (Strict)** SSL. Ensure your proxy forwards `X-Forwarded-Proto`, `X-Forwarded-Host`, `X-Forwarded-For`, sets `proxy_buffering off` for OIDC authorization redirects, and set `-e TRUST_PROXY=2` when adding an external proxy hop in front of the container's Nginx gateway.
 
-### Complete First-Time `/setup` Onboarding & Post-Setup Config
+### Complete `/setup` Database, Cache, URL & Admin Onboarding
 
-Because `CREATE_DEV_ADMIN=false` in `start` mode, no default `admin1234` accounts exist:
-1. Visit `https://auth.yourdomain.com/setup` to create your initial `SUPER_ADMIN` / `ADMIN` account.
-2. Configure SMTP mail, SMS (Twilio/webhook), and token TTLs under **Settings → Environment** (`/settings/environment`).
-3. Customize branding and toggle `enableErpHrModules` (Pure-IAM vs ERP/HR mode) under **Settings → Content Management** (`/settings/content`).
+Open `https://auth.yourdomain.com/setup` (or `http://127.0.0.1:8080/setup` for local evaluation) to configure your instance interactively:
+1. **Database Settings**: Select **PostgreSQL** or **SQLite** (`/data/angkorgate.sqlite`) and click **Test Database Connection**.
+2. **Cache Settings**: Select **In-Memory** or **Redis** and click **Test Redis Connection**.
+3. **General & Application Settings**: Set your **Application Name**, **Server Base URL** (`https://auth.yourdomain.com`), and optional branding. Setting an `https://` Server Base URL automatically enables `COOKIE_SECURE=true` via `AG_COOKIE_SECURE_AUTO` (unless `COOKIE_SECURE` was explicitly set).
+4. **Administrator Account**: Create the permanent root `ADMIN` user. Core runs the 36 TypeORM migrations (for PostgreSQL), writes `/data/config.json` (`0600` with AES-256-GCM `passwordEncrypted`), swaps live into full `AppModule` without restarting the container, and locks `/setup` (`403 Forbidden`).
+
+@image{src="/images/console-setup.png" alt="AngkorGate /setup wizard showing Database Settings, Redis Cache Settings, and Test Connection checks" expand}
+
+After onboarding, configure SMTP mail, SMS (Twilio/webhook), and token TTLs under **Settings → Environment** (`/settings/environment`), and toggle `enableErpHrModules` (Pure-IAM vs ERP/HR mode) under **Settings → Content Management** (`/settings/content`).
 @end
 
 ## Bare-Metal Production Build & Launch
@@ -159,13 +175,13 @@ $ npm run start
 ## Frequently Asked Questions
 
 ### What is the difference between Docker `start-dev` and `start` mode?
-`start-dev` boots an all-in-one development container backed by SQLite (`/data/angkorgate.sqlite`), auto-generated secrets, `CREATE_DEV_ADMIN=true` (seeded `admin1234` dev accounts), and `COOKIE_SECURE=false` for local HTTP testing. `start` enforces `NODE_ENV=production`, `DB_TYPE=postgres`, `CREATE_DEV_ADMIN=false` (first-time onboarding at `/setup`), explicit JWT/MFA secrets, and `COOKIE_SECURE=true` behind HTTPS.
+`start-dev` boots an all-in-one development container backed by SQLite (`/data/angkorgate.sqlite`), auto-generated secrets, `CREATE_DEV_ADMIN=true` (seeded `admin1234` dev accounts), and `COOKIE_SECURE=false` for local HTTP testing. `start` enforces `NODE_ENV=production` and `CREATE_DEV_ADMIN=false`: when launched with zero environment variables it persists secrets in `/data/.angkorgate-secrets.env` and boots into the `/setup` web wizard (saving encrypted settings in `/data/config.json` and auto-detecting `COOKIE_SECURE` from `Server Base URL`), while still honoring explicit `DB_*`, `REDIS_*`, and `JWT_*` env overrides when provided.
 
 ### How do I reset `/data` cleanly after an image upgrade?
-In local `start-dev` testing, stop the container and remove its named volume (`docker rm -f angkorgate && docker volume rm angkorgate_data`) before starting the new image so SQLite, `/data/.angkorgate-dev-secrets.env`, and `/data/oidc-keys` are re-initialized cleanly. In production `start` mode, keep `angkorgate_data`, `angkorgate_uploads`, and PostgreSQL volumes intact; `entrypoint.sh` runs pending TypeORM migrations automatically on boot.
+In local `start-dev` testing, stop the container and remove its named volume (`docker rm -f angkorgate && docker volume rm angkorgate_data`) before starting the new image so SQLite, `/data/.angkorgate-dev-secrets.env`, and `/data/oidc-keys` are re-initialized cleanly. In production `start` mode, keep `angkorgate_data`, `angkorgate_uploads`, and PostgreSQL volumes intact so `/data/config.json`, `/data/.angkorgate-secrets.env`, and `/data/oidc-keys` survive upgrades; `entrypoint.sh` runs pending PostgreSQL migrations automatically on boot.
 
 ### Are Passkeys and Magic Link / OTP enabled by default on a fresh boot?
-No. Both `WEBAUTHN_ENABLED` and `PASSWORDLESS_*_ENABLED` default to `false` on a fresh `v0.1.0` boot in `start-dev` and `start` modes. Enable them live from **Settings → Environment** (`/settings/environment`) after configuring your domain, `WEBAUTHN_RP_ID`, and SMTP/SMS transport.
+No. Both `WEBAUTHN_ENABLED` and `PASSWORDLESS_*_ENABLED` default to `false` on a fresh `v0.2.0` boot in `start-dev` and `start` modes. Enable them live from **Settings → Environment** (`/settings/environment`) after configuring your domain, `WEBAUTHN_RP_ID`, and SMTP/SMS transport.
 
 ## Next Steps: Edge TLS & Kubernetes
 

@@ -21,7 +21,7 @@ export function GET() {
 - **Single-Tenant by Design**: Clean single-tenant IAM with optional \`enableErpHrModules\` toggle for pure-SSO vs Staff/CRM mode.
 - **Clean Default Boot**: Seeds 8 system roles and ONLY \`angkorgate-console\` by default (\`demo-app\` is opt-in via \`SEED_DEMO_APPS=true\`; \`clinic-app\` was removed).
 - **Secure Auth Defaults**: Passkeys (\`WEBAUTHN_ENABLED\`) and Magic Link / OTP (\`PASSWORDLESS_MAGIC_LINK_ENABLED\`, \`PASSWORDLESS_EMAIL_OTP_ENABLED\`, \`PASSWORDLESS_SMS_OTP_ENABLED\`) default to \`false\` on fresh boot and are enabled on demand in Console \`Settings -> Environment\`.
-- **Docker Modes**: \`start-dev\` boots zero-config SQLite + \`admin@angkorgate.local\` / \`admin1234\`; production \`start\` requires PostgreSQL 16, explicit 64-hex secrets, \`CREATE_DEV_ADMIN=false\` (onboarding at \`/setup\`), \`TRUST_PROXY=2\`, \`COOKIE_SECURE=true\`, and persistent \`/data\` + \`/app/angkorgate-core/uploads\` volumes.
+- **Docker Modes**: \`start-dev\` boots zero-config SQLite + \`admin@angkorgate.local\` / \`admin1234\`; production \`start\` now boots with zero env vars into \`/setup\` (PostgreSQL 16 or SQLite, Redis 7 or In-Memory with live Test Connection, Server URL, Root Admin), auto-persists 64-hex secrets in \`/data/.angkorgate-secrets.env\` and encrypted settings in \`/data/config.json\`, auto-detects \`COOKIE_SECURE\` (\`AG_COOKIE_SECURE_AUTO\`), sets \`CREATE_DEV_ADMIN=false\`, and supports explicit env overrides + persistent \`/data\` and \`/app/angkorgate-core/uploads\` volumes.
 - **3 OAuth 2.0 Flow Presets**: \`SPA / React\` (Public PKCE), \`Confidential Web\` (BFF + \`client_secret\` + PKCE), and \`M2M Service\` (\`client_credentials\`).
 
 ## Web & Documentation Index

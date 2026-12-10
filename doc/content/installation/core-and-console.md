@@ -89,17 +89,17 @@ SQLite requires zero external services:
 2. Start Core with `npm run dev` (or `npm run dev:core`).
 3. `DevBootstrapService` automatically creates tables and seeds roles, permissions, scopes, dev accounts, and sample OIDC clients.
 
-[PostgreSQL (Production)]
+[PostgreSQL / Production Setup (`v0.2.0`)]
 For production deployments with PostgreSQL 15/16+:
-1. Set `DB_TYPE=postgres` and configure `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, and `DB_NAME`.
-2. Run TypeORM migrations from the `angkorgate/` root:
+1. **Zero-Env `/setup` Mode (Recommended for Single-Node Docker)**: Launch `ghcr.io/whospiko/angkorgate:latest start` with `-v angkorgate_data:/data` and open `/setup` in the browser to test PostgreSQL & Redis connectivity, persist `/data/config.json` (`0600`) + `/data/.angkorgate-secrets.env`, and run all 36 TypeORM migrations automatically.
+2. **Manual `.env` + `migration:run` (Source / IaC)**: Set `DB_TYPE=postgres`, `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, and `DB_NAME` in `angkorgate-core/.env`, then run the 36 TypeORM migrations from the `angkorgate/` root:
 
 @terminal{title="Run PostgreSQL migrations" frame="macos" prompt="$" comment="#"}
 $ npm run migration:run
 @end
 
 3. Start Core and Console (`npm run dev:postgres` for dev, or `npm run build && npm run start` for production).
-4. Visit `/setup` in the Console to complete the first-time administrator onboarding wizard.
+4. Visit `/setup` in the Console to create the root administrator account (database/cache cards are omitted when `DB_HOST` is already set).
 @end
 
 ## Live Runtime Configuration & White-Label CMS

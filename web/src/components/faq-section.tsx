@@ -23,7 +23,7 @@ export function FaqSection() {
             Frequently Asked Questions
           </h2>
           <p className="text-base leading-relaxed text-muted-foreground">
-            Direct technical answers on deployment modes, v0.1.0 security
+            Direct technical answers on deployment modes, v0.2.0 security
             defaults, OAuth 2.0 flow presets, and SDK integration.
           </p>
         </div>

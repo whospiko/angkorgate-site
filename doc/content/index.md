@@ -42,7 +42,7 @@ $ npm run setup && npm run dev
 @column{variant=story-copy}
 ## Zero-config local dev. Production-grade control.
 
-Start developing immediately with embedded `better-sqlite3` and automatic dev seeding—no Docker or external database required—then promote seamlessly to **PostgreSQL 15/16+** and **Redis** (`ioredis`) via TypeORM migrations.
+Start developing immediately with embedded `better-sqlite3` and automatic dev seeding—no Docker or external database required—or boot production with **zero environment variables** (`start`) and configure PostgreSQL, SQLite, Redis, Server URL, and your root admin right inside the `/setup` web wizard.
 
 - **Keycloak-Grade OIDC 1.0 & OAuth 2.0**: RS256 JWKS, PKCE (RFC 7636), Client Credentials (M2M), Introspection (RFC 7662), Revocation (RFC 7009), and 1-click Keycloak JSON import/export.
 - **Passwordless, Passkeys & Step-Up ("Sudo")**: Opt-in FIDO2 WebAuthn Passkeys, Magic Links, and Email/SMS OTP (enabled in `/settings/environment` with a built-in Dev Outbox), plus masked secrets gated behind a 5-minute Step-Up window.
@@ -143,8 +143,8 @@ AngkorGate is an open-source, self-hosted, single-tenant Identity & Access Manag
 No. Local development runs out of the box with embedded SQLite (`better-sqlite3`) and an in-memory cache via `npm run setup && npm run dev`, or in a single container using `docker run ... start-dev`, and promotes to PostgreSQL 16 and Redis 7 in production (`start`).
 
 ### Are Passkeys and Magic Links enabled by default on a fresh boot?
-No. On a fresh `v0.1.0` boot, `WEBAUTHN_ENABLED` and `PASSWORDLESS_*_ENABLED` default to `false` so new installs start with password and configured Social OAuth login; administrators can enable Passkeys, Magic Links, and Email/SMS OTP live in **Settings → Environment** (`/settings/environment`).
+No. On a fresh `v0.2.0` boot, `WEBAUTHN_ENABLED` and `PASSWORDLESS_*_ENABLED` default to `false` so new installs start with password and configured Social OAuth login; administrators can enable Passkeys, Magic Links, and Email/SMS OTP live in **Settings → Environment** (`/settings/environment`).
 
-### Which OIDC clients are seeded automatically in v0.1.0?
+### Which OIDC clients are seeded automatically in v0.2.0?
 A clean boot seeds **only** the first-party `angkorgate-console` client (`clinic-app` is removed, and `demo-app` is opt-in via `SEED_DEMO_APPS=true`). Register external apps directly in `/apps` using the `SPA / React`, `Confidential Web`, or `M2M Service` presets.
 @end

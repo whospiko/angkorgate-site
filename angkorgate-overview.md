@@ -10,7 +10,7 @@
 AngkorGate is a self-hosted **Identity & Access Management (IAM)** and **Federated Identity Broker** platform designed as a clean, developer-friendly alternative to heavy enterprise IAM suites.
 
 ### Scope, Repository & Design Philosophy
-- **Repository**: `https://github.com/whospiko/angkorgate.git` (Author: `Heng Kakada`, root workspace `v0.1.0`, SDK packages `v0.1.0`; `MIT License (planned)`, external contributions currently closed per `Readme.md`).
+- **Repository**: `https://github.com/whospiko/angkorgate.git` (Author: `Heng Kakada`, root workspace `v0.2.0`, SDK packages `v0.2.0`; `MIT License (planned)`, external contributions currently closed per `Readme.md`).
 - **Single-Tenant by Design**: AngkorGate is intentionally built as a focused, single-tenant IAM gateway (multi-tenancy is explicitly listed as a non-feature in `Readme.md`).
 - **Zero-Config Local Dev + Production Scale**: Uses `better-sqlite3` (`./dev.sqlite` or `:memory:`) for instant local boot without Docker or PostgreSQL, and TypeORM migrations with PostgreSQL (`pg`) + Redis (`ioredis`) for production.
 - **Modular Monorepo Layout**:
@@ -29,16 +29,18 @@ angkorgate/
 │   │   ├── apps/                 # OIDC/OAuth 2.0 client application registry & dual-secret rotation
 │   │   ├── audit/                # Immutable audit trail interceptor & query endpoints
 │   │   ├── auth/                 # Local auth, refresh rotation + reuse detection, MFA, Passkeys, Passwordless, Step-Up, Sessions
+│   │   ├── bootstrap/            # Two-phase startup configuration, runtime-env loader, and AES-256-GCM config persistence
 │   │   ├── cache/                # Redis (ioredis) with automatic in-memory LRU fallback
 │   │   ├── common/               # Filters, TransformInterceptor, RequestIdMiddleware, AppThrottlerGuard, DB helpers
 │   │   ├── config/               # Environment & database configuration loader
-│   │   ├── database/             # TypeORM data-source & 34 incremental migrations
+│   │   ├── database/             # TypeORM data-source & 36 incremental migrations
 │   │   ├── employees/            # Optional HR/Workforce: staff, org chart, departments, schedules, attendance, leaves, docs, position schemas
 │   │   ├── notifications/        # Mail (console/SMTP), SMS (console/Twilio/webhook), and DevOutbox capture
 │   │   ├── oauth/                # Inbound Social Identity Brokering (Google, GitHub, Discord, Microsoft, Telegram, Apple)
 │   │   ├── oidc/                 # OpenID Connect 1.0 & OAuth 2.0 Provider (oidc-provider v9 + custom TypeORM adapter)
 │   │   ├── rbac/                 # Roles, resource:action permissions, per-user GRANT/REVOKE overrides, guards
 │   │   ├── scopes/               # Dynamic OIDC scope-to-claim catalog
+│   │   ├── setup/                # Zero-env SetupAppModule, DB/Redis probe endpoints, and live AppModule switch
 │   │   ├── system/               # First-time setup, branding CMS, runtime config (AES-256-GCM secrets), maintenance mode, dev bootstrap
 │   │   ├── users/                # User accounts, invites, lock/unlock, activate/deactivate, admin password reset
 │   │   └── webhooks/             # HMAC-SHA256 signed lifecycle webhooks with delivery history & retries
@@ -78,8 +80,9 @@ angkorgate/
 
 ## 2. Key Highlights & Developer Value Proposition
 
-1. **Keycloak-Grade Dev Mode (`npm run setup && npm run dev`)**:
-   - No Docker or PostgreSQL needed to start hacking. `DevBootstrapService` automatically creates the SQLite schema, seeds 8 system roles, 19 permissions, 9 OIDC scopes, 3 pre-configured OIDC clients (`clinic-app`, `angkorgate-console`, `demo-app`), and verified dev accounts for every role.
+1. **Keycloak-Grade Dev Mode & Zero-Env Production `/setup` (`v0.2.0`)**:
+   - No Docker or PostgreSQL needed to start hacking. `DevBootstrapService` automatically creates the SQLite schema, seeds 8 system roles, 17 permissions, 8 OIDC scopes, the first-party `angkorgate-console` client (`demo-app` is opt-in via `SEED_DEMO_APPS=true`, `clinic-app` removed), and verified dev accounts for every role.
+   - In production (`start`), Core supports **zero-env Setup Mode** (`src/setup/` + `src/bootstrap/runtime-env.ts`): auto-persists secrets in `/data/.angkorgate-secrets.env` (`0600`), lets admins configure & live-test PostgreSQL/SQLite and Redis inside `/setup`, saves AES-256-GCM encrypted credentials in `/data/config.json` (`0600`), runs the 36 TypeORM migrations, and hot-swaps live into `AppModule` with zero container restart.
 2. **Standards-Compliant OIDC 1.0 & OAuth 2.0 Engine**:
    - Full Discovery, JWKS (`RS256`), Authorization Code + PKCE (RFC 7636), Client Credentials (M2M), Refresh Token, Token Introspection (RFC 7662), Token Revocation (RFC 7009), and RP-Initiated Logout.
    - Downstream apps integrate with standard OIDC — no third-party social SDKs needed in client services.
@@ -269,9 +272,8 @@ On first SQLite boot (`DB_TYPE=sqlite`, `CREATE_DEV_ADMIN=true`), `DevBootstrapS
   - `RECEPTIONIST`: `receptionist@angkorgate.local`
   - `CUSTOMER`: `customer@angkorgate.local`
 - **Pre-Seeded OIDC Client Apps**:
-  - `clinic-app` (Confidential client, secret `your-secret-key`, PKCE enabled, `client_credentials` + `authorization_code` + `refresh_token`)
-  - `angkorgate-console` (Public SPA client with PKCE)
-  - `demo-app` (Public client configured for `https://oidcdebugger.com/debug` and `http://localhost:3000|3001|4000|5173/callback`)
+  - `angkorgate-console` (Public SPA client with PKCE — seeded by default)
+  - `demo-app` *(opt-in via `SEED_DEMO_APPS=true`)* (Public client configured for `https://oidcdebugger.com/debug` and `http://localhost:3001/callback`; `clinic-app` removed)
 
 *(In PostgreSQL mode, schema is managed via `npm run migration:run` and first-time admin onboarding uses the Console `/setup` wizard.)*
 
@@ -371,16 +373,16 @@ All 5 packages build dual ESM + CJS + `.d.ts` bundles via `tsup` (`npm run build
     docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/whospiko/angkorgate:latest start-dev
     ```
     Auto-generates and persists `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `MFA_ENCRYPTION_KEY` in `/data/.angkorgate-dev-secrets.env`, symlinks `/app/angkorgate-core/oidc-keys` → `/data/oidc-keys`, sets `DB_TYPE=sqlite`, `DB_SQLITE_DATABASE=/data/angkorgate.sqlite`, `REDIS_ENABLED=false`, `CREATE_DEV_ADMIN=true`, `COOKIE_SECURE=false` (unless `--hostname=https://...`), `TRUST_PROXY=1`, and supports `AG_BOOTSTRAP_ADMIN_EMAIL` / `AG_BOOTSTRAP_ADMIN_PASSWORD` (default `admin@angkorgate.local` / `admin1234`), `--hostname=<url>` (or `AG_PUBLIC_URL`), and `--http-port=<port>`.
-  - **Production Mode (`start`)**:
-    Requires explicit `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `MFA_ENCRYPTION_KEY`, and `DB_HOST`/`DB_USERNAME`/`DB_PASSWORD`/`DB_NAME` (for `DB_TYPE=postgres`). Runs `typeorm migration:run -d dist/database/data-source.js` on startup unless `AG_SKIP_MIGRATIONS=true`.
+  - **Production Mode (`start` — Zero-Env Capable + Optional Explicit Overrides)**:
+    In `v0.2.0`, `start` can launch with **zero environment variables**: `entrypoint.sh` auto-persists `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `MFA_ENCRYPTION_KEY` in `${AG_DATA_DIR}/.angkorgate-secrets.env` (`0600`, where `AG_DATA_DIR` defaults to `/data`), sets `AG_COOKIE_SECURE_AUTO=true` (auto-aligning `COOKIE_SECURE` to `https://` vs `http://` from `--hostname` or `/setup` `serverUrl`), and boots `SetupAppModule` into `/setup` when neither `/data/config.json` nor `DB_HOST`/`DB_SQLITE_DATABASE` is present. Submitting `/setup` tests DB/Redis connectivity, runs all 36 TypeORM migrations (for PostgreSQL), writes `/data/config.json` (`0600` with AES-256-GCM `passwordEncrypted`), and switches live to `AppModule`. Explicit env vars (`DB_*`, `REDIS_*`, `JWT_*`, `MFA_ENCRYPTION_KEY`) always override persisted files, and `entrypoint.sh` runs `typeorm migration:run` on subsequent boots when PostgreSQL is configured (unless `AG_SKIP_MIGRATIONS=true`). `Dockerfile` uses a setup-aware `HEALTHCHECK` (`setupMode: true` skips the `/oidc/.well-known/openid-configuration` probe).
 - **Runtime Cookie & Proxy Controls**:
-  - `COOKIE_SECURE` (`shouldUseSecureCookies()` in `angkorgate-console/lib/env.ts`): `"false"`/`"0"` allows plain HTTP cookies in `start-dev`; `"true"`/`"1"` (or `NODE_ENV=production` default) enforces `Secure`.
-  - `TRUST_PROXY` (`angkorgate-core/src/main.ts`): configures Express `app.set('trust proxy', ...)` (`true`, numeric hop count, `false`, or default `1`).
+  - `COOKIE_SECURE` / `AG_COOKIE_SECURE_AUTO`: `"false"`/`"0"` allows plain HTTP cookies in `start-dev`; in `start` without explicit `COOKIE_SECURE`, `AG_COOKIE_SECURE_AUTO=true` derives it automatically from `--hostname` or `/setup` `serverUrl`.
+  - `TRUST_PROXY` (`angkorgate-core/src/bootstrap/configure-app.ts`): configures Express `app.set('trust proxy', ...)` (`true`, numeric hop count, `false`, or default `1`).
 
 #### Production Container Launch (`start` — Step-by-Step)
-In `start` mode (`docker/entrypoint.sh`), `CREATE_DEV_ADMIN` is `false` (no seeded `admin1234` accounts), `DB_TYPE` defaults to `postgres`, `REDIS_ENABLED` defaults to `false` (set `REDIS_ENABLED=true` explicitly when attaching Redis), and `COOKIE_SECURE` defaults to `true` via `shouldUseSecureCookies()` (`NODE_ENV=production`).
+In `start` mode (`docker/entrypoint.sh`), `CREATE_DEV_ADMIN` is `false` (no seeded `admin1234` accounts), `CORE_NODE_ENV` defaults to `production`, and `AG_DATA_DIR` defaults to `/data`.
 
-1. **Create an isolated Docker network & private PostgreSQL 16 + Redis 7** (no public `5432` or `6379` host ports):
+1. **Create an isolated Docker network & private PostgreSQL 16 + Redis 7** (optional if selecting SQLite / In-Memory in `/setup`; no public `5432` or `6379` host ports):
    ```bash
    docker network create angkorgate-net
 
@@ -391,22 +393,16 @@ In `start` mode (`docker/entrypoint.sh`), `CREATE_DEV_ADMIN` is `false` (no seed
    docker run -d --name angkorgate-redis --network angkorgate-net --restart unless-stopped \
      -v angkorgate_redis:/data redis:7-alpine
    ```
-2. **Generate 3 strong 64-char hex secrets** (`openssl rand -hex 32` for `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `MFA_ENCRYPTION_KEY`).
-3. **Launch `ghcr.io/whospiko/angkorgate:latest start`** bound to `127.0.0.1:8080:8080` with both `/data` (RSA signing keys at `/data/oidc-keys`) and `/app/angkorgate-core/uploads` (HR `EmployeeDocumentsService` storage at `EMPLOYEE_DOCS_DIR` / `uploads/employee-documents`) persisted:
+2. **Launch `ghcr.io/whospiko/angkorgate:latest start` with zero env vars** (or pass explicit `DB_*`, `REDIS_*`, `JWT_*`, `MFA_ENCRYPTION_KEY`, `TRUST_PROXY=2`, `COOKIE_SECURE=true`, `--hostname=https://auth.yourdomain.com` overrides):
    ```bash
    docker run -d --name angkorgate --network angkorgate-net --restart unless-stopped \
      -p 127.0.0.1:8080:8080 \
      -v angkorgate_data:/data \
      -v angkorgate_uploads:/app/angkorgate-core/uploads \
-     -e DB_TYPE=postgres -e DB_HOST=angkorgate-db -e DB_PORT=5432 \
-     -e DB_USERNAME=angkorgate -e DB_PASSWORD="<db-pass>" -e DB_NAME=angkorgate \
-     -e REDIS_ENABLED=true -e REDIS_HOST=angkorgate-redis -e REDIS_PORT=6379 \
-     -e JWT_ACCESS_SECRET="<64-char-hex>" -e JWT_REFRESH_SECRET="<64-char-hex>" -e MFA_ENCRYPTION_KEY="<64-char-hex>" \
-     -e TRUST_PROXY=2 -e COOKIE_SECURE=true \
-     ghcr.io/whospiko/angkorgate:latest start --hostname=https://auth.yourdomain.com
+     ghcr.io/whospiko/angkorgate:latest start
    ```
-4. **Front with an HTTPS Reverse Proxy** (Nginx / Caddy / Traefik + Cloudflare Full Strict TLS) proxying to `http://127.0.0.1:8080` with `X-Forwarded-Proto`, `X-Forwarded-Host`, and `proxy_buffering off`.
-5. **Complete First-Time Onboarding at `/setup`**: Open `https://auth.yourdomain.com/setup` to create the initial root `ADMIN` account (`SystemService.executeInitialSetup()` locks `/setup` once complete), then configure Mail/SMS/TTLs in **Settings → Environment** (`/settings/environment`) and branding or `enableErpHrModules` in **Settings → Content Management** (`/settings/content`).
+3. **Front with an HTTPS Reverse Proxy** (Nginx / Caddy / Traefik + Cloudflare Full Strict TLS) proxying to `http://127.0.0.1:8080` with `X-Forwarded-Proto`, `X-Forwarded-Host`, `proxy_buffering off` (set `-e TRUST_PROXY=2` if adding an external proxy hop).
+4. **Complete First-Time Onboarding at `/setup`**: Open `https://auth.yourdomain.com/setup` to configure Database Settings + Test Database Connection, Cache Settings + Test Redis Connection, General & Application Settings (`Server Base URL`), and the permanent root `ADMIN` account (`SetupModeService.completeSetup()` persists `/data/config.json`, hot-swaps live into `AppModule`, and locks `/setup` with `403`), then configure Mail/SMS/TTLs in **Settings → Environment** (`/settings/environment`) and branding or `enableErpHrModules` in **Settings → Content Management** (`/settings/content`).
 
 #### Kubernetes Multi-Replica Production Blueprint
 When running `ghcr.io/whospiko/angkorgate:latest start` with `replicas >= 2` in Kubernetes:

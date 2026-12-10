@@ -33,7 +33,10 @@ AngkorGate splits configuration cleanly into **boot-time `.env` variables** (dat
 | `OAUTH_ENABLED` | `true` | Enable inbound social identity brokering |
 | `CREATE_DEV_ADMIN` | `true` *(in SQLite dev)* | Seed 8 dev role accounts on first SQLite boot |
 | `SEED_DEMO_APPS` | `false` | Set `true` in non-production dev boots to also seed the optional `demo-app` OIDC client for `examples/*` and OIDC Debugger |
-| `AG_PUBLIC_URL` | *(from `--hostname`)* | Public base URL used by Docker entrypoint to derive `OIDC_ISSUER`, `APP_WEB_URL`, and `CONSOLE_URL` |
+| `AG_DATA_DIR` | `/data` *(if writable)* or `cwd` | Persistent directory for `.angkorgate-secrets.env` (`0600`), `config.json` (`0600`), `oidc-keys/`, and default SQLite storage |
+| `AG_SETUP_MODE` | `true` *(when unconfigured in prod)* | Set `false` to disable interactive `/setup` Setup Mode boot when provisioning solely via environment variables |
+| `AG_PUBLIC_URL` | *(from `--hostname` or `/setup`)* | Public base URL used to derive `OIDC_ISSUER`, `APP_WEB_URL`, `CONSOLE_URL`, `WEBAUTHN_RP_ID`, and `WEBAUTHN_ORIGINS` |
+| `AG_COOKIE_SECURE_AUTO` | `true` *(when `COOKIE_SECURE` is unset in `start`)* | Automatically aligns `COOKIE_SECURE` to `true` (`https://`) or `false` (`http://`) based on `--hostname` or `/setup` `serverUrl` |
 | `AG_BOOTSTRAP_ADMIN_EMAIL` | `admin@angkorgate.local` | Override seeded admin email in Docker `start-dev` (maps to `ADMIN_EMAIL`) |
 | `AG_BOOTSTRAP_ADMIN_PASSWORD` | `admin1234` | Override seeded admin password in Docker `start-dev` (maps to `ADMIN_PASSWORD`) |
 | `AG_SKIP_MIGRATIONS` | `false` | Set `true` in Kubernetes `Deployment` pods when running migrations via a separate `Job` |
@@ -45,9 +48,16 @@ AngkorGate splits configuration cleanly into **boot-time `.env` variables** (dat
 | `CORE_API_URL` | `http://localhost:8080` | Server-side URL used by Next.js Server Actions & Route Handlers |
 | `NEXT_PUBLIC_CORE_API_URL` | `http://localhost:8080` | Browser-facing Core API URL (defaults to `window.location.origin` in single-origin mode) |
 | `NEXT_PUBLIC_CONSOLE_URL` | `http://localhost:4000` | Public Console URL for post-authentication redirects |
-| `COOKIE_SECURE` | `true` *(in prod)* / `false` *(`start-dev`)* | Set `false` for plain HTTP local `start-dev` testing; `true` behind HTTPS |
+| `COOKIE_SECURE` | Auto (`AG_COOKIE_SECURE_AUTO`) / `false` *(`start-dev`)* | Set explicitly (`true` behind HTTPS, `false` for plain HTTP); in `start` mode without an explicit value, `AG_COOKIE_SECURE_AUTO=true` derives it from `serverUrl` / `--hostname` |
 | `TRUST_PROXY` | `1` *(Docker)* | Proxy trust passed to Express (`true`, hop count like `1`/`2`, or `false`) for `X-Forwarded-*` headers |
 @end
+
+## Persisted Zero-Env Runtime Files (`AG_DATA_DIR`)
+
+When AngkorGate runs in production (`start`) without pre-injected `.env` secrets or database variables, `src/bootstrap/runtime-env.ts` persists state inside `AG_DATA_DIR` (defaults to `/data` inside Docker):
+
+- **`/data/.angkorgate-secrets.env` (`0600`)**: Auto-generated 64-character hex `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `MFA_ENCRYPTION_KEY`. Loaded before `AppModule` initializes; explicit environment variables always override values from this file.
+- **`/data/config.json` (`0600`)**: Written atomically by the `/setup` wizard (`version: 1`, `serverUrl`, `database`, `cache`). Database and Redis passwords are encrypted at rest with **AES-256-GCM** (`passwordEncrypted`) using `MFA_ENCRYPTION_KEY`. Explicit `DB_HOST` / `DB_SQLITE_DATABASE` or `REDIS_HOST` environment variables take precedence on restart.
 
 ## 24 Live Runtime Config Keys (`/settings/environment`)
 

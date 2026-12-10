@@ -19,16 +19,18 @@ angkorgate/
       apps/  OIDC/OAuth 2.0 client registry & dual-secret rotation
       audit/  Immutable audit trail interceptor & query endpoints
       auth/  Local auth, refresh rotation, MFA, Passkeys, Passwordless, Step-Up, Sessions
+      bootstrap/  Two-phase startup configuration, runtime-env loader, and AES-256-GCM config persistence
       cache/  Redis (ioredis) with automatic in-memory LRU fallback
       common/  Filters, TransformInterceptor, RequestIdMiddleware, AppThrottlerGuard
       config/  Environment & database configuration loader
-      database/  TypeORM data-source & 34 incremental migrations
+      database/  TypeORM data-source & 36 incremental migrations
       employees/  Optional HR/Workforce module (staff, org chart, attendance, leaves, schemas)
       notifications/  Mail (console/SMTP), SMS (console/Twilio/webhook), DevOutbox
       oauth/  Social Identity Brokering (Google, GitHub, Discord, Microsoft, Telegram, Apple)
       oidc/  OpenID Connect 1.0 & OAuth 2.0 Provider (oidc-provider v9)
       rbac/  Roles, resource:action permissions, GRANT/REVOKE overrides, guards
       scopes/  Dynamic OIDC scope-to-claim catalog
+      setup/  Zero-env SetupAppModule, DB/Redis probe endpoints, & live AppModule swap
       system/  First-time setup, branding CMS, runtime config (AES-256-GCM), maintenance
       users/  Users Open API (x-api-key + field projection), lifecycle, invites, sessions
       webhooks/  HMAC-SHA256 lifecycle webhooks with delivery logs & retries
@@ -69,9 +71,12 @@ Core -> Cache: "Token Families, Step-Up, Rate Limits"
 ### Response Envelope & Serialization
 All Core API responses pass through `TransformInterceptor`, wrapping payloads in a consistent `{ success, statusCode, data }` structure. The Console's `apiClient` and `@angkorgate/sdk` automatically unwrap this envelope.
 
+### Two-Phase Boot & Zero-Downtime Setup Switch (`src/bootstrap/` & `src/setup/`)
+In `src/main.ts`, Core loads `<dataDir>/.angkorgate-secrets.env` and `<dataDir>/config.json` (`loadRuntimeEnv()`) before importing `AppModule`. When `NODE_ENV=production` and neither `/data/config.json` nor explicit `DB_HOST` / `DB_SQLITE_DATABASE` is present (`isSetupModeRequired()`), Core boots the lightweight `SetupAppModule` (`GET /system/setup-status`, `POST /system/setup/test-connection`, `POST /system/setup`) behind an HTTP request-handler bridge. Submitting `/setup` tests connectivity, runs pending PostgreSQL migrations, persists `/data/config.json` (`0600` with AES-256-GCM `passwordEncrypted`), initializes the full `AppModule`, creates the root `ADMIN` user, and atomically swaps `activeHandler` in-process without restarting the container.
+
 ### Dual Storage Engine (SQLite + PostgreSQL)
-- **Development (`DB_TYPE=sqlite`)**: Uses `better-sqlite3` (`./dev.sqlite` or `:memory:`). `DevBootstrapService` automatically creates tables and seeds roles, permissions, scopes, dev users, and sample OIDC clients on first boot.
-- **Production (`DB_TYPE=postgres`)**: Connects via `pg` and enforces schema state through 34 versioned TypeORM migrations (`npm run migration:run`).
+- **Development (`DB_TYPE=sqlite`)**: Uses `better-sqlite3` (`./dev.sqlite` or `:memory:`, or `/data/angkorgate.sqlite` when selected via `/setup` in single-node mode). `DevBootstrapService` automatically creates tables and seeds roles, permissions, scopes, dev users, and `angkorgate-console` on dev boots.
+- **Production (`DB_TYPE=postgres`)**: Connects via `pg` and enforces schema state through 36 versioned TypeORM migrations (`npm run migration:run` or automated during `/setup` and `entrypoint.sh`).
 
 ### Cache Abstraction with Graceful Fallback
 `CacheService` uses Redis (`ioredis`) when `REDIS_ENABLED=true` and automatically falls back to an in-memory LRU cache when Redis is disabled—preserving refresh token family tracking, ephemeral OAuth tickets (`60s` TTL), and Step-Up windows (`5m` TTL) across both modes.

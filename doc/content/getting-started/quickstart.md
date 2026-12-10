@@ -1,6 +1,6 @@
 ---
 title: Quickstart (5-Minute Setup)
-description: Boot AngkorGate IAM locally in five minutes using Docker start-dev or SQLite npm run dev, inspect seeded dev accounts, and test OIDC Discovery.
+description: Boot AngkorGate IAM locally in five minutes using Docker start-dev, zero-env production start with /setup, or SQLite npm run dev, and test OIDC Discovery.
 order: 2
 ---
 
@@ -13,7 +13,7 @@ Get **AngkorGate Core** (`http://localhost:8080`) and **AngkorGate Console** (`h
 
 ## Boot the Platform
 
-Choose either **Single-Command Docker (`start-dev`)** for a Keycloak-style all-in-one container on `http://127.0.0.1:8080`, or **Local Source Dev** for live hot-reload across Core (`:8080`) and Console (`:4000`).
+Choose **Single-Command Docker (`start-dev`)** for instant SQLite dev on `http://127.0.0.1:8080`, **Zero-Env Production (`start` + `/setup`)** for browser-guided PostgreSQL/Redis onboarding, or **Local Source Dev** for live hot-reload across Core (`:8080`) and Console (`:4000`).
 
 @tabs
 [Docker (`start-dev`)]
@@ -47,6 +47,39 @@ All UI, OIDC, and API routes are served cleanly from `http://127.0.0.1:8080`:
 - **Account Portal**: `http://127.0.0.1:8080/account`
 - **OIDC Discovery**: `http://127.0.0.1:8080/.well-known/openid-configuration` (redirects to `/oidc/.well-known/openid-configuration`)
 - **Swagger API**: `http://127.0.0.1:8080/api` (`GET /api-json` for OpenAPI 3.0 JSON)
+@end
+
+[Docker Zero-Env (`start` + `/setup`)]
+@steps
+### Launch `start` with zero environment variables
+
+Boot the production container with only a persistent `/data` volume—no manual `JWT_*` secrets or database env vars required upfront:
+
+@terminal{title="Start AngkorGate production container in Setup Mode" frame="macos" prompt="$" comment="#"}
+$ docker run -d --name angkorgate \
+  --network angkorgate-net \
+  --restart unless-stopped \
+  -p 127.0.0.1:8080:8080 \
+  -v angkorgate_data:/data \
+  ghcr.io/whospiko/angkorgate:latest start
+@end
+
+Core automatically generates and persists `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `MFA_ENCRYPTION_KEY` in `/data/.angkorgate-secrets.env` (`0600`) and boots into lightweight **Setup Mode** (`SetupAppModule`).
+
+### Complete the 4-section `/setup` wizard
+
+Open `http://127.0.0.1:8080/setup` (or `https://auth.yourdomain.com/setup` behind TLS) and configure all four sections:
+
+1. **Database Settings**: Choose **PostgreSQL** (`host`, `port`, `username`, `password`, `database`, optional SSL) or **SQLite** (`/data/angkorgate.sqlite`), then click **Test Database Connection** to verify live connectivity and latency.
+2. **Cache Settings**: Choose **In-Memory** (single-node LRU) or **Redis** (`host`, `port`, `password`, `db`, `keyPrefix`), then click **Test Redis Connection** to verify your Redis instance.
+3. **General & Application Settings**: Set your **Application Name**, **Server Base URL** (used for `OIDC_ISSUER`, callbacks, WebAuthn origins, and automatic `COOKIE_SECURE` detection), organization name, and optional branding.
+4. **Administrator Account**: Create the permanent root `ADMIN` user.
+
+@image{src="/images/console-setup.png" alt="AngkorGate first-time /setup wizard showing Database Settings, Cache Settings, and Test Connection checks" expand}
+
+### Automatic live switch (zero restart)
+
+When you submit `/setup`, Core runs all 36 TypeORM migrations (for PostgreSQL), writes `/data/config.json` (`0600`, with DB and Redis passwords encrypted via **AES-256-GCM**), switches in-process from `SetupAppModule` to the full `AppModule`, locks `/setup` (`403 Forbidden`), and redirects straight to `/dashboard?welcome=1`.
 @end
 
 [Local Source (`npm run dev`)]
@@ -135,7 +168,7 @@ When running against PostgreSQL (`DB_TYPE=postgres`), schema is managed with `np
 
 ## Pre-Seeded OIDC Client Applications
 
-On a clean `v0.1.0` boot (SQLite or PostgreSQL), AngkorGate seeds **only** the first-party Admin Console client (`angkorgate-console`):
+On a clean `v0.2.0` boot (SQLite or PostgreSQL), AngkorGate seeds **only** the first-party Admin Console client (`angkorgate-console`):
 
 | Client ID (`appCode`) | Client Type | Default Behavior |
 | --- | --- | --- |
@@ -143,7 +176,7 @@ On a clean `v0.1.0` boot (SQLite or PostgreSQL), AngkorGate seeds **only** the f
 | `demo-app` *(opt-in)* | Public SPA | Seeded **only** when `SEED_DEMO_APPS=true`; whitelists `https://oidcdebugger.com/debug` and `http://localhost:3001/callback` |
 
 @note{type="tip" title="Connecting your own application"}
-`clinic-app` is no longer seeded in `v0.1.0`. Register your own `SPA / React`, `Confidential Web`, or `M2M Service` client in **Console → Client Applications** (`/apps`) by following the [Connect Your App](/guides/connect-your-app/) guide.
+`clinic-app` is no longer seeded in `v0.2.0`. Register your own `SPA / React`, `Confidential Web`, or `M2M Service` client in **Console → Client Applications** (`/apps`) by following the [Connect Your App](/guides/connect-your-app/) guide.
 @end
 
 ## Verification & Quality Scripts

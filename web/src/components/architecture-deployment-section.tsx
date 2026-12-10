@@ -27,39 +27,38 @@ import {
 
 const PROD_STEPS = [
   {
+    id: "run",
+    content: (
+      <>
+        1. Run{" "}
+        <code className="font-mono text-foreground">
+          ghcr.io/whospiko/angkorgate:latest start
+        </code>{" "}
+        with zero env vars on <code className="font-mono text-foreground">127.0.0.1:8080:8080</code> and{" "}
+        <code className="font-mono text-foreground">-v angkorgate_data:/data</code> (auto-persists{" "}
+        <code className="font-mono text-foreground">.angkorgate-secrets.env</code> &amp;{" "}
+        <code className="font-mono text-foreground">config.json</code>).
+      </>
+    ),
+  },
+  {
     id: "net",
     content: (
       <>
-        1. Private Docker network (<code className="font-mono text-foreground">angkorgate-net</code>) with{" "}
-        <code className="font-mono text-foreground">postgres:16-alpine</code> &amp;{" "}
-        <code className="font-mono text-foreground">redis:7-alpine</code> (no public{" "}
+        2. Optional: attach <code className="font-mono text-foreground">postgres:16-alpine</code> &amp;{" "}
+        <code className="font-mono text-foreground">redis:7-alpine</code> on{" "}
+        <code className="font-mono text-foreground">angkorgate-net</code> (no public{" "}
         <code className="font-mono text-foreground">5432</code>/<code className="font-mono text-foreground">6379</code> ports).
       </>
     ),
   },
   {
-    id: "secrets",
+    id: "setup",
     content: (
       <>
-        2. Generate 3 distinct 64-char hex secrets via{" "}
-        <code className="font-mono text-foreground">openssl rand -hex 32</code> (
-        <code className="font-mono text-foreground">JWT_ACCESS_SECRET</code>,{" "}
-        <code className="font-mono text-foreground">JWT_REFRESH_SECRET</code>,{" "}
-        <code className="font-mono text-foreground">MFA_ENCRYPTION_KEY</code>).
-      </>
-    ),
-  },
-  {
-    id: "run",
-    content: (
-      <>
-        3. Run{" "}
-        <code className="font-mono text-foreground">
-          ghcr.io/whospiko/angkorgate:latest start --hostname=https://auth.yourdomain.com
-        </code>{" "}
-        on <code className="font-mono text-foreground">127.0.0.1:8080:8080</code> with{" "}
-        <code className="font-mono text-foreground">-v angkorgate_data:/data</code> &amp;{" "}
-        <code className="font-mono text-foreground">-v angkorgate_uploads:/app/angkorgate-core/uploads</code>.
+        3. Open <code className="font-mono text-foreground">/setup</code> in your browser to pick{" "}
+        <strong className="text-foreground">PostgreSQL/SQLite</strong> &amp;{" "}
+        <strong className="text-foreground">Redis/In-Memory</strong> (with live Test Connection), set Server URL, and create your Root Admin (locks <code className="font-mono text-foreground">/setup</code> with <code className="font-mono text-foreground">403</code>).
       </>
     ),
   },
@@ -75,15 +74,14 @@ const PROD_STEPS = [
     ),
   },
   {
-    id: "setup",
+    id: "overrides",
     content: (
       <>
-        5. Complete first-time admin onboarding at{" "}
-        <code className="font-mono text-foreground">/setup</code> (
-        <code className="font-mono text-foreground">CREATE_DEV_ADMIN=false</code>), then configure SMTP/SMS in{" "}
-        <code className="font-mono text-foreground">/settings/environment</code> and{" "}
-        <code className="font-mono text-foreground">enableErpHrModules</code> in{" "}
-        <code className="font-mono text-foreground">/settings/content</code>.
+        5. Optional CI/CD overrides: pass explicit{" "}
+        <code className="font-mono text-foreground">DB_*</code>,{" "}
+        <code className="font-mono text-foreground">REDIS_*</code>, and 64-hex{" "}
+        <code className="font-mono text-foreground">JWT_*</code>/<code className="font-mono text-foreground">MFA_ENCRYPTION_KEY</code> env vars anytime, plus{" "}
+        <code className="font-mono text-foreground">-v angkorgate_uploads:/app/angkorgate-core/uploads</code> if HR docs are enabled.
       </>
     ),
   },
@@ -96,11 +94,11 @@ const FAQS = [
   },
   {
     q: "What is the difference between Docker start-dev and production start?",
-    a: "start-dev boots SQLite (/data/angkorgate.sqlite), auto-generates secrets, sets CREATE_DEV_ADMIN=true, and seeds admin@angkorgate.local / admin1234. Production start defaults to PostgreSQL, sets CREATE_DEV_ADMIN=false (you onboard at /setup), requires explicit secrets, and honors TRUST_PROXY=2 and COOKIE_SECURE=true behind HTTPS.",
+    a: "start-dev boots SQLite (/data/angkorgate.sqlite), auto-generates dev secrets, sets CREATE_DEV_ADMIN=true, and seeds admin@angkorgate.local / admin1234. In v0.2.0, production start also launches with zero environment variables: it auto-persists JWT/MFA secrets to /data/.angkorgate-secrets.env (0600), sets CREATE_DEV_ADMIN=false, auto-detects COOKIE_SECURE (AG_COOKIE_SECURE_AUTO), and boots into /setup so you can configure PostgreSQL or SQLite, Redis or In-Memory, Server URL, and your Root Admin in /data/config.json (explicit env overrides remain supported).",
   },
   {
     q: "Which volumes should I persist in Docker production?",
-    a: "Mount -v angkorgate_data:/data (for symlinked /data/oidc-keys/private.pem unless OIDC_PRIVATE_KEY or OIDC_JWKS is passed) AND -v angkorgate_uploads:/app/angkorgate-core/uploads (where EmployeeDocumentsService stores HR documents).",
+    a: "Mount -v angkorgate_data:/data (for .angkorgate-secrets.env, AES-256-GCM encrypted config.json, SQLite DB if used, and symlinked /data/oidc-keys/private.pem unless OIDC_PRIVATE_KEY or OIDC_JWKS is passed) AND -v angkorgate_uploads:/app/angkorgate-core/uploads if HR employee documents are enabled.",
   },
   {
     q: "How do I run multiple stateless replicas on Kubernetes without split-brain JWKS or migration races?",
@@ -214,7 +212,7 @@ export function ArchitectureDeploymentSection() {
               </div>
               <div className="min-w-0 overflow-hidden rounded-[6px] border border-border bg-muted/20 lg:col-span-7">
                 <div className="flex items-center justify-between border-b border-border bg-muted/40 px-4 py-2 font-mono text-xs text-muted-foreground">
-                  <span>angkorgate-net + postgres + redis + start</span>
+                  <span>zero-env start + /setup (or explicit env overrides)</span>
                   <CopyButton value={DOCKER_PROD_COMMANDS} label="Copy" />
                 </div>
                 <pre className="overflow-x-auto p-4 font-mono text-xs leading-6 text-foreground">
@@ -255,7 +253,7 @@ export function ArchitectureDeploymentSection() {
                 in <code className="font-mono text-foreground">start-dev</code>{" "}
                 for zero-config SQLite or{" "}
                 <code className="font-mono text-foreground">start</code> for
-                PostgreSQL production.
+                zero-env production setup.
               </p>
               <p>
                 Supports <code className="font-mono text-foreground">--hostname</code>,{" "}
@@ -313,8 +311,8 @@ export function ArchitectureDeploymentSection() {
               </p>
               <p>
                 <code className="font-mono text-foreground">start</code> executes
-                33 TypeORM migrations and activates <code className="font-mono text-foreground">/setup</code>{" "}
-                onboarding (<code className="font-mono">CREATE_DEV_ADMIN=false</code>).
+                36 TypeORM migrations and activates <code className="font-mono text-foreground">/setup</code>{" "}
+                for Database/Redis testing and Root Admin onboarding (<code className="font-mono">CREATE_DEV_ADMIN=false</code>).
               </p>
             </CardContent>
           </Card>

@@ -154,7 +154,7 @@ export default function DocsHubPage() {
             position: 3,
             name: "Deploy Production Docker or Kubernetes",
             url: `${siteUrl}/docs#deployment`,
-            text: "Run start mode on an isolated Docker network with PostgreSQL 16, Redis 7, persistent /data and /app/angkorgate-core/uploads volumes, HTTPS reverse proxy, and /setup onboarding.",
+            text: "Run zero-env start mode (or explicit PostgreSQL 16 + Redis 7 env overrides) with persistent /data volume, optional HTTPS reverse proxy, and /setup wizard onboarding.",
           },
         ],
       },
@@ -588,7 +588,7 @@ export default function DocsHubPage() {
 
               <div className="overflow-hidden rounded-[8px] border border-border bg-background">
                 <div className="flex items-center justify-between border-b border-border bg-[var(--surface-grey)] px-4 py-2 font-mono text-xs text-muted-foreground">
-                  <span>Docker Production (start) — Isolated Net + Postgres + Redis + Volumes + /setup</span>
+                  <span>Docker Production (start) — Zero-Env /setup Wizard + Persistent /data + Optional Overrides</span>
                   <CopyButton value={DOCKER_PROD_COMMANDS} label="Copy" />
                 </div>
                 <pre className="overflow-x-auto p-4 font-mono text-xs leading-6">

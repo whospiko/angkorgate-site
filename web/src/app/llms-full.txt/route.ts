@@ -88,7 +88,7 @@ AngkorGate IAM is an open-source, self-hostable single-tenant Identity & Access 
 Important \`${ANGKORGATE_RELEASE_TAG}\` defaults:
 - **Seeded Clients**: Clean boot seeds all 8 system roles and ONLY \`angkorgate-console\` by default. \`demo-app\` is opt-in via \`SEED_DEMO_APPS=true\`. (\`clinic-app\` was removed.)
 - **Authentication Defaults**: Passkeys (\`WEBAUTHN_ENABLED\`) and Magic Link / OTP (\`PASSWORDLESS_MAGIC_LINK_ENABLED\`, \`PASSWORDLESS_EMAIL_OTP_ENABLED\`, \`PASSWORDLESS_SMS_OTP_ENABLED\`) default to \`false\` on fresh boot. Enable them anytime in Console \`Settings -> Environment\` (\`/settings/environment\`).
-- **Production vs Dev Mode**: \`start-dev\` boots zero-config SQLite with \`admin@angkorgate.local\` / \`admin1234\`. Production \`start\` sets \`CREATE_DEV_ADMIN=false\` (first-time onboarding at \`/setup\`), uses PostgreSQL 16, and honors \`TRUST_PROXY=2\` + \`COOKIE_SECURE=true\`.
+- **Production vs Dev Mode**: \`start-dev\` boots zero-config SQLite with \`admin@angkorgate.local\` / \`admin1234\`. In \`v0.2.0\`, production \`start\` boots with zero env vars into \`/setup\` (Database: PostgreSQL 16 or SQLite, Cache: Redis 7 or In-Memory with live Test Connection, Server URL, Root Admin), auto-persists secrets in \`/data/.angkorgate-secrets.env\` (\`0600\`) and AES-256-GCM config in \`/data/config.json\`, sets \`CREATE_DEV_ADMIN=false\`, auto-detects \`COOKIE_SECURE\` (\`AG_COOKIE_SECURE_AUTO\`), and honors explicit env overrides when supplied.
 
 ---
 

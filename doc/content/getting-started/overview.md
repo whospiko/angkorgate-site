@@ -16,7 +16,7 @@ AngkorGate is intentionally engineered as a focused, single-tenant IAM gateway. 
 
 ## Why Developers Choose AngkorGate
 
-- **Instant Local Startup**: `angkorgate-core` supports `better-sqlite3` out of the box. Running `npm run setup && npm run dev` bootstraps the schema, 8 system roles, 17 permissions, 8 OIDC scopes, the first-party `angkorgate-console` client, and verified dev accounts—without needing Docker or PostgreSQL (`demo-app` is opt-in via `SEED_DEMO_APPS=true`).
+- **Instant Local Startup & Zero-Env Production `/setup`**: `angkorgate-core` supports `better-sqlite3` out of the box—running `npm run setup && npm run dev` bootstraps the schema, 8 system roles, 17 permissions, 8 OIDC scopes, the first-party `angkorgate-console` client, and verified dev accounts without Docker or PostgreSQL (`demo-app` is opt-in via `SEED_DEMO_APPS=true`). In production (`start`), Core's **Setup Mode** (`src/setup/`) boots with zero environment variables into `/setup` to test & persist PostgreSQL/SQLite and Redis settings, generate `/data` secrets, and hot-swap live with no container restart.
 - **Standards-Compliant OIDC 1.0 & OAuth 2.0**: Built on `oidc-provider` v9 with RS256 JWT signing, JWKS, Authorization Code + PKCE (RFC 7636), Client Credentials (M2M), Refresh Token Rotation with reuse detection, Token Introspection (RFC 7662), Token Revocation (RFC 7009), and RP-Initiated Logout.
 - **Keycloak-Friendly Migration**: Register clients via a 4-step wizard with 1-click flow presets (`SPA / React`, `Confidential Web`, `M2M Service`), import or export Keycloak client JSON, test redirect patterns in a live simulator, and rotate secrets with zero-downtime dual-secret grace windows (`1h`, `12h`, `24h`, `7d`).
 - **Modern Passwordless & Step-Up Security**: Supports WebAuthn/FIDO2 Passkeys (`@simplewebauthn/server` v14), TOTP 2FA with 10 backup codes, Magic Links, Email/SMS OTP, a built-in Dev Outbox (`/settings/dev-inbox`), and a **5-minute Step-Up ("Sudo") window** before revealing any secret.
@@ -44,7 +44,7 @@ AngkorGate is intentionally engineered as a focused, single-tenant IAM gateway. 
 | --- | --- |
 | **Backend Core (`angkorgate-core`)** | NestJS 12, TypeScript, TypeORM, `oidc-provider` v9, `@simplewebauthn/server` v14, Passport.js, `jose`, `bcrypt`, `otplib`, `nodemailer`, `qrcode`, `@nestjs/swagger`, `@nestjs/throttler` |
 | **Frontend Console (`angkorgate-console`)** | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, shadcn / Base UI (`@base-ui/react`), Remixicon, `next-themes`, `zod`, `leaflet` |
-| **Databases** | SQLite (`better-sqlite3`, local dev) / PostgreSQL 15–16+ (`pg` + 33 TypeORM migrations, production) |
+| **Databases** | SQLite (`better-sqlite3`, local dev or single-node `/setup`) / PostgreSQL 15–16+ (`pg` + 36 TypeORM migrations, production) |
 | **Cache & Sessions** | Redis (`ioredis`) with automatic in-memory LRU fallback when `REDIS_ENABLED=false` |
 | **SDK Packaging** | `tsup` (dual ESM + CJS + `.d.ts`), Node `tsx --test`, Web `fetch` & Web Crypto `crypto.subtle` |
 

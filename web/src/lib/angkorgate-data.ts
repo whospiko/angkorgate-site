@@ -90,9 +90,17 @@ export const DOCKER_PERSISTENT_COMMANDS = `docker run -d --name angkorgate \\
   -e AG_BOOTSTRAP_ADMIN_PASSWORD=SuperSecretPassword123 \\
   ghcr.io/whospiko/angkorgate:latest start-dev --hostname=http://localhost:8080`;
 
-export const DOCKER_PROD_COMMANDS = `# 1. Create an isolated internal network (no public DB/Redis ports)
+export const DOCKER_PROD_COMMANDS = `# 1. Zero-env production launch (persists .angkorgate-secrets.env & config.json in /data)
 docker network create angkorgate-net
 
+docker run -d --name angkorgate --network angkorgate-net --restart unless-stopped -p 127.0.0.1:8080:8080 -v angkorgate_data:/data ghcr.io/whospiko/angkorgate:latest start
+
+# 2. Complete setup in your browser at http://127.0.0.1:8080/setup (or https://auth.yourdomain.com/setup):
+#    • Database Settings: PostgreSQL or SQLite + live Test Connection
+#    • Cache Settings: In-Memory or Redis + live Test Connection
+#    • Server URL & Branding + Root Administrator Account (locks /setup with 403 once saved)
+
+# 3. Optional PostgreSQL 16 & Redis 7 containers on angkorgate-net (connect via /setup UI):
 docker run -d --name angkorgate-db --network angkorgate-net \\
   --restart unless-stopped -v angkorgate_pgdata:/var/lib/postgresql/data \\
   -e POSTGRES_USER=angkorgate -e POSTGRES_PASSWORD=strong_pg_password \\
@@ -101,23 +109,10 @@ docker run -d --name angkorgate-db --network angkorgate-net \\
 docker run -d --name angkorgate-redis --network angkorgate-net \\
   --restart unless-stopped -v angkorgate_redis:/data redis:7-alpine
 
-# 2. Generate 64-char hex secrets (run 3 times: access, refresh, MFA)
-openssl rand -hex 32
-
-# 3. Launch AngkorGate in production ('start' mode, CREATE_DEV_ADMIN=false)
-docker run -d --name angkorgate --network angkorgate-net --restart unless-stopped \\
-  -p 127.0.0.1:8080:8080 \\
-  -v angkorgate_data:/data \\
-  -v angkorgate_uploads:/app/angkorgate-core/uploads \\
-  -e DB_TYPE=postgres -e DB_HOST=angkorgate-db -e DB_PORT=5432 \\
-  -e DB_USERNAME=angkorgate -e DB_PASSWORD=strong_pg_password -e DB_NAME=angkorgate \\
-  -e REDIS_ENABLED=true -e REDIS_HOST=angkorgate-redis -e REDIS_PORT=6379 \\
-  -e JWT_ACCESS_SECRET="<64-hex>" -e JWT_REFRESH_SECRET="<64-hex>" -e MFA_ENCRYPTION_KEY="<64-hex>" \\
-  -e TRUST_PROXY=2 -e COOKIE_SECURE=true \\
-  ghcr.io/whospiko/angkorgate:latest start --hostname=https://auth.yourdomain.com
-
-# 4. Front 127.0.0.1:8080 with HTTPS Reverse Proxy (Nginx/Caddy + Cloudflare Full Strict)
-# 5. Open https://auth.yourdomain.com/setup to create your first Root Admin`;
+# 4. Optional CI/CD env overrides (also mount -v angkorgate_uploads:/app/angkorgate-core/uploads if HR docs enabled):
+#    -e DB_TYPE=postgres -e DB_HOST=angkorgate-db -e DB_USERNAME=angkorgate -e DB_PASSWORD=... -e DB_NAME=angkorgate \\
+#    -e REDIS_ENABLED=true -e REDIS_HOST=angkorgate-redis -e JWT_ACCESS_SECRET=<64-hex> \\
+#    -e JWT_REFRESH_SECRET=<64-hex> -e MFA_ENCRYPTION_KEY=<64-hex> --hostname=https://auth.yourdomain.com`;
 
 export const DOCKER_PROD_K8S_SNIPPET = `# Kubernetes Multi-Replica Pod Env (replicas >= 2, stateless)
 # Run one-off TypeORM migration Job first, then set on Deployment pods:
@@ -231,6 +226,21 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
     ],
   },
   {
+    id: "setup",
+    label: "Setup Wizard",
+    title: "First-Time Setup Wizard — Database & Cache Settings",
+    route: "/setup",
+    image: "/images/console-setup.png",
+    alt: "AngkorGate /setup wizard showing Database Settings (PostgreSQL/SQLite) and Cache Settings (Redis/In-Memory) with live Test Connection verification",
+    summary:
+      "Boot production `start` with zero environment variables and configure PostgreSQL or SQLite, Redis or In-Memory cache, Server URL, and your Root Admin in one guided form.",
+    highlights: [
+      "Live Test Connection checks with latency & version badges",
+      "Persists AES-256-GCM config to /data/config.json (0600)",
+      "Zero-downtime live swap & automatic 403 lock post-setup",
+    ],
+  },
+  {
     id: "apps",
     label: "OIDC Clients",
     title: "Client Application Registry & Dual-Secret Rotation",
@@ -258,6 +268,21 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
       "One-click copy for Issuer, Token & JWKS URIs",
       "Auto-generated 2048-bit RSA key (angkorgate-key-1)",
       "Custom roles & permissions claim namespaces",
+    ],
+  },
+  {
+    id: "users",
+    label: "User Management",
+    title: "User Directory, Roles & Permission Overrides",
+    route: "/users",
+    image: "/images/console-users.png",
+    alt: "AngkorGate User Management directory listing users, assigned roles, verification status, and quick access controls",
+    summary:
+      "Create, invite, suspend, and audit users with multi-role assignment, per-user GRANT/REVOKE permission exceptions, MFA/passkey status, and session revocation.",
+    highlights: [
+      "Search & filter accounts across all 8 system and custom roles",
+      "Per-user GRANT and REVOKE overrides without role sprawl",
+      "Instant password resets, MFA inspection & session kill",
     ],
   },
   {
@@ -343,7 +368,7 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
     image: "/images/architecture-topology.svg",
     alt: "AngkorGate system topology diagram connecting SDKs and Edge Proxy to Next.js Console, NestJS Core, SQLite/PostgreSQL, and Redis",
     summary:
-      "Zero-config SQLite + in-memory cache out of the box, scaling cleanly to PostgreSQL 16 (33 migrations), Redis 7, and single-origin Nginx + Cloudflare termination.",
+      "Zero-config SQLite + in-memory cache out of the box, scaling cleanly to PostgreSQL 16 (36 migrations), Redis 7, and single-origin Nginx + Cloudflare termination.",
     highlights: [
       "Core NestJS 12 engine on :8080, Console Next.js 16 on :4000",
       "Automatic in-memory LRU fallback when Redis is off",
@@ -789,11 +814,11 @@ export const ANGKORGATE_FAQS: FaqItem[] = [
   },
   {
     q: "Can I start with zero-config SQLite and scale to PostgreSQL and Redis in production?",
-    a: "Yes. Running docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/whospiko/angkorgate:latest start-dev (or npm run dev) boots Core, Console, and SQLite with automatic in-memory fallback when Redis is off. For production, launch start mode with postgres:16-alpine, redis:7-alpine, persistent /data and /app/angkorgate-core/uploads volumes, and /setup onboarding.",
+    a: "Yes. Running docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/whospiko/angkorgate:latest start-dev (or npm run dev) boots Core, Console, and SQLite with automatic in-memory fallback. In v0.2.0, production start also boots with zero environment variables: mount -v angkorgate_data:/data and complete Database (PostgreSQL or SQLite), Redis, Server URL, and Admin setup in the /setup wizard (persisted to /data/config.json and .angkorgate-secrets.env), or supply explicit env overrides for CI/CD.",
   },
   {
     q: "Are Passkeys and Magic Link / OTP enabled by default on fresh boot?",
-    a: "No. On clean boots since v0.0.3, WEBAUTHN_ENABLED (Passkeys) and PASSWORDLESS_MAGIC_LINK_ENABLED, PASSWORDLESS_EMAIL_OTP_ENABLED, and PASSWORDLESS_SMS_OTP_ENABLED default to false so first login uses email/phone and password cleanly. Administrators can enable them anytime in Console under Settings → Environment (/settings/environment).",
+    a: "No. On clean boots in v0.2.0, WEBAUTHN_ENABLED (Passkeys) and PASSWORDLESS_MAGIC_LINK_ENABLED, PASSWORDLESS_EMAIL_OTP_ENABLED, and PASSWORDLESS_SMS_OTP_ENABLED default to false so first login uses email/phone and password cleanly. Administrators can enable them anytime in Console under Settings → Environment (/settings/environment).",
   },
   {
     q: "How do I connect a Next.js, React, Express, or NestJS application to AngkorGate?",
