@@ -288,22 +288,21 @@ export default function DocsHubPage() {
                 <div className="flex h-16 items-center gap-2.5 border-b border-border/60 bg-[#e6f4ea] px-5 dark:bg-[#193b27]">
                   <Server className="size-5 text-[#137333] dark:text-[#81c995]" />
                   <span className="font-mono text-xs font-medium text-[#137333] dark:text-[#81c995]">
-                    Console Docs
+                    Console API Explorer
                   </span>
                 </div>
                 <CardHeader className="pb-2">
                   <CardTitle className="text-base font-medium">
-                    Built-In Console Docs
+                    Console Swagger Explorer
                   </CardTitle>
                   <CardDescription className="text-xs leading-relaxed">
-                    Interactive OIDC debugger links, troubleshooting matrix, and
-                    playbook served by{" "}
+                    Interactive API explorer and OIDC discovery inspector built into{" "}
                     <code className="font-mono">angkorgate-console</code>.
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <p className="rounded-[6px] border border-border bg-muted/50 px-3 py-2 font-mono text-xs text-foreground">
-                    http://localhost:4000/docs
+                    http://localhost:4000/api-explorer
                   </p>
                 </CardContent>
               </Card>
