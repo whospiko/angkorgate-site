@@ -18,7 +18,7 @@ $ docker run --rm --pull always -p 127.0.0.1:8080:8080 ghcr.io/whospiko/angkorga
 # docker build -t angkorgate:latest .
 @end
 
-> Pin to the current release tag for reproducible deployments: `ghcr.io/whospiko/angkorgate:0.2.2` (or keep `--pull always` / Docker Compose `pull_policy: always` with `:latest` so stale local caches never run old builds).
+> Pin to the current release tag for reproducible deployments: `ghcr.io/whospiko/angkorgate:0.3.0` (or keep `--pull always` / Docker Compose `pull_policy: always` with `:latest` so stale local caches never run old builds).
 
 ### Persisting `/data` & Customizing Bootstrap Admin
 
