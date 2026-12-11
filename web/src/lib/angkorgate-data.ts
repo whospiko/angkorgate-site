@@ -7,6 +7,13 @@ export interface FeatureItem {
   accent: "indigo" | "emerald" | "amber" | "sky" | "violet" | "rose";
 }
 
+export interface GalleryVariant {
+  id: string;
+  label: string;
+  image: string;
+  alt: string;
+}
+
 export interface GalleryItem {
   id: string;
   label: string;
@@ -16,6 +23,7 @@ export interface GalleryItem {
   alt: string;
   summary: string;
   highlights: string[];
+  variants?: GalleryVariant[];
 }
 
 export interface SdkTabItem {
@@ -166,11 +174,11 @@ export const FEATURE_HIGHLIGHTS: FeatureItem[] = [
     badge: "5-Min Step-Up Sudo",
     title: "Masked Secrets & Zero-Downtime Rotation",
     description:
-      "Client secrets, OAuth credentials, and 24 AES-256-GCM runtime configs stay masked (••••••••) behind an audited 5-minute Step-Up window supporting Passkey, Password, TOTP, or Email OTP.",
+      "Client secrets, OAuth credentials, and 32 AES-256-GCM runtime configs stay masked (••••••••) behind an audited 5-minute Step-Up window supporting Passkey, Password, TOTP, or Email OTP.",
     bullets: [
       "Dual-Secret Rotation with 1h, 12h, 24h, or 7d grace windows",
       "Dynamic OAuth hot-reload without restarting Core",
-      "Live Runtime Config editing & Maintenance Mode",
+      "Redesigned Environment UI, live TTL pills & Maintenance Mode",
     ],
     accent: "amber",
   },
@@ -202,14 +210,14 @@ export const FEATURE_HIGHLIGHTS: FeatureItem[] = [
   },
   {
     id: "social-cms",
-    badge: "6 Providers & White-Label",
-    title: "Social Identity Hub & Pure-IAM Toggle",
+    badge: "6 Providers & Login Studio",
+    title: "Social Hub, 5 Login Templates & Customizer",
     description:
-      "Broker Google, GitHub, Discord, Microsoft Entra ID, Telegram, and Apple into standard AngkorGate OIDC tokens. Toggle enableErpHrModules to run pure IAM + Users Open API or unlock HR.",
+      "Broker Google, GitHub, Discord, Microsoft Entra ID, Telegram, and Apple into standard OIDC tokens. Switch across 5 Login Page Templates and tailor blocks, styles, and copy in a WordPress-style Drag-and-Drop Customizer.",
     bullets: [
-      "Single-origin Nginx + Cloudflare proxy ready (oidc.proxy = true)",
-      "White-label branding, logo, /terms, and /privacy CMS",
-      "Global Cmd+K Command Palette & /account self-service portal",
+      "5 Login Templates (minimal, split-editorial, glass-aurora, enterprise-bento, terminal-cyber)",
+      "Drag-and-drop block reordering, per-template styles & ?preview=1 switcher pill",
+      "Toggle enableErpHrModules for pure-IAM mode + Cmd+K & /account portal",
     ],
     accent: "rose",
   },
@@ -324,46 +332,84 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
   {
     id: "environment",
     label: "Runtime Config",
-    title: "24 Live Runtime Keys with AES-256-GCM Encryption",
+    title: "Redesigned Environment & Providers Control Plane",
     route: "/settings/environment",
     image: "/images/console-environment.png",
-    alt: "AngkorGate Environment and Providers page with Email SMTP, SMS Gateway, Passwordless, Passkeys, Session JWT, and System tabs",
+    alt: "AngkorGate Environment and Providers page with Email, SMS, Passwordless, Passkeys, Sessions, and System configuration",
     summary:
-      "Edit SMTP, Twilio/Webhook SMS, Passwordless TTLs, WebAuthn origins, JWT/OIDC token lifetimes, and Maintenance Mode in real time without restarting Core.",
+      "Redesigned settings workspace with a vertical category rail, mobile pill tabs, cross-category search, ? info tooltips, conditional Mail/SMS panels, live TTL duration pills, and a sticky unsaved-changes bar.",
     highlights: [
-      "6 categories covering 24 runtime configuration keys",
-      "Secrets encrypted at rest via AES-256-GCM",
-      "Gated behind 5-minute Step-Up Sudo reveal",
+      "Live status badges (Console/SMTP, Twilio/Webhook, X/3 on, On/Off, 1h / 180d, Normal/Maint.)",
+      "32 AES-256-GCM encrypted runtime keys with quiet DB badges & Reset",
+      "Secret reveal & live updates gated behind 5-minute Step-Up Sudo",
     ],
   },
   {
     id: "content-cms",
     label: "White-Label CMS",
-    title: "Live Branding Preview & Pure-IAM Mode Toggle",
-    route: "/settings/content",
+    title: "5 Login Templates, Drag-and-Drop Customizer & CMS",
+    route: "/settings/content/customizer",
     image: "/images/console-content-cms.png",
     alt: "AngkorGate Content Management and Branding screen with Live Brand Preview and authorized dashboard roles",
     summary:
-      "Customize application identity, logo, support email, legal pages, allowed console roles, and toggle enableErpHrModules for pure-IAM vs full HR/CRM deployments.",
+      "Pick any of 5 login templates persisted via branding.loginTemplate, then launch the WordPress-style Drag-and-Drop Customizer (/settings/content/customizer) to reorder 8 blocks, style cards, and preview Desktop/Tablet/Mobile in Light or Dark mode.",
     highlights: [
-      "Real-time sidebar & login screen brand preview",
-      "Granular allowedDashboardRoles & sidebarGroupRoles",
-      "Built-in enableErpHrModules pure-SSO toggle",
+      "Drag-and-drop block reordering (org-badge, announcement, credentials, OAuth, security-badges, legal-footer)",
+      "Per-template accent presets/hex, 6 background modes, card radius/shadow/width/blur & button styles",
+      "Granular allowedDashboardRoles, /terms & /privacy CMS & enableErpHrModules toggle",
     ],
   },
   {
     id: "login",
-    label: "Unified Login",
-    title: "Password, Passkeys, Magic Link & Social SSO",
-    route: "/login",
-    image: "/images/console-login.png",
-    alt: "AngkorGate unified login page supporting email/password, WebAuthn Passkeys, and Magic Link or OTP authentication",
+    label: "Login Templates",
+    title: "5 Switchable Login Templates & Live Preview Pill",
+    route: "/login?preview=1",
+    image: "/images/login-split-editorial.png",
+    alt: "AngkorGate Split Showcase login template with live ?preview=1 template switcher pill",
     summary:
-      "White-label sign-in screen defaulting to email/phone + password on fresh boot, with opt-in WebAuthn passkeys, Magic Link / 6-digit OTP (Settings → Environment), and 6 social OAuth providers.",
+      "Choose from 5 responsive templates (minimal, split-editorial, glass-aurora, enterprise-bento, terminal-cyber) persisted via GET/PATCH /system/branding, with ?preview=1 live switching and per-template loginCustomization overrides.",
     highlights: [
-      "Handles both direct Console auth and OIDC interactions",
-      "Passkeys & Magic Link / OTP disabled by default until enabled",
-      "Custom branding, logo, /terms & /privacy CMS links",
+      "Precedence: template prop → ?template= → branding.loginTemplate → NEXT_PUBLIC_LOGIN_TEMPLATE → minimal",
+      "Supports password, opt-in Passkeys, Magic Link / OTP & 6 social OAuth providers",
+      "Per-template block order, copy overrides, split direction & bento showcase tiles",
+    ],
+    variants: [
+      {
+        id: "split-editorial",
+        label: "Split Showcase",
+        image: "/images/login-split-editorial.png",
+        alt: "AngkorGate Split Showcase login template with asymmetric editorial panel and ?preview=1 switcher pill",
+      },
+      {
+        id: "minimal",
+        label: "Minimal Centered",
+        image: "/images/login-minimal.png",
+        alt: "AngkorGate Minimal Centered login template with ambient glow and ?preview=1 switcher pill",
+      },
+      {
+        id: "glass-aurora",
+        label: "Aurora Glass",
+        image: "/images/login-glass-aurora.png",
+        alt: "AngkorGate Aurora Glass login template with atmospheric mesh backdrop and frosted card",
+      },
+      {
+        id: "enterprise-bento",
+        label: "Enterprise Bento",
+        image: "/images/login-enterprise-bento.png",
+        alt: "AngkorGate Enterprise Bento login template with identity security tiles and org status",
+      },
+      {
+        id: "terminal-cyber",
+        label: "Command Dev Gate",
+        image: "/images/login-terminal-cyber.png",
+        alt: "AngkorGate Command Dev Gate login template with architectural grid and monospace telemetry",
+      },
+      {
+        id: "custom-bento",
+        label: "Customized Bento",
+        image: "/images/login-custom-bento.png",
+        alt: "AngkorGate Enterprise Bento customized via Drag-and-Drop Login Customizer with amber outline button and security badges",
+      },
     ],
   },
   {
@@ -374,7 +420,7 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
     image: "/images/architecture-topology.svg",
     alt: "AngkorGate system topology diagram connecting SDKs and Edge Proxy to Next.js Console, NestJS Core, SQLite/PostgreSQL, and Redis",
     summary:
-      "Zero-config SQLite + in-memory cache out of the box, scaling cleanly to PostgreSQL 16 (36 migrations), Redis 7, and single-origin Nginx + Cloudflare termination.",
+      "Zero-config SQLite + in-memory cache out of the box, scaling cleanly to PostgreSQL 16 (38 migrations), Redis 7, and single-origin Nginx + Cloudflare termination.",
     highlights: [
       "Core NestJS 12 engine on :8080, Console Next.js 16 on :4000",
       "Automatic in-memory LRU fallback when Redis is off",
@@ -425,6 +471,13 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
     keycloak: "Not built-in",
     saas: "Separate API gateway needed",
     diy: "Custom middleware",
+  },
+  {
+    capability: "White-Label Login & Customizer",
+    angkorgate: "5 templates + Drag-and-Drop Customizer Studio",
+    keycloak: "Freemarker theme JARs / rebuilds",
+    saas: "Basic branding (custom HTML gated)",
+    diy: "Hand-coded login pages",
   },
   {
     capability: "Data Sovereignty & Cost",
@@ -863,7 +916,11 @@ export const ANGKORGATE_FAQS: FaqItem[] = [
   },
   {
     q: "Are Passkeys and Magic Link / OTP enabled by default on fresh boot?",
-    a: "No. On clean boots in v0.2.0, WEBAUTHN_ENABLED (Passkeys) and PASSWORDLESS_MAGIC_LINK_ENABLED, PASSWORDLESS_EMAIL_OTP_ENABLED, and PASSWORDLESS_SMS_OTP_ENABLED default to false so first login uses email/phone and password cleanly. Administrators can enable them anytime in Console under Settings → Environment (/settings/environment).",
+    a: "No. On clean boots since v0.2.0, WEBAUTHN_ENABLED (Passkeys) and PASSWORDLESS_MAGIC_LINK_ENABLED, PASSWORDLESS_EMAIL_OTP_ENABLED, and PASSWORDLESS_SMS_OTP_ENABLED default to false so first login uses email/phone and password cleanly. Administrators can toggle them anytime in the redesigned Settings → Environment (/settings/environment) workspace with live status badges, cross-category search, ? tooltips, and a sticky unsaved-changes bar.",
+  },
+  {
+    q: "How do the 5 Login Page Templates and Drag-and-Drop Customizer work in v0.3.0?",
+    a: "AngkorGate ships 5 switchable templates — minimal, split-editorial, glass-aurora, enterprise-bento, and terminal-cyber — persisted via branding.loginTemplate (GET/PATCH /system/branding) with precedence: template prop → ?template= query → branding.loginTemplate → NEXT_PUBLIC_LOGIN_TEMPLATE → \"minimal\" (plus a ?preview=1 floating switcher pill). In /settings/content/customizer, admins can drag-and-drop reorder 8 blocks (org-badge, brand-header, announcement, credentials-form, alternative-auth, oauth-providers, security-badges, legal-footer), customize accent colors, 6 background modes, card geometry, copy, and Desktop/Tablet/Mobile Light/Dark previews backed by per-template loginCustomization JSON.",
   },
   {
     q: "How do I connect a Next.js, React, Express, or NestJS application to AngkorGate?",

@@ -20,6 +20,8 @@ AngkorGate is intentionally engineered as a focused, single-tenant IAM gateway. 
 - **Standards-Compliant OIDC 1.0 & OAuth 2.0**: Built on `oidc-provider` v9 with RS256 JWT signing, JWKS, Authorization Code + PKCE (RFC 7636), Client Credentials (M2M), Refresh Token Rotation with reuse detection, Token Introspection (RFC 7662), Token Revocation (RFC 7009), and RP-Initiated Logout.
 - **Keycloak-Friendly Migration**: Register clients via a 4-step wizard with 1-click flow presets (`SPA / React`, `Confidential Web`, `M2M Service`), import or export Keycloak client JSON, test redirect patterns in a live simulator, and rotate secrets with zero-downtime dual-secret grace windows (`1h`, `12h`, `24h`, `7d`).
 - **Modern Passwordless & Step-Up Security**: Supports WebAuthn/FIDO2 Passkeys (`@simplewebauthn/server` v14), TOTP 2FA with 10 backup codes, Magic Links, Email/SMS OTP, a built-in Dev Outbox (`/settings/dev-inbox`), and a **5-minute Step-Up ("Sudo") window** before revealing any secret.
+- **5 Login Page Templates & Drag-and-Drop Customizer (`v0.3.0`)**: Switch between `minimal`, `split-editorial`, `glass-aurora`, `enterprise-bento`, and `terminal-cyber` (`branding.loginTemplate`), test live via `?preview=1`, and customize block ordering, showcase tiles, style tokens, and copy in **Settings → Content Management → Customizer** (`/settings/content/customizer`).
+- **Redesigned Environment & Providers Console (`/settings/environment`)**: Responsive vertical category rail and mobile pill tabs with live status badges, cross-category search, `?` tooltips for raw env keys, conditional Mail/SMS provider cards, live TTL duration pills, and a sticky unsaved-changes bar.
 - **Zero-Dependency Core SDK & Framework Adapters**: `@angkorgate/sdk` uses standard Web `fetch` and `crypto.subtle` with zero runtime dependencies, complemented by `@angkorgate/react`, `@angkorgate/nextjs`, `@angkorgate/express`, and `@angkorgate/nestjs`.
 - **Pure-IAM or Full HR Mode**: Toggle **Enable ERP & HR Modules** (`enableErpHrModules`) in **Settings → Content Management** (`/settings/content`) to run strictly as an SSO/OIDC + Users Open API gateway or enable Staff Directory, Attendance (IP allowlist + GPS geofence), and Leave Queue.
 
@@ -35,6 +37,7 @@ AngkorGate is intentionally engineered as a focused, single-tenant IAM gateway. 
 | 5-min Step-Up secret reveal | ✓ | ✗ |
 | Zero-dep TypeScript SDK + framework adapters | ✓ | ✗ |
 | Dynamic OAuth provider hot-reload | ✓ | ✗ |
+| 5 login templates & drag-and-drop customizer | ✓ | ✗ |
 | Optional white-label CMS & ERP/HR toggle | ✓ | ✗ |
 @end
 
@@ -44,7 +47,7 @@ AngkorGate is intentionally engineered as a focused, single-tenant IAM gateway. 
 | --- | --- |
 | **Backend Core (`angkorgate-core`)** | NestJS 12, TypeScript, TypeORM, `oidc-provider` v9, `@simplewebauthn/server` v14, Passport.js, `jose`, `bcrypt`, `otplib`, `nodemailer`, `qrcode`, `@nestjs/swagger`, `@nestjs/throttler` |
 | **Frontend Console (`angkorgate-console`)** | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, shadcn / Base UI (`@base-ui/react`), Remixicon, `next-themes`, `zod`, `leaflet` |
-| **Databases** | SQLite (`better-sqlite3`, local dev or single-node `/setup`) / PostgreSQL 15–16+ (`pg` + 36 TypeORM migrations, production) |
+| **Databases** | SQLite (`better-sqlite3`, local dev or single-node `/setup`) / PostgreSQL 15–16+ (`pg` + 38 TypeORM migrations, production) |
 | **Cache & Sessions** | Redis (`ioredis`) with automatic in-memory LRU fallback when `REDIS_ENABLED=false` |
 | **SDK Packaging** | `tsup` (dual ESM + CJS + `.d.ts`), Node `tsx --test`, Web `fetch` & Web Crypto `crypto.subtle` |
 

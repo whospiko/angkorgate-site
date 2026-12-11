@@ -89,10 +89,10 @@ SQLite requires zero external services:
 2. Start Core with `npm run dev` (or `npm run dev:core`).
 3. `DevBootstrapService` automatically creates tables and seeds roles, permissions, scopes, dev accounts, and sample OIDC clients.
 
-[PostgreSQL / Production Setup (`v0.2.0`)]
+[PostgreSQL / Production Setup (`v0.3.0`)]
 For production deployments with PostgreSQL 15/16+:
-1. **Zero-Env `/setup` Mode (Recommended for Single-Node Docker)**: Launch `ghcr.io/whospiko/angkorgate:latest start` with `-v angkorgate_data:/data` and open `/setup` in the browser to test PostgreSQL & Redis connectivity, persist `/data/config.json` (`0600`) + `/data/.angkorgate-secrets.env`, and run all 36 TypeORM migrations automatically.
-2. **Manual `.env` + `migration:run` (Source / IaC)**: Set `DB_TYPE=postgres`, `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, and `DB_NAME` in `angkorgate-core/.env`, then run the 36 TypeORM migrations from the `angkorgate/` root:
+1. **Zero-Env `/setup` Mode (Recommended for Single-Node Docker)**: Launch `ghcr.io/whospiko/angkorgate:latest start` with `-v angkorgate_data:/data` and open `/setup` in the browser to test PostgreSQL & Redis connectivity, persist `/data/config.json` (`0600`) + `/data/.angkorgate-secrets.env`, and run all 38 TypeORM migrations automatically.
+2. **Manual `.env` + `migration:run` (Source / IaC)**: Set `DB_TYPE=postgres`, `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, and `DB_NAME` in `angkorgate-core/.env`, then run the 38 TypeORM migrations from the `angkorgate/` root:
 
 @terminal{title="Run PostgreSQL migrations" frame="macos" prompt="$" comment="#"}
 $ npm run migration:run
@@ -113,7 +113,8 @@ Beyond `.env`, administrators can configure operational settings directly from t
 - **Maintenance Mode** (`MaintenanceMiddleware` pauses public signups and OIDC/OAuth flows with HTTP `503` while keeping Admin Console access open)
 - Sensitive values are encrypted at rest with **AES-256-GCM** and require a 5-minute Step-Up check to reveal.
 
-### Settings → Content Management (`/settings/content`)
+### Settings → Content Management (`/settings/content` & `/settings/content/customizer`)
 - **White-Label Branding**: Customize `appName`, `appDescription`, `organizationName`, `logoUrl`, `faviconUrl`, `supportEmail`, `footerText`, and CMS-driven `/terms` and `/privacy` legal pages.
+- **Login Templates & Drag-and-Drop Customizer (`v0.3.0`)**: Switch across 5 login templates (`minimal`, `split-editorial`, `glass-aurora`, `enterprise-bento`, `terminal-cyber`) and customize per-template block order, styles, copy, and showcase tiles at `/settings/content/customizer`.
 - **Pure-IAM vs ERP & HR Mode**: Toggle `enableErpHrModules` (`Enable ERP & HR Modules`) to hide **Directory** and **HR & Workforce** menus for lean SSO/OIDC deployments, or enable them for full workforce management.
 - **Role Governance**: Manage `allowedDashboardRoles` and `sidebarGroupRoles`.

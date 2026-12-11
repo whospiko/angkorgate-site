@@ -10,7 +10,7 @@
 AngkorGate is a self-hosted **Identity & Access Management (IAM)** and **Federated Identity Broker** platform designed as a clean, developer-friendly alternative to heavy enterprise IAM suites.
 
 ### Scope, Repository & Design Philosophy
-- **Repository**: `https://github.com/whospiko/angkorgate.git` (Author: `Heng Kakada`, root workspace `v0.2.0`, SDK packages `v0.2.0`; `MIT License (planned)`, external contributions currently closed per `Readme.md`).
+- **Repository**: `https://github.com/whospiko/angkorgate.git` (Author: `Heng Kakada`, root workspace `v0.3.0`, Core `v0.3.0`, SDK packages `v0.3.0`; `MIT License (planned)`, external contributions currently closed per `Readme.md`).
 - **Single-Tenant by Design**: AngkorGate is intentionally built as a focused, single-tenant IAM gateway (multi-tenancy is explicitly listed as a non-feature in `Readme.md`).
 - **Zero-Config Local Dev + Production Scale**: Uses `better-sqlite3` (`./dev.sqlite` or `:memory:`) for instant local boot without Docker or PostgreSQL, and TypeORM migrations with PostgreSQL (`pg`) + Redis (`ioredis`) for production.
 - **Modular Monorepo Layout**:
@@ -33,7 +33,7 @@ angkorgate/
 │   │   ├── cache/                # Redis (ioredis) with automatic in-memory LRU fallback
 │   │   ├── common/               # Filters, TransformInterceptor, RequestIdMiddleware, AppThrottlerGuard, DB helpers
 │   │   ├── config/               # Environment & database configuration loader
-│   │   ├── database/             # TypeORM data-source & 36 incremental migrations
+│   │   ├── database/             # TypeORM data-source & 38 incremental migrations (incl. loginTemplate & loginCustomization)
 │   │   ├── employees/            # Optional HR/Workforce: staff, org chart, departments, schedules, attendance, leaves, docs, position schemas
 │   │   ├── notifications/        # Mail (console/SMTP), SMS (console/Twilio/webhook), and DevOutbox capture
 │   │   ├── oauth/                # Inbound Social Identity Brokering (Google, GitHub, Discord, Microsoft, Telegram, Apple)
@@ -80,9 +80,9 @@ angkorgate/
 
 ## 2. Key Highlights & Developer Value Proposition
 
-1. **Keycloak-Grade Dev Mode & Zero-Env Production `/setup` (`v0.2.0`)**:
+1. **Keycloak-Grade Dev Mode & Zero-Env Production `/setup` (`v0.2.0+`)**:
    - No Docker or PostgreSQL needed to start hacking. `DevBootstrapService` automatically creates the SQLite schema, seeds 8 system roles, 17 permissions, 8 OIDC scopes, the first-party `angkorgate-console` client (`demo-app` is opt-in via `SEED_DEMO_APPS=true`, `clinic-app` removed), and verified dev accounts for every role.
-   - In production (`start`), Core supports **zero-env Setup Mode** (`src/setup/` + `src/bootstrap/runtime-env.ts`): auto-persists secrets in `/data/.angkorgate-secrets.env` (`0600`), lets admins configure & live-test PostgreSQL/SQLite and Redis inside `/setup`, saves AES-256-GCM encrypted credentials in `/data/config.json` (`0600`), runs the 36 TypeORM migrations, and hot-swaps live into `AppModule` with zero container restart.
+   - In production (`start`), Core supports **zero-env Setup Mode** (`src/setup/` + `src/bootstrap/runtime-env.ts`): auto-persists secrets in `/data/.angkorgate-secrets.env` (`0600`), lets admins configure & live-test PostgreSQL/SQLite and Redis inside `/setup`, saves AES-256-GCM encrypted credentials in `/data/config.json` (`0600`), runs the 38 TypeORM migrations, and hot-swaps live into `AppModule` with zero container restart.
 2. **Standards-Compliant OIDC 1.0 & OAuth 2.0 Engine**:
    - Full Discovery, JWKS (`RS256`), Authorization Code + PKCE (RFC 7636), Client Credentials (M2M), Refresh Token, Token Introspection (RFC 7662), Token Revocation (RFC 7009), and RP-Initiated Logout.
    - Downstream apps integrate with standard OIDC — no third-party social SDKs needed in client services.
@@ -93,10 +93,13 @@ angkorgate/
 4. **Zero-Downtime Operations & Secret Rotation**:
    - **Dual-Secret Rotation** with configurable grace windows (`1h`, `12h`, `24h`, `7d`) keeps old secrets valid as expiring secondary secrets while microservices roll over.
    - **Dynamic OAuth Strategy Reload** hot-swaps Google/GitHub/Discord/Microsoft/Telegram/Apple credentials from the database without restarting `angkorgate-core`.
-   - **Live Runtime Config** (`/settings/environment`) edits Mail, SMS, WebAuthn, Passwordless, JWT/OIDC TTLs, and Maintenance Mode in real time with AES-256-GCM at-rest encryption for secrets.
-5. **Drop-In Full-Stack SDKs**:
+   - **Live Runtime Config** (`/settings/environment`) edits Mail, SMS, WebAuthn, Passwordless, JWT/OIDC TTLs, and Maintenance Mode in real time with AES-256-GCM at-rest encryption for secrets (redesigned in `v0.3.0` with a left vertical category rail, mobile pill tabs, cross-category search, `?` tooltips, conditional provider panels, live TTL pills, and sticky save bar).
+5. **5 Login Page Templates & Drag-and-Drop Customizer (`v0.3.0`)**:
+   - Switch between 5 login templates (`minimal`, `split-editorial`, `glass-aurora`, `enterprise-bento`, `terminal-cyber`) persisted via `branding.loginTemplate` (`GET/PATCH /system/branding`), with strict template resolution precedence and a `?preview=1` floating template/theme switcher pill.
+   - Customize block order, visibility, style tokens, copy overrides, and showcase tiles per template in the WordPress-style **Drag-and-Drop Login Customizer** (`/settings/content/customizer`), persisted via `branding.loginCustomization`.
+6. **Drop-In Full-Stack SDKs**:
    - `@angkorgate/sdk` has **zero runtime dependencies** (works on Node, Bun, Deno, Edge, browsers) and pairs with dedicated adapters for React, Next.js App Router, Express, and NestJS.
-6. **Pure-IAM or Full ERP/HR Mode**:
+7. **Pure-IAM or Full ERP/HR Mode**:
    - Toggle **Enable ERP & HR Modules** (`enableErpHrModules`) in Content Management (`/settings/content`) to run AngkorGate strictly as a lean SSO/OIDC gateway or unlock full Staff Directory, Attendance (IP allowlist + GPS geofence), Leave Queue, Org Chart, and Customer CRM.
 
 ---
@@ -215,8 +218,10 @@ angkorgate/
   - Searches users, employees, and client apps dynamically; jumps to console pages; runs quick actions (**Create API Key**, **Toggle Maintenance Mode**, **Purge Redis/Memory Cache**, **Open Help**).
 - **Self-Service Account Portal (`/account`)**:
   - For end users and staff: Profile editing, Security (password change, TOTP MFA, WebAuthn Passkeys, linked social OAuth accounts), Active Sessions (OS/browser/IP + **Revoke All Other Sessions**), and Employee Workspace tab. Supports `?return_url=...&app_name=...` return button for downstream apps.
-- **White-Label CMS & Legal Pages (`/settings/content`, `/terms`, `/privacy`)**:
-  - Configure `appName`, `appDescription`, `organizationName`, `logoUrl`, `faviconUrl`, `supportEmail`, `footerText`, `allowedDashboardRoles`, `enableErpHrModules`, and `sidebarGroupRoles`.
+- **White-Label CMS, Login Templates & Drag-and-Drop Customizer (`/settings/content`, `/settings/content/customizer`, `/terms`, `/privacy`)**:
+  - Configure `appName`, `appDescription`, `organizationName`, `logoUrl`, `faviconUrl`, `supportEmail`, `footerText`, `allowedDashboardRoles`, `enableErpHrModules`, `sidebarGroupRoles`, `loginTemplate`, and `loginCustomization` via `GET/PATCH /system/branding`.
+  - **5 Switchable Login Templates (`v0.3.0`)**: `minimal` (default), `split-editorial`, `glass-aurora`, `enterprise-bento`, and `terminal-cyber`, resolved in order (`template` prop → `?template=` → `branding.loginTemplate` → `NEXT_PUBLIC_LOGIN_TEMPLATE` → `"minimal"`), with a `?preview=1` floating template & Light/Dark switcher pill.
+  - **WordPress-Style Drag-and-Drop Login Customizer (`/settings/content/customizer`)**: Reorder/toggle 8 blocks (`org-badge`, `brand-header`, `announcement`, `credentials-form`, `alternative-auth`, `oauth-providers`, `security-badges`, `legal-footer`) on the live canvas or sidebar, set per-template style overrides (`accentColor`, `backgroundMode`, `backgroundColor`, `cardRadius`, `cardShadow`, `cardWidth`, `cardBlur`, `buttonStyle`), copy overrides (`customHeading`, `customSubheading`, `submitLabel`, `announcementText`, `announcementTone`, `customFooterText`, `showForgotPassword`), `splitDirection` & `showcaseOrder` (`split-editorial` / `enterprise-bento`), and preview across Desktop/Tablet/Mobile & Light/Dark modes.
 - **Operations & Developer Tools**:
   - **Audit Logs (`/audit`, `/audit-logs`)**: Tamper-evident trail recorded via `AuditInterceptor` and `@Audit` metadata.
   - **System Health & Cache (`/system/health`, `/system/cache`)**: Core health, Redis vs in-memory status, and cache purge (`POST /system/cache/purge`).
@@ -321,6 +326,8 @@ WEBAUTHN_ORIGINS=http://localhost:4000,http://localhost:3000,http://localhost:80
 CORE_API_URL=http://localhost:8080
 NEXT_PUBLIC_CORE_API_URL=http://localhost:8080
 NEXT_PUBLIC_CONSOLE_URL=http://localhost:4000
+# Optional fallback login template: minimal | split-editorial | glass-aurora | enterprise-bento | terminal-cyber
+# NEXT_PUBLIC_LOGIN_TEMPLATE=minimal
 ```
 
 ### 4.5 Official SDK & Framework Packages (`packages/*`)
@@ -374,7 +381,7 @@ All 5 packages build dual ESM + CJS + `.d.ts` bundles via `tsup` (`npm run build
     ```
     Auto-generates and persists `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `MFA_ENCRYPTION_KEY` in `/data/.angkorgate-dev-secrets.env`, symlinks `/app/angkorgate-core/oidc-keys` → `/data/oidc-keys`, sets `DB_TYPE=sqlite`, `DB_SQLITE_DATABASE=/data/angkorgate.sqlite`, `REDIS_ENABLED=false`, `CREATE_DEV_ADMIN=true`, `COOKIE_SECURE=false` (unless `--hostname=https://...`), `TRUST_PROXY=1`, and supports `AG_BOOTSTRAP_ADMIN_EMAIL` / `AG_BOOTSTRAP_ADMIN_PASSWORD` (default `admin@angkorgate.local` / `admin1234`), `--hostname=<url>` (or `AG_PUBLIC_URL`), and `--http-port=<port>`.
   - **Production Mode (`start` — Zero-Env Capable + Optional Explicit Overrides)**:
-    In `v0.2.0`, `start` can launch with **zero environment variables**: `entrypoint.sh` auto-persists `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `MFA_ENCRYPTION_KEY` in `${AG_DATA_DIR}/.angkorgate-secrets.env` (`0600`, where `AG_DATA_DIR` defaults to `/data`), sets `AG_COOKIE_SECURE_AUTO=true` (auto-aligning `COOKIE_SECURE` to `https://` vs `http://` from `--hostname` or `/setup` `serverUrl`), and boots `SetupAppModule` into `/setup` when neither `/data/config.json` nor `DB_HOST`/`DB_SQLITE_DATABASE` is present. Submitting `/setup` tests DB/Redis connectivity, runs all 36 TypeORM migrations (for PostgreSQL), writes `/data/config.json` (`0600` with AES-256-GCM `passwordEncrypted`), and switches live to `AppModule`. Explicit env vars (`DB_*`, `REDIS_*`, `JWT_*`, `MFA_ENCRYPTION_KEY`) always override persisted files, and `entrypoint.sh` runs `typeorm migration:run` on subsequent boots when PostgreSQL is configured (unless `AG_SKIP_MIGRATIONS=true`). `Dockerfile` uses a setup-aware `HEALTHCHECK` (`setupMode: true` skips the `/oidc/.well-known/openid-configuration` probe).
+    In `v0.2.0+` / `v0.3.0`, `start` can launch with **zero environment variables**: `entrypoint.sh` auto-persists `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `MFA_ENCRYPTION_KEY` in `${AG_DATA_DIR}/.angkorgate-secrets.env` (`0600`, where `AG_DATA_DIR` defaults to `/data`), sets `AG_COOKIE_SECURE_AUTO=true` (auto-aligning `COOKIE_SECURE` to `https://` vs `http://` from `--hostname` or `/setup` `serverUrl`), and boots `SetupAppModule` into `/setup` when neither `/data/config.json` nor `DB_HOST`/`DB_SQLITE_DATABASE` is present. Submitting `/setup` tests DB/Redis connectivity, runs all 38 TypeORM migrations (for PostgreSQL, including `1700000035000-AddLoginTemplateToSystemConfig.ts` and `1700000036000-AddLoginCustomizationToSystemConfig.ts`), writes `/data/config.json` (`0600` with AES-256-GCM `passwordEncrypted`), and switches live to `AppModule`. Explicit env vars (`DB_*`, `REDIS_*`, `JWT_*`, `MFA_ENCRYPTION_KEY`) always override persisted files, and `entrypoint.sh` runs `typeorm migration:run` on subsequent boots when PostgreSQL is configured (unless `AG_SKIP_MIGRATIONS=true`). `Dockerfile` uses a setup-aware `HEALTHCHECK` (`setupMode: true` skips the `/oidc/.well-known/openid-configuration` probe).
 - **Runtime Cookie & Proxy Controls**:
   - `COOKIE_SECURE` / `AG_COOKIE_SECURE_AUTO`: `"false"`/`"0"` allows plain HTTP cookies in `start-dev`; in `start` without explicit `COOKIE_SECURE`, `AG_COOKIE_SECURE_AUTO=true` derives it automatically from `--hostname` or `/setup` `serverUrl`.
   - `TRUST_PROXY` (`angkorgate-core/src/bootstrap/configure-app.ts`): configures Express `app.set('trust proxy', ...)` (`true`, numeric hop count, `false`, or default `1`).
@@ -451,7 +458,7 @@ npm run build       # Build SDK packages, Core, and Console
   - `POST /auth/login/mfa`, `POST /auth/verify-email`, `POST /auth/mfa/verify`, `POST /auth/passwordless/*/verify`, `POST /auth/step-up/verify`, `POST /auth/step-up/passkey/verify`, `GET/POST /auth/email/confirm`: **10 req/min/IP**
 
 ### 4.11 Complete Live Runtime Settings Reference (`runtime-config.constants.ts`)
-24 live-editable keys across 6 categories (sensitive keys encrypted at rest with **AES-256-GCM** and gated behind Step-Up reveal):
+32 live-editable keys across 6 categories (sensitive keys encrypted at rest with **AES-256-GCM** and gated behind Step-Up reveal), managed in the redesigned **Environment & Providers** console (`/settings/environment`) featuring a left vertical category rail (`lg+`) + mobile pill tabs with live status badges, cross-category search, `?` env key/description tooltips, conditional Mail/SMS provider panels, live TTL duration pills (`= 1h`, `= 180d`), and a sticky unsaved-changes bar:
 - **`mail`**: `MAIL_PROVIDER` (`console` | `smtp`), `MAIL_FROM`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_SECURE`, `MAIL_USER`, `MAIL_PASS` *(secret)*
 - **`sms`**: `SMS_PROVIDER` (`console` | `twilio` | `webhook`), `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` *(secret)*, `TWILIO_FROM_NUMBER`, `SMS_WEBHOOK_URL`, `SMS_WEBHOOK_SECRET` *(secret)*
 - **`passwordless`**: `PASSWORDLESS_MAGIC_LINK_ENABLED`, `PASSWORDLESS_EMAIL_OTP_ENABLED`, `PASSWORDLESS_SMS_OTP_ENABLED`, `APP_WEB_URL`, `PASSWORDLESS_AUTO_REGISTER`, `PASSWORDLESS_MAGIC_LINK_TTL_MINUTES` (`15`), `PASSWORDLESS_OTP_TTL_MINUTES` (`10`), `PASSWORDLESS_COOLDOWN_SECONDS` (`60`), `PASSWORDLESS_MAX_OTP_ATTEMPTS` (`5`)
@@ -497,8 +504,9 @@ The Console runs on **`http://localhost:4000`** (with Core on **`http://localhos
   - `/webhooks` — HMAC Webhook endpoints & delivery logs
   - `/api-explorer` — Embedded Swagger OpenAPI explorer
   - `/audit` — Immutable audit log viewer
-  - `/settings/content` — White-label branding, `allowedDashboardRoles`, `enableErpHrModules` toggle, `sidebarGroupRoles`
-  - `/settings/environment` — Live Runtime Config (SMTP, SMS, Passkeys, Passwordless, Token TTLs, Maintenance Mode)
+  - `/settings/content` — White-label branding, `allowedDashboardRoles`, `enableErpHrModules` toggle, `sidebarGroupRoles`, and 5-template Login Picker
+  - `/settings/content/customizer` — WordPress-style Drag-and-Drop Login Customizer (block ordering, per-template style/copy overrides, split showcase tiles, Desktop/Tablet/Mobile & Light/Dark preview)
+  - `/settings/environment` — Redesigned Live Runtime Config (vertical category rail + mobile pill tabs, live status badges, cross-category search, `?` tooltips, conditional Mail/SMS cards, live TTL duration pills, sticky save bar)
   - `/settings/dev-inbox` — Dev Outbox viewer for local Magic Links & OTPs
   - `/system/health` & `/system/cache` — Core health & Redis/Memory cache metrics
   - `/employees` & `/attendance` — HR Staff Directory, Org Chart, Departments, Leave Queue, Attendance & GPS Geofence / IP Policy Builder (when ERP/HR is enabled)

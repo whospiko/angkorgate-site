@@ -12,6 +12,9 @@ import { cn } from "@/lib/utils";
 
 export function ConsoleGallery() {
   const [activeTab, setActiveTab] = React.useState(CONSOLE_GALLERY[0].id);
+  const [activeVariants, setActiveVariants] = React.useState<
+    Record<string, string>
+  >({});
 
   return (
     <section
@@ -31,7 +34,8 @@ export function ConsoleGallery() {
                 angkorgate-console
               </code>{" "}
               (:4000) alongside system topology visuals — covering 5 admin
-              portals, OIDC Discovery, RBAC, API Keys, and White-Label CMS.
+              portals, OIDC Discovery, RBAC, API Keys, redesigned Environment
+              settings, and 5 switchable Login Templates.
             </p>
           </div>
           <div className="flex justify-start md:col-span-4 md:justify-end">
@@ -58,36 +62,77 @@ export function ConsoleGallery() {
             </TabsList>
           </div>
 
-          {CONSOLE_GALLERY.map((item) => (
-            <TabsContent key={item.id} value={item.id} className="mt-0">
-              <Card className="osg-card-hover overflow-hidden rounded-[8px] border border-border bg-background shadow-none">
-                <CardContent className="p-0">
-                  <div className="grid lg:grid-cols-12">
-                    {/* Screenshot / Visual */}
-                    <div className="min-w-0 border-b border-border bg-[#202124] p-3 sm:p-5 lg:col-span-8 lg:border-r lg:border-b-0">
-                      <div className="mb-3 flex items-center justify-between rounded-[6px] border border-white/10 bg-black/30 px-3 py-1.5">
-                        <div className="flex items-center gap-1.5">
-                          <span className="size-2.5 rounded-full bg-[#ea4335]" />
-                          <span className="size-2.5 rounded-full bg-[#fbbc04]" />
-                          <span className="size-2.5 rounded-full bg-[#34a853]" />
+          {CONSOLE_GALLERY.map((item) => {
+            const variants = item.variants;
+            const selectedVariantId = variants?.length
+              ? activeVariants[item.id] ?? variants[0].id
+              : null;
+            const currentVariant = variants?.find(
+              (v) => v.id === selectedVariantId
+            );
+            const displayImage = currentVariant?.image ?? item.image;
+            const displayAlt = currentVariant?.alt ?? item.alt;
+
+            return (
+              <TabsContent key={item.id} value={item.id} className="mt-0">
+                <Card className="osg-card-hover overflow-hidden rounded-[8px] border border-border bg-background shadow-none">
+                  <CardContent className="p-0">
+                    <div className="grid lg:grid-cols-12">
+                      {/* Screenshot / Visual */}
+                      <div className="min-w-0 border-b border-border bg-[#202124] p-3 sm:p-5 lg:col-span-8 lg:border-r lg:border-b-0">
+                        <div className="mb-3 flex items-center justify-between rounded-[6px] border border-white/10 bg-black/30 px-3 py-1.5">
+                          <div className="flex items-center gap-1.5">
+                            <span className="size-2.5 rounded-full bg-[#ea4335]" />
+                            <span className="size-2.5 rounded-full bg-[#fbbc04]" />
+                            <span className="size-2.5 rounded-full bg-[#34a853]" />
+                          </div>
+                          <span className="font-mono text-[11px] text-zinc-300">
+                            {currentVariant && item.id === "login"
+                              ? `/login?template=${currentVariant.id === "custom-bento" ? "enterprise-bento" : currentVariant.id}&preview=1`
+                              : item.route}
+                          </span>
+                          <span className="font-mono text-[10px] text-[#81c995]">
+                            verified
+                          </span>
                         </div>
-                        <span className="font-mono text-[11px] text-zinc-300">
-                          {item.route}
-                        </span>
-                        <span className="font-mono text-[10px] text-[#81c995]">
-                          verified
-                        </span>
+                        {variants?.length ? (
+                          <div className="mb-3 flex flex-wrap items-center gap-1.5">
+                            {variants.map((variant) => {
+                              const isSelected =
+                                variant.id === selectedVariantId;
+                              return (
+                                <button
+                                  key={variant.id}
+                                  type="button"
+                                  onClick={() =>
+                                    setActiveVariants((prev) => ({
+                                      ...prev,
+                                      [item.id]: variant.id,
+                                    }))
+                                  }
+                                  className={cn(
+                                    "rounded-[4px] border px-2.5 py-1 font-mono text-[11px] transition-colors",
+                                    isSelected
+                                      ? "border-[#8ab4f8]/60 bg-[#1e3a5f] text-[#8ab4f8]"
+                                      : "border-white/10 bg-black/30 text-zinc-300 hover:border-white/25 hover:text-white"
+                                  )}
+                                >
+                                  {variant.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        ) : null}
+                        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[6px] border border-white/10 bg-zinc-950">
+                          <Image
+                            src={displayImage}
+                            alt={displayAlt}
+                            fill
+                            loading="eager"
+                            className="object-contain object-top"
+                          />
+                        </div>
                       </div>
-                      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[6px] border border-white/10 bg-zinc-950">
-                        <Image
-                          src={item.image}
-                          alt={item.alt}
-                          fill
-                          loading="eager"
-                          className="object-contain object-top"
-                        />
-                      </div>
-                    </div>
 
                     {/* Details side panel */}
                     <div className="flex min-w-0 flex-col justify-between p-6 sm:p-8 lg:col-span-4">
@@ -130,7 +175,8 @@ export function ConsoleGallery() {
                 </CardContent>
               </Card>
             </TabsContent>
-          ))}
+            );
+          })}
         </Tabs>
 
         {/* Thumbnail switcher strip */}

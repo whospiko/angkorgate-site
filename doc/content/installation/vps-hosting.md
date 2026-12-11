@@ -324,7 +324,7 @@ Open `https://auth.yourdomain.com/setup` to finish onboarding:
 1. **Database Settings**: Enter PostgreSQL host `angkorgate-db` (or `postgres` in Compose), port `5432`, user `angkorgate`, your password, and database `angkorgate`. Click **Test Database Connection**.
 2. **Cache Settings**: Select **Redis**, enter host `angkorgate-redis` (or `redis` in Compose) and port `6379`, then click **Test Redis Connection**.
 3. **General & Application Settings**: Set **Server Base URL** to `https://auth.yourdomain.com` (because `--hostname=https://auth.yourdomain.com` was passed, `AG_COOKIE_SECURE_AUTO=true` automatically enforces `COOKIE_SECURE=true`).
-4. **Administrator Account**: Create the permanent root `ADMIN` user. AngkorGate runs all 36 PostgreSQL migrations, saves AES-256-GCM encrypted credentials to `/data/config.json` (`0600`), swaps live into `AppModule`, and locks `/setup` (`403 Forbidden`).
+4. **Administrator Account**: Create the permanent root `ADMIN` user. AngkorGate runs all 38 PostgreSQL migrations, saves AES-256-GCM encrypted credentials to `/data/config.json` (`0600`), swaps live into `AppModule`, and locks `/setup` (`403 Forbidden`).
 
 **Upgrades & Backups:**
 

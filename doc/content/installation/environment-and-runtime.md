@@ -1,10 +1,10 @@
 ---
 title: Environment & Runtime Config
-description: Reference all AngkorGate Core and Console .env variables, 24 live AES-256-GCM runtime settings, SEED_DEMO_APPS, and CMS role governance options.
+description: Reference all AngkorGate Core and Console .env variables, 32 live AES-256-GCM runtime settings, redesigned /settings/environment UX, SEED_DEMO_APPS, and CMS role governance options.
 order: 2
 ---
 
-AngkorGate splits configuration cleanly into **boot-time `.env` variables** (database, ports, cryptographic root secrets, Redis) and **24 live-editable Runtime Config keys** managed in **Settings → Environment** (`/settings/environment`).
+AngkorGate splits configuration cleanly into **boot-time `.env` variables** (database, ports, cryptographic root secrets, Redis) and **32 live-editable Runtime Config keys** managed in **Settings → Environment** (`/settings/environment`).
 
 ## Boot-Time Environment Variables
 
@@ -48,6 +48,7 @@ AngkorGate splits configuration cleanly into **boot-time `.env` variables** (dat
 | `CORE_API_URL` | `http://localhost:8080` | Server-side URL used by Next.js Server Actions & Route Handlers |
 | `NEXT_PUBLIC_CORE_API_URL` | `http://localhost:8080` | Browser-facing Core API URL (defaults to `window.location.origin` in single-origin mode) |
 | `NEXT_PUBLIC_CONSOLE_URL` | `http://localhost:4000` | Public Console URL for post-authentication redirects |
+| `NEXT_PUBLIC_LOGIN_TEMPLATE` | *(optional; falls back to `minimal`)* | Fallback login template ID (`minimal`, `split-editorial`, `glass-aurora`, `enterprise-bento`, `terminal-cyber`) when not overridden by `branding.loginTemplate`, `?template=`, or `template` prop |
 | `COOKIE_SECURE` | Auto (`AG_COOKIE_SECURE_AUTO`) / `false` *(`start-dev`)* | Set explicitly (`true` behind HTTPS, `false` for plain HTTP); in `start` mode without an explicit value, `AG_COOKIE_SECURE_AUTO=true` derives it from `serverUrl` / `--hostname` |
 | `TRUST_PROXY` | `1` *(Docker)* | Proxy trust passed to Express (`true`, hop count like `1`/`2`, or `false`) for `X-Forwarded-*` headers |
 @end
@@ -59,9 +60,18 @@ When AngkorGate runs in production (`start`) without pre-injected `.env` secrets
 - **`/data/.angkorgate-secrets.env` (`0600`)**: Auto-generated 64-character hex `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `MFA_ENCRYPTION_KEY`. Loaded before `AppModule` initializes; explicit environment variables always override values from this file.
 - **`/data/config.json` (`0600`)**: Written atomically by the `/setup` wizard (`version: 1`, `serverUrl`, `database`, `cache`). Database and Redis passwords are encrypted at rest with **AES-256-GCM** (`passwordEncrypted`) using `MFA_ENCRYPTION_KEY`. Explicit `DB_HOST` / `DB_SQLITE_DATABASE` or `REDIS_HOST` environment variables take precedence on restart.
 
-## 24 Live Runtime Config Keys (`/settings/environment`)
+## 32 Live Runtime Config Keys (`/settings/environment`)
 
 Runtime settings live in PostgreSQL/SQLite (`runtime-config.constants.ts`) and take effect immediately without restarting `angkorgate-core`. Sensitive credentials are encrypted at rest with **AES-256-GCM** using `MFA_ENCRYPTION_KEY` and gated behind a **5-minute Step-Up check** (`GET /system/runtime-config/:key/reveal`).
+
+### Redesigned Environment & Providers Console (`v0.3.0`)
+
+The **Environment & Providers** screen (`/settings/environment`) is structured for fast operational scanning with minimal visual clutter:
+
+- **Responsive Category Navigation**: A left vertical category rail on desktop (`lg+`) and horizontal scrollable pill tabs on mobile (`<lg`) organize **Email**, **SMS**, **Passwordless**, **Passkeys**, **Sessions**, and **System**, each displaying a live status badge (`Console` / `SMTP`, `Twilio` / `Webhook`, `X/3 on`, `On` / `Off`, `1h / 180d`, `Normal` / `Maint.`) and an amber dot when unsaved edits exist.
+- **Cross-Category Search & `?` Tooltips**: Use the top `Search settings...` bar to filter across all 32 keys simultaneously. Verbose descriptions and raw environment variable names live inside compact `?` tooltips, while database-overridden fields (`source === "database"`) show a subtle `DB` badge and per-field **Reset** button.
+- **Conditional Provider Cards**: **Email** switches between `Console Log` (with collapsible pre-configured SMTP credentials) and `SMTP Server` + Test Email footer; **SMS** switches between `Console`, `Twilio`, and `Webhook` cards showing only the selected provider's fields + Test SMS footer.
+- **Live TTL Pills & Sticky Save Bar**: Token lifetime inputs (`App JWT` and `OIDC Tokens`) render live formatted duration pills (such as `= 1h` and `= 180d`), **Maintenance Mode** highlights with an amber warning state when active, and a sticky bottom unsaved-changes bar tracks dirty changes alongside top `Discard` / `Save Changes` controls.
 
 ### `mail` & `sms` Notifications
 | Category | Key | Default / Options | Secret |
@@ -96,8 +106,9 @@ Runtime settings live in PostgreSQL/SQLite (`runtime-config.constants.ts`) and t
 
 ## White-Label CMS & Pure-IAM Mode (`/settings/content`)
 
-Configure branding and module surface area in **Settings → Content Management** (`/settings/content`):
+Configure branding, login appearance, and module surface area in **Settings → Content Management** (`/settings/content`) and **Login Customizer** (`/settings/content/customizer`):
 
 - **Branding & Legal Pages**: Set `appName`, `appDescription`, `organizationName`, `logoUrl`, `faviconUrl`, `supportEmail`, `footerText`, and CMS-managed `/terms` and `/privacy` routes.
+- **Login Templates & Drag-and-Drop Customizer (`v0.3.0`)**: Pick one of 5 login templates (`loginTemplate` via `GET/PATCH /system/branding`) and launch `/settings/content/customizer` to customize per-template block order, style tokens, copy overrides, and showcase tiles (`loginCustomization`). See [Account Portal, Login Customizer & Passwordless](/guides/auth-and-account-portal/).
 - **`enableErpHrModules` (Pure-IAM Toggle)**: Disable this toggle to run AngkorGate strictly as an SSO/OIDC identity gateway—hiding **Directory** and **HR & Workforce** portal menus cleanly across the Console.
 - **`allowedDashboardRoles` & `sidebarGroupRoles`**: Control which RBAC roles can access `/dashboard` (non-matching roles route to `/account`) and which sidebar groups appear per role.

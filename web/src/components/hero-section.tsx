@@ -47,8 +47,8 @@ export function HeroSection() {
                 </strong>{" "}
                 An open-source, self-hostable Identity &amp; Access Management
                 platform inspired by Cambodia — bringing OIDC 1.0, OAuth 2.0,
-                WebAuthn Passkeys, 5-minute Step-Up Auth, and RBAC to modern
-                applications.
+                WebAuthn Passkeys, 5-minute Step-Up Auth, 5 customizable Login
+                Templates, and RBAC to modern applications.
               </p>
             </div>
 

@@ -81,7 +81,7 @@ Open `http://127.0.0.1:8080/setup` (or `https://auth.yourdomain.com/setup` behin
 
 ### Automatic live switch (zero restart)
 
-When you submit `/setup`, Core runs all 36 TypeORM migrations (for PostgreSQL), writes `/data/config.json` (`0600`, with DB and Redis passwords encrypted via **AES-256-GCM**), switches in-process from `SetupAppModule` to the full `AppModule`, locks `/setup` (`403 Forbidden`), and redirects straight to `/dashboard?welcome=1`.
+When you submit `/setup`, Core runs all 38 TypeORM migrations (for PostgreSQL), writes `/data/config.json` (`0600`, with DB and Redis passwords encrypted via **AES-256-GCM**), switches in-process from `SetupAppModule` to the full `AppModule`, locks `/setup` (`403 Forbidden`), and redirects straight to `/dashboard?welcome=1`.
 @end
 
 [Local Source (`npm run dev`)]
@@ -170,7 +170,7 @@ When running against PostgreSQL (`DB_TYPE=postgres`), schema is managed with `np
 
 ## Pre-Seeded OIDC Client Applications
 
-On a clean `v0.2.0` boot (SQLite or PostgreSQL), AngkorGate seeds **only** the first-party Admin Console client (`angkorgate-console`):
+On a clean `v0.3.0` boot (SQLite or PostgreSQL), AngkorGate seeds **only** the first-party Admin Console client (`angkorgate-console`):
 
 | Client ID (`appCode`) | Client Type | Default Behavior |
 | --- | --- | --- |
@@ -178,7 +178,7 @@ On a clean `v0.2.0` boot (SQLite or PostgreSQL), AngkorGate seeds **only** the f
 | `demo-app` *(opt-in)* | Public SPA | Seeded **only** when `SEED_DEMO_APPS=true`; whitelists `https://oidcdebugger.com/debug` and `http://localhost:3001/callback` |
 
 @note{type="tip" title="Connecting your own application"}
-`clinic-app` is no longer seeded in `v0.2.0`. Register your own `SPA / React`, `Confidential Web`, or `M2M Service` client in **Console → Client Applications** (`/apps`) by following the [Connect Your App](/guides/connect-your-app/) guide.
+`clinic-app` is no longer seeded in `v0.3.0`. Register your own `SPA / React`, `Confidential Web`, or `M2M Service` client in **Console → Client Applications** (`/apps`) by following the [Connect Your App](/guides/connect-your-app/) guide.
 @end
 
 ## Verification & Quality Scripts

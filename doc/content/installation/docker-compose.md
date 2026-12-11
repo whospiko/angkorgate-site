@@ -144,7 +144,7 @@ Open `https://auth.yourdomain.com/setup` (or `http://127.0.0.1:8080/setup` for l
 1. **Database Settings**: Select **PostgreSQL** or **SQLite** (`/data/angkorgate.sqlite`) and click **Test Database Connection**.
 2. **Cache Settings**: Select **In-Memory** or **Redis** and click **Test Redis Connection**.
 3. **General & Application Settings**: Set your **Application Name**, **Server Base URL** (`https://auth.yourdomain.com`), and optional branding. Setting an `https://` Server Base URL automatically enables `COOKIE_SECURE=true` via `AG_COOKIE_SECURE_AUTO` (unless `COOKIE_SECURE` was explicitly set).
-4. **Administrator Account**: Create the permanent root `ADMIN` user. Core runs the 36 TypeORM migrations (for PostgreSQL), writes `/data/config.json` (`0600` with AES-256-GCM `passwordEncrypted`), swaps live into full `AppModule` without restarting the container, and locks `/setup` (`403 Forbidden`).
+4. **Administrator Account**: Create the permanent root `ADMIN` user. Core runs the 38 TypeORM migrations (for PostgreSQL), writes `/data/config.json` (`0600` with AES-256-GCM `passwordEncrypted`), swaps live into full `AppModule` without restarting the container, and locks `/setup` (`403 Forbidden`).
 
 @image{src="/images/console-setup.png" alt="AngkorGate /setup wizard showing Database Settings, Redis Cache Settings, and Test Connection checks" expand}
 
@@ -184,7 +184,7 @@ $ npm run start
 Use `--pull always` (or `docker pull ghcr.io/whospiko/angkorgate:latest` / Compose `pull_policy: always`) before recreating containers so Docker does not keep running a previously cached `:latest` image. In local `start-dev` testing, stop the container and remove its named volume (`docker rm -f angkorgate && docker volume rm angkorgate_data`) before starting the new image so SQLite, `/data/.angkorgate-dev-secrets.env`, and `/data/oidc-keys` are re-initialized cleanly. In production `start` mode, keep `angkorgate_data`, `angkorgate_uploads`, and PostgreSQL volumes intact so `/data/config.json`, `/data/.angkorgate-secrets.env`, and `/data/oidc-keys` survive upgrades; `entrypoint.sh` runs pending PostgreSQL migrations automatically on boot.
 
 ### Are Passkeys and Magic Link / OTP enabled by default on a fresh boot?
-No. Both `WEBAUTHN_ENABLED` and `PASSWORDLESS_*_ENABLED` default to `false` on a fresh `v0.2.0` boot in `start-dev` and `start` modes. Enable them live from **Settings → Environment** (`/settings/environment`) after configuring your domain, `WEBAUTHN_RP_ID`, and SMTP/SMS transport.
+No. Both `WEBAUTHN_ENABLED` and `PASSWORDLESS_*_ENABLED` default to `false` on a fresh `v0.3.0` boot in `start-dev` and `start` modes. Enable them live from **Settings → Environment** (`/settings/environment`) after configuring your domain, `WEBAUTHN_RP_ID`, and SMTP/SMS transport.
 
 ## Next Steps: VPS, Edge TLS & Kubernetes
 

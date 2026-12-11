@@ -23,7 +23,7 @@ import {
 
 const HOME_TITLE = "AngkorGate IAM — One Gateway. Every Identity.";
 const HOME_DESCRIPTION =
-  "Self-hosted single-tenant Identity & Access Management (IAM) gateway with OIDC 1.0, OAuth 2.0, PKCE, RBAC, 5-minute Step-Up Auth, Scoped API Keys, Docker quickstart, and TypeScript SDKs.";
+  "Self-hosted single-tenant Identity & Access Management (IAM) gateway with OIDC 1.0, OAuth 2.0, PKCE, RBAC, 5-minute Step-Up Auth, 5 customizable Login Templates, Scoped API Keys, Docker quickstart, and TypeScript SDKs.";
 
 export const metadata: Metadata = {
   title: HOME_TITLE,

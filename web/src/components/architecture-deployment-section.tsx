@@ -106,7 +106,7 @@ const FAQS = [
   },
   {
     q: "What is the difference between Docker start-dev and production start?",
-    a: "start-dev boots SQLite (/data/angkorgate.sqlite), auto-generates dev secrets, sets CREATE_DEV_ADMIN=true, and seeds admin@angkorgate.local / admin1234. In v0.2.0, production start also launches with zero environment variables: it auto-persists JWT/MFA secrets to /data/.angkorgate-secrets.env (0600), sets CREATE_DEV_ADMIN=false, auto-detects COOKIE_SECURE (AG_COOKIE_SECURE_AUTO), and boots into /setup so you can configure PostgreSQL or SQLite, Redis or In-Memory, Server URL, and your Root Admin in /data/config.json (explicit env overrides remain supported).",
+    a: "start-dev boots SQLite (/data/angkorgate.sqlite), auto-generates dev secrets, sets CREATE_DEV_ADMIN=true, and seeds admin@angkorgate.local / admin1234. Since v0.2.0 (and in v0.3.0), production start also launches with zero environment variables: it auto-persists JWT/MFA secrets to /data/.angkorgate-secrets.env (0600), sets CREATE_DEV_ADMIN=false, auto-detects COOKIE_SECURE (AG_COOKIE_SECURE_AUTO), and boots into /setup so you can configure PostgreSQL or SQLite, Redis or In-Memory, Server URL, and your Root Admin in /data/config.json (explicit env overrides remain supported).",
   },
   {
     q: "Which volumes should I persist in Docker production?",
@@ -341,7 +341,7 @@ export function ArchitectureDeploymentSection() {
               </p>
               <p>
                 <code className="font-mono text-foreground">start</code> executes
-                36 TypeORM migrations and activates <code className="font-mono text-foreground">/setup</code>{" "}
+                38 TypeORM migrations and activates <code className="font-mono text-foreground">/setup</code>{" "}
                 for Database/Redis testing and Root Admin onboarding (<code className="font-mono">CREATE_DEV_ADMIN=false</code>).
               </p>
             </CardContent>
