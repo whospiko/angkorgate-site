@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 
-FROM node:24-trixie-slim AS deps
+FROM --platform=$BUILDPLATFORM node:24-trixie-slim AS deps
 WORKDIR /app
 
 RUN corepack enable && corepack prepare pnpm@12.23.0 --activate
@@ -8,7 +8,7 @@ RUN corepack enable && corepack prepare pnpm@12.23.0 --activate
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 
-FROM node:24-trixie-slim AS builder
+FROM --platform=$BUILDPLATFORM node:24-trixie-slim AS builder
 WORKDIR /app
 
 RUN corepack enable && corepack prepare pnpm@12.23.0 --activate
@@ -16,11 +16,12 @@ RUN corepack enable && corepack prepare pnpm@12.23.0 --activate
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-ARG NEXT_PUBLIC_SITE_URL=https://angkorgate-web.vercel.app
-ARG NEXT_PUBLIC_DOCS_URL=https://angkorgate-site-doc.vercel.app
+ARG NEXT_PUBLIC_SITE_URL=https://angkorgate.example.com
+ARG NEXT_PUBLIC_DOCS_URL=https://doc-angkorgate.example.com
 
 ENV NEXT_TELEMETRY_DISABLED=1 \
     NEXT_STANDALONE=true \
+    NODE_OPTIONS="--max-old-space-size=1536" \
     NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL} \
     NEXT_PUBLIC_DOCS_URL=${NEXT_PUBLIC_DOCS_URL}
 

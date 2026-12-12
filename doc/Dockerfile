@@ -1,23 +1,21 @@
 # syntax=docker/dockerfile:1.7
 
-FROM debian:bookworm-slim AS builder
+FROM --platform=$BUILDPLATFORM debian:bookworm-slim AS builder
 WORKDIR /src
 
 ARG MPRESS_VERSION=v1.0.34
-ARG TARGETARCH
+ARG BUILDARCH
 ARG DOCS_BASE_URL=
 ARG SHOWCASE_URL=
 
 RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
-    && ARCH="${TARGETARCH}" \
-    && if [ -z "$ARCH" ]; then \
-         case "$(uname -m)" in \
-           x86_64) ARCH="amd64" ;; \
-           aarch64|arm64) ARCH="arm64" ;; \
-           *) echo "Unsupported arch: $(uname -m)" >&2; exit 1 ;; \
-         esac; \
-       fi \
+    && ARCH="${BUILDARCH:-$(dpkg --print-architecture)}" \
+    && case "$ARCH" in \
+         amd64|x86_64) ARCH="amd64" ;; \
+         arm64|aarch64) ARCH="arm64" ;; \
+         *) echo "Unsupported arch: $ARCH" >&2; exit 1 ;; \
+       esac \
     && curl -fsSL "https://github.com/leaanthony/mpress/releases/download/${MPRESS_VERSION}/mpress-linux-${ARCH}.tar.gz" \
        | tar -xz -C /usr/local/bin mpress \
     && chmod +x /usr/local/bin/mpress

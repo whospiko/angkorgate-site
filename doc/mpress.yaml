@@ -1,7 +1,7 @@
 site:
   title: AngkorGate Docs
   description: Self-hosted open-source IAM platform, OAuth 2.0 / OIDC 1.0 provider, RBAC, WebAuthn Passkeys, Scoped API Keys, Docker, and TypeScript SDKs (@angkorgate/nextjs, react, express, nestjs).
-  baseURL: https://angkorgate-site-doc.vercel.app
+  baseURL: https://doc-angkorgate.example.com
   defaultLanguage: en
   languages: [en]
   languageLabels:
@@ -15,7 +15,7 @@ site:
   socialImage: images/console-dashboard.png
   headerLinks:
     - label: Showcase
-      url: https://angkorgate-web.vercel.app
+      url: https://angkorgate.example.com
     - label: Quickstart
       url: /getting-started/quickstart/
     - label: Connect App

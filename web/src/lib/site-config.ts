@@ -1,5 +1,5 @@
-export const DEFAULT_SITE_URL = "https://angkorgate-web.vercel.app";
-export const DOCS_SITE_URL = "https://angkorgate-site-doc.vercel.app";
+export const DEFAULT_SITE_URL = "https://angkorgate.example.com";
+export const DOCS_SITE_URL = "https://doc-angkorgate.example.com";
 export const SITE_NAME = "AngkorGate IAM";
 export const OG_IMAGE_PATH = "/images/console-dashboard.png";
 

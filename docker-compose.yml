@@ -1,0 +1,67 @@
+# AngkorGate Site — Self-Hosted Production Docker Compose Stack
+#
+# Architecture (Host Nginx / Cloudflare Full Strict -> Loopback Ports):
+#   - https://angkorgate.example.com     -> 127.0.0.1:${WEB_PORT:-3000} (web:3000)
+#   - https://doc-angkorgate.example.com -> 127.0.0.1:${DOC_PORT:-8081} (doc:8080)
+#     (Host port 8081 avoids colliding with AngkorGate Core on :8080)
+#
+# Quickstart:
+#   cp .env.docker.example .env
+#   docker compose pull && docker compose up -d
+#   # Or build locally with domain build-args:
+#   docker compose up -d --build
+
+services:
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://angkorgate.example.com}
+        NEXT_PUBLIC_DOCS_URL: ${NEXT_PUBLIC_DOCS_URL:-https://doc-angkorgate.example.com}
+    image: ghcr.io/whospiko/angkorgate-site-web:latest
+    restart: unless-stopped
+    ports:
+      # Bound strictly to host loopback; terminate TLS at Host Nginx
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/ >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - angkorgate-site-net
+
+  doc:
+    build:
+      context: ./doc
+      dockerfile: Dockerfile
+      args:
+        SHOWCASE_URL: ${SHOWCASE_URL:-${NEXT_PUBLIC_SITE_URL:-https://angkorgate.example.com}}
+        DOCS_BASE_URL: ${DOCS_BASE_URL:-${NEXT_PUBLIC_DOCS_URL:-https://doc-angkorgate.example.com}}
+    image: ghcr.io/whospiko/angkorgate-site-doc:latest
+    restart: unless-stopped
+    ports:
+      # Bound strictly to host loopback; :8081 avoids colliding with AngkorGate Core (:8080)
+      - "127.0.0.1:${DOC_PORT:-8081}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - angkorgate-site-net
+
+networks:
+  angkorgate-site-net:
+    driver: bridge

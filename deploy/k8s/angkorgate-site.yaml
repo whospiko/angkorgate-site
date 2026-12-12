@@ -1,7 +1,7 @@
 # Homelab Kubernetes manifests for AngkorGate Showcase (web) & M-Press Docs (doc).
 # Before applying:
-#   1. Replace `angkorgate.yourdomain.com` & `docs.angkorgate.yourdomain.com`
-#   2. Build/push GHCR images with your domains via `docker-ghcr.yml` workflow_dispatch or tag `v*.*.*`
+#   1. Replace `angkorgate.example.com` & `doc-angkorgate.example.com` with your production domains
+#   2. Build/push GHCR images via Jenkins (`Jenkinsfile`) with your domains (`SITE_URL`, `DOCS_URL`)
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -121,11 +121,11 @@ spec:
   ingressClassName: nginx
   tls:
     - hosts:
-        - angkorgate.yourdomain.com
-        - docs.angkorgate.yourdomain.com
+        - angkorgate.example.com
+        - doc-angkorgate.example.com
       secretName: angkorgate-site-tls
   rules:
-    - host: angkorgate.yourdomain.com
+    - host: angkorgate.example.com
       http:
         paths:
           - path: /
@@ -135,7 +135,7 @@ spec:
                 name: angkorgate-web
                 port:
                   number: 80
-    - host: docs.angkorgate.yourdomain.com
+    - host: doc-angkorgate.example.com
       http:
         paths:
           - path: /
