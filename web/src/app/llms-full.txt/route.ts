@@ -12,6 +12,7 @@ import {
   DOCKER_PERSISTENT_COMMANDS,
   DOCKER_PROD_COMMANDS,
   DOCKER_PROD_K8S_SNIPPET,
+  VPS_HOST_NGINX_SNIPPET,
   DOCKER_QUICKSTART_COMMANDS,
   FEATURE_HIGHLIGHTS,
   NESTJS_APP_ENV_SNIPPET,
@@ -139,7 +140,12 @@ ${DOCKER_PROD_K8S_SNIPPET}
 
 ### VPS Hosting (Docker + Nginx + Cloudflare Full Strict SSL)
 - **Guide**: [VPS Hosting Guide](${DOCS_SITE_URL}/installation/vps-hosting/)
-- **Architecture**: Single-node Ubuntu/Debian VPS running unified \`ghcr.io/whospiko/angkorgate:latest start\` bound to \`127.0.0.1:8080\` (internal Nginx -> Core \`:8081\` + Console \`:4000\`), UFW allowing \`22/tcp\`, \`80/tcp\`, \`443/tcp\`, host Nginx reverse proxy to \`http://127.0.0.1:8080\`, and Cloudflare Full (Strict) SSL / Origin CA (or Let's Encrypt) with persistent \`/data\` and \`/app/angkorgate-core/uploads\` volumes and \`/setup\` wizard onboarding.
+- **Architecture**: Single-node Ubuntu/Debian VPS running unified \`ghcr.io/whospiko/angkorgate:latest start\` bound to \`127.0.0.1:8080\` (internal Nginx -> Core \`:8081\` + Console \`:4000\`), UFW allowing \`22/tcp\`, \`80/tcp\`, \`443/tcp\`, host Nginx reverse proxy to \`http://127.0.0.1:8080\`, and Cloudflare Full (Strict) SSL / Let's Encrypt or Origin CA with persistent \`/data\` and \`/app/angkorgate-core/uploads\` volumes and \`/setup\` wizard onboarding.
+- **Verified Host Nginx Rules**: Define \`$connection_upgrade\` in \`/etc/nginx/conf.d/websocket-map.conf\`, remove \`/etc/nginx/sites-enabled/default\`, start HTTP-only before \`certbot --nginx\` (never reference missing \`origin.pem\`), use modern \`http2 on;\` in \`:443\` with **no** \`return 301\` inside \`:443\`, set Cloudflare SSL/TLS to **Full (Strict)** (never Flexible), and verify with \`curl -I --resolve <domain>:443:127.0.0.1 https://<domain>\`.
+
+\`\`\`nginx
+${VPS_HOST_NGINX_SNIPPET}
+\`\`\`
 
 ### Kubernetes on VPS (K3s + Traefik + Cloudflare DNS)
 - **Guide**: [Kubernetes on VPS (K3s + Traefik) Guide](${DOCS_SITE_URL}/installation/kubernetes-vps/)

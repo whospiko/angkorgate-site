@@ -76,12 +76,10 @@ const PROD_STEPS = [
     id: "proxy",
     content: (
       <>
-        4. Front <code className="font-mono text-foreground">127.0.0.1:8080</code> with Nginx / Caddy / Traefik + Cloudflare Full (Strict) TLS forwarding{" "}
-        <code className="font-mono text-foreground">X-Forwarded-Proto</code>,{" "}
-        <code className="font-mono text-foreground">X-Forwarded-Host</code>, and{" "}
-        <code className="font-mono text-foreground">proxy_buffering off</code> (
+        4. Front <code className="font-mono text-foreground">127.0.0.1:8080</code> with Host Nginx (<code className="font-mono text-foreground">websocket-map.conf</code>, remove <code className="font-mono text-foreground">sites-enabled/default</code>, <code className="font-mono text-foreground">http2 on;</code>, HTTP-only before Certbot) + Cloudflare{" "}
+        <strong className="text-foreground">Full (Strict)</strong> TLS (never Flexible),{" "}
         <code className="font-mono text-foreground">TRUST_PROXY=2</code> for VPS Nginx / Traefik,{" "}
-        <code className="font-mono text-foreground">TRUST_PROXY=3</code> behind Cloudflare Orange Cloud).
+        <code className="font-mono text-foreground">TRUST_PROXY=3</code> behind Cloudflare Orange Cloud.
       </>
     ),
   },
@@ -399,10 +397,10 @@ export function ArchitectureDeploymentSection() {
             <CardContent className="space-y-2 text-xs leading-relaxed text-muted-foreground">
               <p>
                 Front <code className="font-mono text-foreground">127.0.0.1:8080</code>{" "}
-                with Nginx/Caddy + Cloudflare Full (Strict) TLS forwarding{" "}
-                <code className="font-mono text-foreground">X-Forwarded-Proto</code>,{" "}
-                <code className="font-mono text-foreground">X-Forwarded-Host</code>,
-                and <code className="font-mono">proxy_buffering off</code>.
+                with Host Nginx (<code className="font-mono text-foreground">http2 on;</code>,{" "}
+                <code className="font-mono text-foreground">websocket-map.conf</code>, remove{" "}
+                <code className="font-mono text-foreground">sites-enabled/default</code>) + Cloudflare{" "}
+                <strong className="text-foreground">Full (Strict)</strong> TLS (never Flexible).
               </p>
               <p>
                 Set <code className="font-mono text-foreground">TRUST_PROXY=2</code>{" "}

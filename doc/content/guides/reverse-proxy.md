@@ -56,14 +56,13 @@ server {
     listen [::]:80;
     server_name auth.example.com;
 
-    location / {
-        return 301 https://$host$request_uri;
-    }
+    return 301 https://$host$request_uri;
 }
 
 server {
-    listen 443 ssl http2;
-    listen [::]:443 ssl http2;
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
     server_name auth.example.com;
 
     ssl_certificate /etc/nginx/ssl/cert.pem;
@@ -131,8 +130,8 @@ Create a proxied (Orange Cloud) `A` record pointing `auth.example.com` (or your 
 ### Set SSL/TLS Mode to Full (Strict)
 In the Cloudflare Dashboard under **SSL/TLS**, select **Full (Strict)** and install a Cloudflare Origin CA certificate (or Let's Encrypt cert) at `/etc/nginx/ssl/cert.pem` and `/etc/nginx/ssl/key.pem`.
 
-@note{type="important" title="Avoid Flexible SSL"}
-Do not use Cloudflare **Flexible** mode. Flexible sends plain HTTP to Nginx, triggering an infinite `301` redirect loop and breaking `oidc-provider` HTTPS issuer validation.
+@note{type="important" title="Avoid Flexible SSL & stray 443 redirects"}
+Do not use Cloudflare **Flexible** mode—it sends plain HTTP to Nginx `:80`, triggering an infinite `301` loop and breaking `oidc-provider` HTTPS issuer validation. Also confirm `/etc/nginx/sites-enabled/default` is removed, `/etc/nginx/conf.d/websocket-map.conf` defines `$connection_upgrade`, and your `:443` server block contains no `return 301` directive (`curl -I --resolve auth.example.com:443:127.0.0.1 https://auth.example.com` bypasses Cloudflare to verify Nginx directly).
 @end
 
 ### Align Environment Variables

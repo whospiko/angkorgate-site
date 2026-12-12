@@ -31,9 +31,11 @@ InnerNginx -> Core: "HTTP 127.0.0.1:8081\nParses 3 Hops"
 
 @steps
 
-### Configure VPS prerequisites and UFW firewall
+### Configure VPS prerequisites, SSH access & UFW firewall
 
-Provision an Ubuntu 22.04/24.04 or Debian 12 VPS (minimum 2 vCPU, 2 GB RAM recommended for PostgreSQL + Redis + unified image). Point your domain (for example, `auth.yourdomain.com`) to the VPS IP, then enable **UFW** allowing only SSH, HTTP, and HTTPS:
+Provision an Ubuntu 22.04/24.04 or Debian 12 VPS (minimum 2 vCPU, 2 GB RAM recommended for PostgreSQL + Redis + unified image). If connecting with an SSH `.pem` key (e.g., AWS EC2), lock permissions to `0400` and use the full key path (`chmod 400 /path/to/key.pem && ssh -i /path/to/key.pem ubuntu@<vps-ip>`).
+
+Point your domain (for example, `auth.yourdomain.com`) to the VPS IP, then enable **UFW** allowing only SSH, HTTP, and HTTPS:
 
 @terminal{title="Harden UFW firewall ports" frame="macos" prompt="$" comment="#"}
 $ sudo apt-get update && sudo apt-get install -y ufw nginx curl ca-certificates
@@ -170,26 +172,145 @@ $ docker run -d --name angkorgate \
 @end
 @end
 
-### Configure Host Nginx reverse proxy
+### Prepare Host Nginx (`$connection_upgrade` map & remove `default` site)
 
-Create `/etc/nginx/sites-available/angkorgate.conf` proxying `/` to `http://127.0.0.1:8080`. Choose the template matching your TLS setup (**Cloudflare Origin CA** vs **Certbot Let's Encrypt**—for Certbot, start with the HTTP-only block so `nginx -t` succeeds before Certbot writes the `443 ssl` block):
+Before creating the AngkorGate site config, define `$connection_upgrade` globally in `/etc/nginx/conf.d/websocket-map.conf` (so WebSocket upgrades never fail `nginx -t`) and remove Nginx's built-in `default` site so it cannot intercept your domain:
+
+@terminal{title="Create WebSocket map and remove default Nginx site" frame="macos" prompt="$" comment="#"}
+$ sudo tee /etc/nginx/conf.d/websocket-map.conf > /dev/null <<'EOF'
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ""      close;
+}
+EOF
+
+$ sudo rm -f /etc/nginx/sites-enabled/default
+@end
+
+### Configure Host Nginx & TLS certificate
+
+Create `/etc/nginx/sites-available/angkorgate.conf` proxying `/` to `http://127.0.0.1:8080`. Choose the TLS workflow matching your setup—and **never** reference `/etc/ssl/cloudflare/origin.pem` before creating it, or `nginx -t` and `certbot --nginx` will fail:
 
 @tabs
-[Option A: Cloudflare Origin CA (HTTPS Ready)]
-```nginx {title="/etc/nginx/sites-available/angkorgate.conf"}
+[Option A: Let's Encrypt (Certbot — Recommended)]
+1. **Start with an HTTP-only (`:80`) block** so `nginx -t` passes cleanly before Certbot runs, link it into `sites-enabled`, and temporarily set Cloudflare DNS to **DNS Only (Grey Cloud)** for HTTP-01 verification:
+
+```nginx {title="/etc/nginx/sites-available/angkorgate.conf (Pre-Certbot HTTP)"}
 server {
     listen 80;
     listen [::]:80;
     server_name auth.yourdomain.com;
 
+    client_max_body_size 15m;
+
     location / {
-        return 301 https://$host$request_uri;
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host  $host;
+        proxy_set_header X-Forwarded-Port  $server_port;
+
+        proxy_set_header Upgrade           $http_upgrade;
+        proxy_set_header Connection        $connection_upgrade;
+
+        proxy_buffer_size       16k;
+        proxy_buffers           4 16k;
+        proxy_buffering         off;
+        proxy_request_buffering off;
+        proxy_read_timeout      90s;
     }
+}
+```
+
+@terminal{title="Enable site and issue Let's Encrypt certificate" frame="macos" prompt="$" comment="#"}
+$ sudo ln -sf /etc/nginx/sites-available/angkorgate.conf /etc/nginx/sites-enabled/angkorgate.conf
+$ sudo nginx -t && sudo systemctl reload nginx
+
+$ sudo apt-get install -y certbot python3-certbot-nginx
+$ sudo certbot --nginx -d auth.yourdomain.com
+@end
+
+2. **Verify the clean two-block HTTPS config** (using modern `http2 on;` instead of deprecated `listen 443 ssl http2;`, and ensuring **no** `return 301` sits inside the `:443` server block):
+
+```nginx {title="/etc/nginx/sites-available/angkorgate.conf (Final Let's Encrypt)"}
+server {
+    listen 80;
+    listen [::]:80;
+    server_name auth.yourdomain.com;
+
+    return 301 https://$host$request_uri;
 }
 
 server {
-    listen 443 ssl http2;
-    listen [::]:443 ssl http2;
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name auth.yourdomain.com;
+
+    ssl_certificate     /etc/letsencrypt/live/auth.yourdomain.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/auth.yourdomain.com/privkey.pem;
+
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers on;
+
+    client_max_body_size 15m;
+
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host  $host;
+        proxy_set_header X-Forwarded-Port  $server_port;
+
+        proxy_set_header Upgrade           $http_upgrade;
+        proxy_set_header Connection        $connection_upgrade;
+
+        # Prevent header truncation & streaming delays during OIDC/Next.js SSR flows
+        proxy_buffer_size       16k;
+        proxy_buffers           4 16k;
+        proxy_buffering         off;
+        proxy_request_buffering off;
+        proxy_read_timeout      90s;
+    }
+}
+```
+
+[Option B: Cloudflare Origin CA (15-Year Origin Cert)]
+1. Generate an Origin Certificate in Cloudflare (**SSL/TLS → Origin Server → Create Certificate**) for `auth.yourdomain.com` and save both files **before** referencing them in Nginx:
+
+@terminal{title="Save Cloudflare Origin cert & key first" frame="macos" prompt="$" comment="#"}
+$ sudo mkdir -p /etc/ssl/cloudflare
+$ sudo nano /etc/ssl/cloudflare/origin.pem   # Paste Origin Certificate PEM
+$ sudo nano /etc/ssl/cloudflare/origin.key   # Paste Private Key PEM
+$ sudo chmod 600 /etc/ssl/cloudflare/origin.key
+@end
+
+2. Create `/etc/nginx/sites-available/angkorgate.conf`, link it into `sites-enabled`, and reload Nginx:
+
+```nginx {title="/etc/nginx/sites-available/angkorgate.conf (Cloudflare Origin CA)"}
+server {
+    listen 80;
+    listen [::]:80;
+    server_name auth.yourdomain.com;
+
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
     server_name auth.yourdomain.com;
 
     ssl_certificate     /etc/ssl/cloudflare/origin.pem;
@@ -227,96 +348,50 @@ server {
 }
 ```
 
-[Option B: Pre-Certbot HTTP Block]
-Start with HTTP `:80` only, then let `certbot --nginx` generate the `443 ssl` block and redirect automatically in the next step:
-
-```nginx {title="/etc/nginx/sites-available/angkorgate.conf"}
-server {
-    listen 80;
-    listen [::]:80;
-    server_name auth.yourdomain.com;
-
-    client_max_body_size 15m;
-
-    location / {
-        proxy_pass http://127.0.0.1:8080;
-        proxy_http_version 1.1;
-
-        proxy_set_header Host              $host;
-        proxy_set_header X-Real-IP         $remote_addr;
-        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_set_header X-Forwarded-Host  $host;
-        proxy_set_header X-Forwarded-Port  $server_port;
-
-        proxy_set_header Upgrade           $http_upgrade;
-        proxy_set_header Connection        $connection_upgrade;
-
-        proxy_buffer_size       16k;
-        proxy_buffers           4 16k;
-        proxy_buffering         off;
-        proxy_request_buffering off;
-        proxy_read_timeout      90s;
-    }
-}
-```
+@terminal{title="Link site & reload Nginx" frame="macos" prompt="$" comment="#"}
+$ sudo ln -sf /etc/nginx/sites-available/angkorgate.conf /etc/nginx/sites-enabled/angkorgate.conf
+$ sudo nginx -t && sudo systemctl reload nginx
 @end
-
-Ensure `$connection_upgrade` is defined in `/etc/nginx/nginx.conf` (inside `http {}`) if your distro does not ship it by default:
-
-```nginx {title="/etc/nginx/conf.d/websocket-map.conf"}
-map $http_upgrade $connection_upgrade {
-    default upgrade;
-    ""      close;
-}
-```
+@end
 
 @note{type="info" title="Why Host Nginx uses a single upstream"}
 Unlike split-container deployments covered in [Nginx & Cloudflare Reverse Proxy](/guides/reverse-proxy/), the unified container's internal Nginx (`:8080`) already preserves outer `X-Forwarded-Proto`/`X-Forwarded-Host`, sets `proxy_buffering off` on `/oidc/`, `/.well-known/`, and `/auth/`, and splits shared paths such as `/users` and `/webhooks` between Core (`:8081`) and Console (`:4000`). Keep Host Nginx as a single `location /` proxy to `127.0.0.1:8080`.
 @end
 
-### Configure Cloudflare Domain, SSL & `TRUST_PROXY`
+### Configure Cloudflare SSL/TLS, Cache Rules & Verify HTTPS
 
-1. **DNS Record**: In Cloudflare DNS, create an `A` (and optional `AAAA`) record for `auth.yourdomain.com` pointing to your VPS public IP. Enable **Proxied (Orange Cloud)** for WAF/DDoS protection, or choose **DNS Only (Grey Cloud)** if using direct Certbot Let's Encrypt.
+1. **DNS Record**: In Cloudflare DNS, create an `A` (and optional `AAAA`) record for `auth.yourdomain.com` pointing to your VPS public IP. Enable **Proxied (Orange Cloud)** for WAF/DDoS protection (after Certbot completes if using Option A).
 2. **SSL/TLS Mode**: Set **SSL/TLS → Overview** to **Full (Strict)**.
-3. **Origin Certificate (Option A)** or **Let's Encrypt (Option B)**:
 
-@tabs
-[Option A: Cloudflare Origin CA (Fastest)]
-Generate a 15-year Origin Certificate in Cloudflare (**SSL/TLS → Origin Server → Create Certificate**) for `auth.yourdomain.com`, save the cert and key on your VPS, then activate Nginx:
-
-@terminal{title="Install Cloudflare Origin cert & reload Nginx" frame="macos" prompt="$" comment="#"}
-$ sudo mkdir -p /etc/ssl/cloudflare
-$ sudo nano /etc/ssl/cloudflare/origin.pem   # Paste Origin Certificate PEM
-$ sudo nano /etc/ssl/cloudflare/origin.key   # Paste Private Key PEM
-$ sudo chmod 600 /etc/ssl/cloudflare/origin.key
-
-$ sudo ln -sf /etc/nginx/sites-available/angkorgate.conf /etc/nginx/sites-enabled/angkorgate.conf
-$ sudo nginx -t && sudo systemctl reload nginx
+@note{type="important" title="Never use Flexible SSL (causes 301 redirect loops)"}
+In **Flexible** mode, Cloudflare connects to your VPS on HTTP port `:80`, which returns `301 https://...` and triggers an infinite `"too many redirections"` loop. Always use **Full (Strict)**, and ensure your Nginx `:443` server block has **no** `return 301 https://$host$request_uri;` directive inside it.
 @end
 
-[Option B: Certbot Let's Encrypt]
-If using Let's Encrypt, use the **Pre-Certbot HTTP Block** above, enable the site, set Cloudflare DNS temporarily to **DNS Only (Grey Cloud)** for HTTP-01 validation, then run Certbot (afterwards you can re-enable Orange Cloud + **Full (Strict)**):
+3. **Cloudflare Cache Rule**: Under **Caching → Cache Rules**, add a **Bypass Cache** rule matching `http.request.uri.path` starting with `/oidc`, `/.well-known`, `/api`, `/setup`, `/login`, `/auth`, or `/dashboard` (or bypass cache for the entire `auth.yourdomain.com` hostname) so OAuth callbacks, CSRF/session cookies, and JWKS keys are never cached at the edge.
 
-@terminal{title="Obtain Let's Encrypt certificate with Certbot" frame="macos" prompt="$" comment="#"}
-$ sudo ln -sf /etc/nginx/sites-available/angkorgate.conf /etc/nginx/sites-enabled/angkorgate.conf
-$ sudo nginx -t && sudo systemctl reload nginx
-
-$ sudo apt-get install -y certbot python3-certbot-nginx
-$ sudo certbot --nginx -d auth.yourdomain.com
-$ sudo nginx -t && sudo systemctl reload nginx
-@end
-@end
-
-4. **Cloudflare Cache Rule**: Under **Caching → Cache Rules**, add a **Bypass Cache** rule matching `http.request.uri.path` starting with `/oidc`, `/.well-known`, `/api`, `/setup`, `/login`, `/auth`, or `/dashboard` (or bypass cache for the entire `auth.yourdomain.com` hostname) so OAuth callbacks, CSRF/session cookies, and JWKS keys are never cached at the edge.
-
-5. **Match `TRUST_PROXY` to your exact proxy chain**:
+4. **Match `TRUST_PROXY` to your exact proxy chain**:
 
 | Deployment Path | Hop Chain | `TRUST_PROXY` | Client IP (`req.ip`) Behavior |
 | --- | --- | --- | --- |
 | Direct container / `start-dev` | Internal Nginx → Core | `1` *(default)* | Reads direct peer IP |
 | DNS-only VPS (`Grey Cloud`) | Host Nginx → Internal Nginx → Core | `2` | Strips Host & Internal Nginx |
 | Cloudflare (`Orange Cloud`) + VPS | Cloudflare → Host Nginx → Internal Nginx → Core | `3` | Strips CF, Host & Internal Nginx |
+
+5. **Run the 4-step verification checks** (testing local container, Host Nginx `:443` directly bypassing Cloudflare, and the live public Cloudflare endpoint):
+
+@terminal{title="Verify Nginx, local :8080, direct :443, and Cloudflare HTTPS" frame="macos" prompt="$" comment="#"}
+# 1. Validate and reload Nginx
+$ sudo nginx -t && sudo systemctl reload nginx
+
+# 2. Check local AngkorGate container directly (Expected: HTTP 307 -> /login or /setup)
+$ curl -I http://127.0.0.1:8080
+
+# 3. Check Nginx port 443 directly, bypassing Cloudflare (Expected: HTTP 307 -> /login or /setup)
+$ curl -I --resolve auth.yourdomain.com:443:127.0.0.1 https://auth.yourdomain.com
+
+# 4. Check live public endpoint through Cloudflare (Expected: HTTP 307 -> /login or /setup)
+$ curl -I https://auth.yourdomain.com
+@end
 
 ### Complete `/setup`, Upgrades & Backups
 
@@ -346,7 +421,12 @@ $ docker run --rm -v angkorgate_data:/data:ro -v "$PWD":/backup alpine \
 
 | Symptom | Root Cause | Fix |
 | --- | --- | --- |
-| `ERR_TOO_MANY_REDIRECTS` | Cloudflare SSL/TLS is set to **Flexible**, sending plain HTTP to Nginx `:80` | Switch Cloudflare SSL/TLS to **Full (Strict)** |
+| `ssh: Permission denied (publickey)` or `No such file` | Relative key path not found or `.pem` permissions too open | Pass full path to `.pem` and run `chmod 400 /path/to/key.pem` |
+| `nginx: [emerg] unknown "connection_upgrade" variable` | Missing `$connection_upgrade` map | Create `/etc/nginx/conf.d/websocket-map.conf` with `map $http_upgrade $connection_upgrade` |
+| `certbot --nginx` fails (`cannot load certificate "/etc/ssl/cloudflare/origin.pem"`) | Cloudflare Origin CA `:443` block was left in `sites-enabled` before running Certbot | Start with the clean HTTP-only `:80` block first, verify `nginx -t`, then run `certbot --nginx` |
+| Domain serves Nginx welcome page instead of AngkorGate | `/etc/nginx/sites-enabled/default` is still active or `angkorgate.conf` is not symlinked | Run `sudo rm -f /etc/nginx/sites-enabled/default`, `ln -sf` `angkorgate.conf`, and reload Nginx |
+| `ERR_TOO_MANY_REDIRECTS` / `301 Moved Permanently` loop | Cloudflare SSL/TLS is **Flexible** (hits `:80`) **or** the `:443` server block contains a stray `return 301 https://$host$request_uri;` | Set Cloudflare SSL/TLS to **Full (Strict)**, remove any `return 301` inside `:443`, and test directly via `curl -I --resolve <domain>:443:127.0.0.1 https://<domain>` |
+| `nginx: [warn] the "listen ... http2" directive is deprecated` | Legacy `listen 443 ssl http2;` syntax on Nginx 1.25+ | Replace with `listen 443 ssl; listen [::]:443 ssl; http2 on;` |
 | Users rate-limited together / wrong IP in audit logs | `TRUST_PROXY` is `1` instead of `2` or `3` | Set `TRUST_PROXY=3` behind Cloudflare + Nginx (`2` if DNS-only) |
 | `502 Bad Gateway` on `/oidc/auth` or `/login` | OIDC redirect/cookie headers exceed Nginx's default 4 KB buffer, or container is booting | Keep `proxy_buffer_size 16k;` and `proxy_buffers 4 16k;` in Host Nginx; check `docker compose logs angkorgate` |
 | OIDC `redirect_uri` or `issuer` shows `http://` | Outer proxy omitted `X-Forwarded-Proto` or `Server Base URL` uses `http://` | Verify `X-Forwarded-Proto $scheme;` and `X-Forwarded-Host $host;`, and boot with `--hostname=https://auth.yourdomain.com` |

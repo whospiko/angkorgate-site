@@ -34,6 +34,7 @@ import {
   DOCKER_PERSISTENT_COMMANDS,
   DOCKER_PROD_COMMANDS,
   DOCKER_PROD_K8S_SNIPPET,
+  VPS_HOST_NGINX_SNIPPET,
   DOCKER_QUICKSTART_COMMANDS,
   NESTJS_APP_ENV_SNIPPET,
   NESTJS_APP_WIRING_SNIPPET,
@@ -758,6 +759,16 @@ export default function DocsHubPage() {
                 </div>
                 <pre className="overflow-x-auto p-4 font-mono text-xs leading-6">
                   <code>{DOCKER_PROD_COMMANDS}</code>
+                </pre>
+              </div>
+
+              <div className="overflow-hidden rounded-[8px] border border-border bg-background">
+                <div className="flex items-center justify-between border-b border-border bg-[var(--surface-grey)] px-4 py-2 font-mono text-xs text-muted-foreground">
+                  <span>VPS Host Nginx + Let&apos;s Encrypt / Cloudflare Full (Strict) TLS</span>
+                  <CopyButton value={VPS_HOST_NGINX_SNIPPET} label="Copy" />
+                </div>
+                <pre className="overflow-x-auto p-4 font-mono text-xs leading-6">
+                  <code>{VPS_HOST_NGINX_SNIPPET}</code>
                 </pre>
               </div>
 

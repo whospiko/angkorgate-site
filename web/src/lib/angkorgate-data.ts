@@ -142,6 +142,68 @@ OIDC_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\\n...\\n-----END PRIVATE KEY-----"
 # Optional RWX volume at /app/angkorgate-core/uploads if HR employee documents are enabled
 # Probes: GET /system/setup-status (readiness), GET /oidc/.well-known/openid-configuration (liveness)`;
 
+export const VPS_HOST_NGINX_SNIPPET = `# 1. Define $connection_upgrade & remove default Nginx site (prevents conflicts)
+sudo tee /etc/nginx/conf.d/websocket-map.conf > /dev/null <<'EOF'
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ""      close;
+}
+EOF
+sudo rm -f /etc/nginx/sites-enabled/default
+
+# 2. For Certbot Let's Encrypt: start HTTP-only (:80) first, symlink, nginx -t, then run:
+#    sudo certbot --nginx -d auth.yourdomain.com
+#    (Never reference missing /etc/ssl/cloudflare/origin.pem before creating it.)
+
+# 3. Clean Final /etc/nginx/sites-available/angkorgate.conf (Port 80 redirects, Port 443 proxies; NO return 301 inside 443)
+server {
+    listen 80;
+    listen [::]:80;
+    server_name auth.yourdomain.com;
+
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name auth.yourdomain.com;
+
+    ssl_certificate     /etc/letsencrypt/live/auth.yourdomain.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/auth.yourdomain.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers on;
+
+    client_max_body_size 15m;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host  $host;
+        proxy_set_header X-Forwarded-Port  $server_port;
+        proxy_set_header Upgrade           $http_upgrade;
+        proxy_set_header Connection        $connection_upgrade;
+        proxy_buffer_size       16k;
+        proxy_buffers           4 16k;
+        proxy_buffering         off;
+        proxy_request_buffering off;
+        proxy_read_timeout      90s;
+    }
+}
+
+# 4. Set Cloudflare SSL/TLS -> Full (Strict) (NEVER Flexible — avoids 301 loop) & verify:
+sudo nginx -t && sudo systemctl reload nginx
+curl -I http://127.0.0.1:8080
+curl -I --resolve auth.yourdomain.com:443:127.0.0.1 https://auth.yourdomain.com
+curl -I https://auth.yourdomain.com`;
+
 export const FEATURE_HIGHLIGHTS: FeatureItem[] = [
   {
     id: "oidc",
