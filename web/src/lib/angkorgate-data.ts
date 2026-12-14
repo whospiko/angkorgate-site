@@ -5,6 +5,8 @@ export interface FeatureItem {
   description: string;
   bullets: string[];
   accent: "indigo" | "emerald" | "amber" | "sky" | "violet" | "rose";
+  docsPath?: string;
+  docsLabel?: string;
 }
 
 export interface GalleryVariant {
@@ -23,6 +25,8 @@ export interface GalleryItem {
   alt: string;
   summary: string;
   highlights: string[];
+  docsPath?: string;
+  docsLabel?: string;
   variants?: GalleryVariant[];
 }
 
@@ -236,13 +240,41 @@ export const FEATURE_HIGHLIGHTS: FeatureItem[] = [
     badge: "5-Min Step-Up Sudo",
     title: "Masked Secrets & Zero-Downtime Rotation",
     description:
-      "Client secrets, OAuth credentials, and 32 AES-256-GCM runtime configs stay masked (••••••••) behind an audited 5-minute Step-Up window supporting Passkey, Password, TOTP, or Email OTP.",
+      "Client secrets, OAuth credentials, Telegram bot tokens, and 43 AES-256-GCM runtime configs stay masked (••••••••) behind an audited 5-minute Step-Up window supporting Passkey, Password, TOTP, or Email OTP.",
     bullets: [
       "Dual-Secret Rotation with 1h, 12h, 24h, or 7d grace windows",
-      "Dynamic OAuth hot-reload without restarting Core",
-      "Redesigned Environment UI, live TTL pills & Maintenance Mode",
+      "Dynamic OAuth & runtime hot-reload without restarting Core",
+      "Entra-style Environment UI, live TTL pills & Maintenance Mode",
     ],
     accent: "amber",
+  },
+  {
+    id: "telegram-alerts",
+    badge: "Dual-Bot Telegram",
+    title: "Live Dual-Bot Telegram Alerting",
+    description:
+      "Stream real-time security alerts to two dedicated @BotFather channels: Bot 1 for Login & Security Alerts (Success + Failure across all auth methods) and Bot 2 for System Changes (Create/Update/Delete audit events) — zero .env edits or redeploy needed.",
+    bullets: [
+      "AES-256-GCM encrypted bot tokens revealed via 5-min Step-Up",
+      "Per-bot Send Test Alert buttons & Forum Topic Thread IDs",
+      "Automatic secret scrubbing across audit payloads",
+    ],
+    accent: "sky",
+    docsPath: "/guides/telegram-alerts",
+    docsLabel: "Telegram Alerts Guide",
+  },
+  {
+    id: "entra-ui",
+    badge: "Entra Admin Center UI",
+    title: "Sharp-Flat Console UX/UI Architecture",
+    description:
+      "Redesigned after Microsoft Entra Admin Center with crisp 0px sharp flat geometry, #0F6CBD Entra Blue palette, unified admin portal hierarchy, and stacked accessible forms across Users, Apps, RBAC, OIDC Discovery, Content Customizer, and Settings.",
+    bullets: [
+      "48px sticky Entra shell, breadcrumb bar & 2px active rail",
+      "EntraPageHeader blades with crisp 1px hairlines (shadow-none)",
+      "Accessible stacked forms across all 18 console views",
+    ],
+    accent: "indigo",
   },
   {
     id: "rbac",
@@ -289,16 +321,16 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
   {
     id: "dashboard",
     label: "Admin Center",
-    title: "Unified Portal Hub & Live Operations Overview",
+    title: "Entra-Inspired Unified Portal Hub & Operations",
     route: "/dashboard",
     image: "/images/console-dashboard.png",
-    alt: "AngkorGate Admin Center dashboard showing Portal Hub cards, live client app metrics, and navigation sidebar",
+    alt: "AngkorGate Microsoft Entra Admin Center-inspired Console dashboard with #0F6CBD Entra Blue accents, 0px sharp flat cards, breadcrumb bar, and Portal Hub",
     summary:
-      "Five role-filtered portals — Admin Center, Identity & Access, Developer & API, Operations & Governance, and optional HR & Workforce — paired with a global Cmd+K launcher.",
+      "Redesigned after Microsoft Entra Admin Center with 0px sharp flat geometry, #0F6CBD Entra Blue accents, 48px sticky shell, breadcrumb bar, 2px active rail, EntraPageHeader blades, and five role-filtered portals with Cmd+K search.",
     highlights: [
-      "Live Core API status & OIDC engine indicators",
-      "Role-filtered Portal Hub cards & sidebar groups",
-      "Cmd+K search across users, apps & quick actions",
+      "0px sharp flat Fluent 2 Neutral Slate + #0F6CBD Entra Blue palette",
+      "Unified portal hierarchy & 2px left active sidebar rail",
+      "Cmd+K command launcher across users, apps & quick actions",
     ],
   },
   {
@@ -394,17 +426,34 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
   {
     id: "environment",
     label: "Runtime Config",
-    title: "Redesigned Environment & Providers Control Plane",
+    title: "Live Environment & Providers Control Plane",
     route: "/settings/environment",
     image: "/images/console-environment.png",
-    alt: "AngkorGate Environment and Providers page with Email, SMS, Passwordless, Passkeys, Sessions, and System configuration",
+    alt: "AngkorGate Environment and Providers page with Email, SMS, Telegram Alerts, Passwordless, Passkeys, Sessions, and System configuration",
     summary:
-      "Redesigned settings workspace with a vertical category rail, mobile pill tabs, cross-category search, ? info tooltips, conditional Mail/SMS panels, live TTL duration pills, and a sticky unsaved-changes bar.",
+      "Entra-styled settings blade with a vertical category rail, mobile pill tabs, cross-category search, ? info tooltips, conditional Mail/SMS panels, live TTL duration pills, and a sticky unsaved-changes bar.",
     highlights: [
-      "Live status badges (Console/SMTP, Twilio/Webhook, X/3 on, On/Off, 1h / 180d, Normal/Maint.)",
-      "32 AES-256-GCM encrypted runtime keys with quiet DB badges & Reset",
+      "7 live categories: Email, SMS, Telegram Alerts, Passwordless, Passkeys, Sessions & System",
+      "43 AES-256-GCM encrypted runtime keys with quiet DB badges & Reset",
       "Secret reveal & live updates gated behind 5-minute Step-Up Sudo",
     ],
+  },
+  {
+    id: "telegram-alerts",
+    label: "Telegram Alerts",
+    title: "Live Dual-Bot Telegram Alerting",
+    route: "/settings/environment → Telegram Alerts",
+    image: "/images/console-telegram-alerts.png",
+    alt: "AngkorGate Console Settings Environment Telegram Alerts tab showing Dual-Bot configuration for Login & Security Alerts and System Changes with Send Test Alert buttons",
+    summary:
+      "Configure two independent @BotFather channels live in Settings with zero .env edits or server restarts: Bot 1 streams Login & Security Alerts (Success + Failure across Password, MFA, Passkey, Magic Link, OTP, and OAuth) while Bot 2 streams System Changes (Create, Update, and optional Delete/Revoke audit events).",
+    highlights: [
+      "Dual bots: Login & Security Alert Bot + System Changes Bot (Create/Update/Delete)",
+      "AES-256-GCM encrypted tokens + 5-min Step-Up reveal & Forum Topic Thread IDs",
+      "Per-bot Send Test Alert buttons (POST /system/runtime-config/test-telegram)",
+    ],
+    docsPath: "/guides/telegram-alerts",
+    docsLabel: "Read Dual-Bot Telegram Alerts Guide",
   },
   {
     id: "content-cms",
@@ -533,6 +582,13 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
     keycloak: "Not built-in",
     saas: "Separate API gateway needed",
     diy: "Custom middleware",
+  },
+  {
+    capability: "Console UX & Live Alerts",
+    angkorgate: "Entra 0px Sharp Flat UI + Live Dual-Bot Telegram Alerts",
+    keycloak: "Legacy Admin Console + external event listeners",
+    saas: "Hosted dashboard + paid log-stream add-ons",
+    diy: "No admin UI or alerting out of the box",
   },
   {
     capability: "White-Label Login & Customizer",
@@ -981,8 +1037,16 @@ export const ANGKORGATE_FAQS: FaqItem[] = [
     a: "No. On clean boots since v0.2.0, WEBAUTHN_ENABLED (Passkeys) and PASSWORDLESS_MAGIC_LINK_ENABLED, PASSWORDLESS_EMAIL_OTP_ENABLED, and PASSWORDLESS_SMS_OTP_ENABLED default to false so first login uses email/phone and password cleanly. Administrators can toggle them anytime in the redesigned Settings → Environment (/settings/environment) workspace with live status badges, cross-category search, ? tooltips, and a sticky unsaved-changes bar.",
   },
   {
-    q: "How do the 5 Login Page Templates and Drag-and-Drop Customizer work in v0.3.0?",
+    q: "How do the 5 Login Page Templates and Drag-and-Drop Customizer work?",
     a: "AngkorGate ships 5 switchable templates — minimal, split-editorial, glass-aurora, enterprise-bento, and terminal-cyber — persisted via branding.loginTemplate (GET/PATCH /system/branding) with precedence: template prop → ?template= query → branding.loginTemplate → NEXT_PUBLIC_LOGIN_TEMPLATE → \"minimal\" (plus a ?preview=1 floating switcher pill). In /settings/content/customizer, admins can drag-and-drop reorder 8 blocks (org-badge, brand-header, announcement, credentials-form, alternative-auth, oauth-providers, security-badges, legal-footer), customize accent colors, 6 background modes, card geometry, copy, and Desktop/Tablet/Mobile Light/Dark previews backed by per-template loginCustomization JSON.",
+  },
+  {
+    q: "How does Live Dual-Bot Telegram Alerting work without .env edits or restarts?",
+    a: "In Console under Settings → Environment & Providers → Telegram Alerts (/settings/environment), administrators configure two independent @BotFather bots live: Bot 1 (Login & Security Alert Bot) streams sign-in successes and failures across Password, MFA, Passkey, Magic Link, OTP, and OAuth; Bot 2 (System Changes Bot) streams Create, Update, and optional Delete/Revoke audit events with automatic sensitive-key scrubbing. All 11 TELEGRAM_* settings are stored in PostgreSQL/SQLite with AES-256-GCM encryption on bot tokens (gated behind 5-minute Step-Up Verification), support supergroup Forum Topic Thread IDs, and include per-bot Send Test Alert buttons (POST /system/runtime-config/test-telegram) — applying immediately with zero .env edits or redeploys.",
+  },
+  {
+    q: "What changed in the Microsoft Entra Admin Center-inspired Console redesign?",
+    a: "angkorgate-console adopts a Fluent 2 Neutral Slate + #0F6CBD Entra Blue (#4F9DFD in dark mode) design system with 0px sharp flat architecture (rounded-none, shadow-none, crisp 1px hairlines), a 48px sticky global shell with centered Cmd+K search, SiteBreadcrumbBar, 2px Entra Blue active sidebar rail, EntraPageHeader blades, and stacked accessible forms across Users, Apps, RBAC, OIDC Discovery, Content Customizer, and Live Environment Settings.",
   },
   {
     q: "How do I connect a Next.js, React, Express, or NestJS application to AngkorGate?",

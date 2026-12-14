@@ -138,7 +138,7 @@ mpress build --strict  # Build static site into doc/site/
 - **Getting Started**: Overview & highlights, 5-minute quickstart
 - **Architecture & Core Concepts**: System architecture, OIDC / Passkeys / Step-Up auth, RBAC / API Keys / Webhooks
 - **Installation & Configuration**: Core & Console setup, environment & runtime config, Docker Compose, Kubernetes multi-replica deployment, Keycloak migration & hardening
-- **Guides & Tutorials**: Official SDKs (`@angkorgate/sdk`, React, Next.js, Express, NestJS), Account Portal & passwordless auth, REST API / Swagger / audit trail, reference examples, Nginx & Cloudflare reverse proxy, attendance network policies
+- **Guides & Tutorials**: Official SDKs (`@angkorgate/sdk`, React, Next.js, Express, NestJS), Account Portal & passwordless auth, REST API / Swagger / audit trail, Dual-Bot Live Telegram Alerting (`/guides/telegram-alerts`), reference examples, Nginx & Cloudflare reverse proxy, attendance network policies
 
 ## Related Project
 

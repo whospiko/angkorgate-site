@@ -142,7 +142,7 @@ Once `npm run dev` is running, open `http://localhost:4000`:
 | Route | Purpose |
 | --- | --- |
 | `http://localhost:4000/login` | Unified login (email/phone + password & Social OAuth by default; enable Passkeys and Magic Link/OTP in **Settings → Environment**) |
-| `http://localhost:4000/dashboard` | Admin Center Portal Hub, KPI metrics, Quick Actions, and `Cmd+K` Command Palette |
+| `http://localhost:4000/dashboard` | Entra-styled Tenant Overview (Tenant Essentials, Common Identity Tasks, KPI metrics, and `⌘K` Command Palette) |
 | `http://localhost:4000/account` | End-user Self-Service Account Portal (profile, MFA, Passkeys, active sessions) |
 | `http://localhost:4000/api-explorer` | Built-in Console Swagger API Explorer |
 | `http://localhost:8080/api` | Interactive Core Swagger / OpenAPI 3.0 documentation |

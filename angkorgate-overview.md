@@ -10,7 +10,7 @@
 AngkorGate is a self-hosted **Identity & Access Management (IAM)** and **Federated Identity Broker** platform designed as a clean, developer-friendly alternative to heavy enterprise IAM suites.
 
 ### Scope, Repository & Design Philosophy
-- **Repository**: `https://github.com/whospiko/angkorgate.git` (Author: `Heng Kakada`, root workspace `v0.3.0`, Core `v0.3.0`, SDK packages `v0.3.0`; `MIT License (planned)`, external contributions currently closed per `Readme.md`).
+- **Repository**: `https://github.com/whospiko/angkorgate.git` (Author: `Heng Kakada`, root workspace `v0.4.1`, Core `v0.4.1`, SDK packages `v0.4.1`; `MIT License (planned)`, external contributions currently closed per `Readme.md`).
 - **Single-Tenant by Design**: AngkorGate is intentionally built as a focused, single-tenant IAM gateway (multi-tenancy is explicitly listed as a non-feature in `Readme.md`).
 - **Zero-Config Local Dev + Production Scale**: Uses `better-sqlite3` (`./dev.sqlite` or `:memory:`) for instant local boot without Docker or PostgreSQL, and TypeORM migrations with PostgreSQL (`pg`) + Redis (`ioredis`) for production.
 - **Modular Monorepo Layout**:
@@ -41,13 +41,13 @@ angkorgate/
 │   │   ├── rbac/                 # Roles, resource:action permissions, per-user GRANT/REVOKE overrides, guards
 │   │   ├── scopes/               # Dynamic OIDC scope-to-claim catalog
 │   │   ├── setup/                # Zero-env SetupAppModule, DB/Redis probe endpoints, and live AppModule switch
-│   │   ├── system/               # First-time setup, branding CMS, runtime config (AES-256-GCM secrets), maintenance mode, dev bootstrap
+│   │   ├── system/               # First-time setup, branding CMS, runtime config (AES-256-GCM secrets), Dual-Bot Telegram alerts, maintenance mode, dev bootstrap
 │   │   ├── users/                # User accounts, invites, lock/unlock, activate/deactivate, admin password reset
 │   │   └── webhooks/             # HMAC-SHA256 signed lifecycle webhooks with delivery history & retries
 │   └── test/                     # Unit tests, PostgreSQL e2e suite, SQLite & Postgres smoke tests
 ├── angkorgate-console/           # Next.js 16 App Router Admin Console & Self-Service Portal (Port 4000)
 │   ├── app/                      # App Router routes (/login, /setup, /dashboard, /account, /apps, /users, /rbac, etc.)
-│   ├── components/               # shadcn / Base UI primitives, AppSidebar, PortalHub, BrandLogo, SecretDisplayField
+│   ├── components/               # shadcn / Base UI primitives, EntraPageHeader, SiteHeader, SiteBreadcrumbBar, AppSidebar, PortalHub, BrandLogo, SecretDisplayField
 │   ├── features/                 # Feature-sliced UI modules + Server Actions
 │   ├── lib/                      # API client, portal definitions, sidebar visibility, env helpers
 │   ├── middleware.ts             # Route protection & transparent refresh-token rotation
@@ -93,8 +93,9 @@ angkorgate/
 4. **Zero-Downtime Operations & Secret Rotation**:
    - **Dual-Secret Rotation** with configurable grace windows (`1h`, `12h`, `24h`, `7d`) keeps old secrets valid as expiring secondary secrets while microservices roll over.
    - **Dynamic OAuth Strategy Reload** hot-swaps Google/GitHub/Discord/Microsoft/Telegram/Apple credentials from the database without restarting `angkorgate-core`.
-   - **Live Runtime Config** (`/settings/environment`) edits Mail, SMS, WebAuthn, Passwordless, JWT/OIDC TTLs, and Maintenance Mode in real time with AES-256-GCM at-rest encryption for secrets (redesigned in `v0.3.0` with a left vertical category rail, mobile pill tabs, cross-category search, `?` tooltips, conditional provider panels, live TTL pills, and sticky save bar).
-5. **5 Login Page Templates & Drag-and-Drop Customizer (`v0.3.0`)**:
+   - **Live Runtime Config & Dual-Bot Telegram Alerts** (`/settings/environment`) edits Mail, SMS, **Dual-Bot Telegram Alerts** (Bot 1 Login & Security + Bot 2 System Changes), WebAuthn, Passwordless, JWT/OIDC TTLs, and Maintenance Mode in real time with AES-256-GCM at-rest encryption for secrets (left vertical category rail, mobile pill tabs, cross-category search, `?` tooltips, conditional provider panels, live TTL pills, per-bot **Send Test Alert** buttons, and sticky save bar — zero `.env` edits or restarts).
+5. **Microsoft Entra Admin Center Console UI/UX & 5 Login Templates**:
+   - Redesigned Console built on Fluent 2 Neutral Slate + Entra Blue (`#0F6CBD` light / `#4F9DFD` dark), angular `0px` sharp corners (`rounded-none`), pure flat elevation (`shadow-none`) with `1px` `border-border` hairlines, `48px` sticky top shell (`⌘K` search, theme toggle, health shortcut), `SiteBreadcrumbBar`, `2px` left-accent active sidebar, `<EntraPageHeader>` blade headers across all 19 dashboard routes, and a **Tenant Overview** home (`/dashboard`).
    - Switch between 5 login templates (`minimal`, `split-editorial`, `glass-aurora`, `enterprise-bento`, `terminal-cyber`) persisted via `branding.loginTemplate` (`GET/PATCH /system/branding`), with strict template resolution precedence and a `?preview=1` floating template/theme switcher pill.
    - Customize block order, visibility, style tokens, copy overrides, and showcase tiles per template in the WordPress-style **Drag-and-Drop Login Customizer** (`/settings/content/customizer`), persisted via `branding.loginCustomization`.
 6. **Drop-In Full-Stack SDKs**:
@@ -224,6 +225,7 @@ angkorgate/
   - **WordPress-Style Drag-and-Drop Login Customizer (`/settings/content/customizer`)**: Reorder/toggle 8 blocks (`org-badge`, `brand-header`, `announcement`, `credentials-form`, `alternative-auth`, `oauth-providers`, `security-badges`, `legal-footer`) on the live canvas or sidebar, set per-template style overrides (`accentColor`, `backgroundMode`, `backgroundColor`, `cardRadius`, `cardShadow`, `cardWidth`, `cardBlur`, `buttonStyle`), copy overrides (`customHeading`, `customSubheading`, `submitLabel`, `announcementText`, `announcementTone`, `customFooterText`, `showForgotPassword`), `splitDirection` & `showcaseOrder` (`split-editorial` / `enterprise-bento`), and preview across Desktop/Tablet/Mobile & Light/Dark modes.
 - **Operations & Developer Tools**:
   - **Audit Logs (`/audit`, `/audit-logs`)**: Tamper-evident trail recorded via `AuditInterceptor` and `@Audit` metadata.
+  - **Dual-Bot Live Telegram Alerting (`TelegramAlertService`)**: Bot 1 (**Login & Security Alert Bot**) tracks login success/failure across Password, MFA, Passkey, Magic Link, OTP, and OAuth; Bot 2 (**System Changes Bot**) hooks into `AuditService.log()` to classify `CREATE` / `UPDATE` / `DELETE` mutations with automatic secret scrubbing (`SENSITIVE_KEY_RE`) and `POST /system/runtime-config/test-telegram` test dispatch.
   - **System Health & Cache (`/system/health`, `/system/cache`)**: Core health, Redis vs in-memory status, and cache purge (`POST /system/cache/purge`).
   - **Maintenance Mode**: `MaintenanceMiddleware` pauses public registration and OAuth/OIDC flows with HTTP `503` while keeping admin Console access active.
   - **Interactive Swagger API Explorer (`/api-explorer` in Console, `/api` in Core)**: Includes auto-authorization script on login in Core Swagger UI.
@@ -458,9 +460,10 @@ npm run build       # Build SDK packages, Core, and Console
   - `POST /auth/login/mfa`, `POST /auth/verify-email`, `POST /auth/mfa/verify`, `POST /auth/passwordless/*/verify`, `POST /auth/step-up/verify`, `POST /auth/step-up/passkey/verify`, `GET/POST /auth/email/confirm`: **10 req/min/IP**
 
 ### 4.11 Complete Live Runtime Settings Reference (`runtime-config.constants.ts`)
-32 live-editable keys across 6 categories (sensitive keys encrypted at rest with **AES-256-GCM** and gated behind Step-Up reveal), managed in the redesigned **Environment & Providers** console (`/settings/environment`) featuring a left vertical category rail (`lg+`) + mobile pill tabs with live status badges, cross-category search, `?` env key/description tooltips, conditional Mail/SMS provider panels, live TTL duration pills (`= 1h`, `= 180d`), and a sticky unsaved-changes bar:
+43 live-editable keys across 7 categories (sensitive keys encrypted at rest with **AES-256-GCM** using `MFA_ENCRYPTION_KEY` and gated behind Step-Up reveal at `GET /system/runtime-config/:key/reveal`), managed in the Entra-styled **Environment & Providers** console (`/settings/environment`) featuring a left vertical category rail (`lg+`) + mobile pill tabs with live status badges, cross-category search, `?` env key/description tooltips, conditional Mail/SMS provider panels, Dual-Bot Telegram cards with **Send Test Alert** (`POST /system/runtime-config/test-telegram`), live TTL duration pills (`= 1h`, `= 180d`), and a sticky unsaved-changes bar:
 - **`mail`**: `MAIL_PROVIDER` (`console` | `smtp`), `MAIL_FROM`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_SECURE`, `MAIL_USER`, `MAIL_PASS` *(secret)*
 - **`sms`**: `SMS_PROVIDER` (`console` | `twilio` | `webhook`), `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` *(secret)*, `TWILIO_FROM_NUMBER`, `SMS_WEBHOOK_URL`, `SMS_WEBHOOK_SECRET` *(secret)*
+- **`telegram`**: `TELEGRAM_LOGIN_BOT_ENABLED` (`false`), `TELEGRAM_LOGIN_BOT_TOKEN` *(secret)*, `TELEGRAM_LOGIN_CHAT_ID`, `TELEGRAM_LOGIN_THREAD_ID`, `TELEGRAM_LOGIN_ALERT_SUCCESS` (`true`), `TELEGRAM_LOGIN_ALERT_FAILURE` (`true`), `TELEGRAM_AUDIT_BOT_ENABLED` (`false`), `TELEGRAM_AUDIT_BOT_TOKEN` *(secret)*, `TELEGRAM_AUDIT_CHAT_ID`, `TELEGRAM_AUDIT_THREAD_ID`, `TELEGRAM_AUDIT_INCLUDE_DELETE` (`true`)
 - **`passwordless`**: `PASSWORDLESS_MAGIC_LINK_ENABLED`, `PASSWORDLESS_EMAIL_OTP_ENABLED`, `PASSWORDLESS_SMS_OTP_ENABLED`, `APP_WEB_URL`, `PASSWORDLESS_AUTO_REGISTER`, `PASSWORDLESS_MAGIC_LINK_TTL_MINUTES` (`15`), `PASSWORDLESS_OTP_TTL_MINUTES` (`10`), `PASSWORDLESS_COOLDOWN_SECONDS` (`60`), `PASSWORDLESS_MAX_OTP_ATTEMPTS` (`5`)
 - **`webauthn`**: `WEBAUTHN_ENABLED`, `WEBAUTHN_RP_NAME`, `WEBAUTHN_RP_ID`, `WEBAUTHN_ORIGINS`
 - **`auth`**: `JWT_ACCESS_TTL` (`3600`), `JWT_REFRESH_TTL` (`15552000`), `OIDC_ACCESS_TOKEN_TTL` (`3600`, clamped `60–86400`), `OIDC_REFRESH_TOKEN_TTL` (`15552000`, clamped `300–31536000`), `OIDC_ID_TOKEN_TTL` (`3600`, clamped `60–86400`)
@@ -484,17 +487,21 @@ There are **no pre-captured screenshots** in `angkorgate/`. The existing static 
 - **Favicon**: `/Users/hengkakada/FreelaneProject/clinic/angkorgate/angkorgate-console/app/favicon.ico` (`25 KB`).
 - **Custom Fonts**: `/Users/hengkakada/FreelaneProject/clinic/angkorgate/angkorgate-console/public/fonts/gg-sans/ggsans-{400,500,600,700,800}.woff2` alongside `Google_Sans` and `JetBrains_Mono` loaded via `next/font/google` in `angkorgate-console/app/layout.tsx`.
 
-### 5.2 Console Design Tokens (`angkorgate-console/app/globals.css`)
-- **Framework**: Tailwind CSS v4 + shadcn / Base UI (`@base-ui/react`) + Remixicon.
-- **Theme**: Dark mode enabled by default (`className="dark antialiased"` in `app/layout.tsx`) with light mode support via `next-themes`.
-- **Palette (`oklch`)**: Deep slate/indigo-tinted dark surfaces (`--background: oklch(0.3225 0.0107 278.2517)`, `--card: oklch(0.3502 0.0122 279.2835)`, `--sidebar: oklch(0.2981 0.0091 276.8201)`) and vibrant indigo-violet primary (`--primary: oklch(0.5774 0.2091 273.8504)`).
+### 5.2 Console Design System & Tokens (`angkorgate-console/app/globals.css`, `.agents/skills/angkorgate-console-design/SKILL.md`)
+- **Framework**: Tailwind CSS v4 + shadcn / Base UI (`base-luma`, `@base-ui/react`) + Remixicon (`@remixicon/react`).
+- **Aesthetic**: **Microsoft Entra Admin Center (Fluent 2 Neutral Slate + Entra Blue)** adapted into an **Angular Sharp (`0px` / `rounded-none`) + Pure Flat (`shadow-none`, `1px` `border-border`)** architecture.
+- **Palette**:
+  - **Light**: `#FAF9F8` background / `#FFFFFF` card / `#F3F2F1` sidebar / `#E1DFDD` border / `#0F6CBD` Entra Blue primary.
+  - **Dark**: `#141414` background / `#1F1F1F` card / `#1B1A19` sidebar / `#323130` border / `#4F9DFD` Entra Blue primary.
+- **Typography**: `Google Sans` (`--font-sans`, `--font-heading`) for UI and blade headings; `JetBrains Mono` (`--font-mono`) for technical metadata, badges, IDs, and tokens.
+- **Shell & Blade Pattern**: `48px` (`h-12`) sticky `SiteHeader` with `AppLauncherMenu`, `⌘K` centered search trigger, theme toggle, and `/system/health` shortcut; `SiteBreadcrumbBar`; `AppSidebar` with `2px` left Entra Blue active indicator (`border-l-2 border-primary bg-primary/10`); and standardized `<EntraPageHeader>` blades across all 19 dashboard routes.
 
 ### 5.3 Console UI Routes (`angkorgate-console/app/`)
 The Console runs on **`http://localhost:4000`** (with Core on **`http://localhost:8080`**) and exposes these pages for live inspection or screenshot capture:
 - **Public & Auth Flows**: `/login` (password, passkeys, magic link/OTP, social OAuth, OIDC interaction prompt), `/setup` (first-time wizard), `/auth/magic-link`, `/auth/accept-invite`, `/docs` (built-in reference), `/terms`, `/privacy`.
 - **Self-Service Portal**: `/account` (Profile, Security/MFA/Passkeys/Linked OAuth, Active Sessions, Workspace).
 - **Admin Center & Portals**:
-  - `/dashboard` — Admin Center Portal Hub, KPI cards, Quick Actions, Recent Activity, `Cmd+K` Command Palette
+  - `/dashboard` — **Tenant Overview** (`EntraPageHeader`, Tenant Essentials grid, RBAC-filtered Common Identity Tasks, KPI metrics, Recent Audit Activity, Portal Hub, `Cmd+K` Command Palette)
   - `/apps` — OIDC Client Applications, 4-step wizard, Keycloak JSON import/export, Dual-Secret Rotation, Redirect Simulator, SDK Snippets
   - `/users` & `/users/[id]` — User management, invites, session revocation, lock/unlock
   - `/rbac` — Roles & Permissions matrix + per-user `GRANT`/`REVOKE` overrides
@@ -506,7 +513,7 @@ The Console runs on **`http://localhost:4000`** (with Core on **`http://localhos
   - `/audit` — Immutable audit log viewer
   - `/settings/content` — White-label branding, `allowedDashboardRoles`, `enableErpHrModules` toggle, `sidebarGroupRoles`, and 5-template Login Picker
   - `/settings/content/customizer` — WordPress-style Drag-and-Drop Login Customizer (block ordering, per-template style/copy overrides, split showcase tiles, Desktop/Tablet/Mobile & Light/Dark preview)
-  - `/settings/environment` — Redesigned Live Runtime Config (vertical category rail + mobile pill tabs, live status badges, cross-category search, `?` tooltips, conditional Mail/SMS cards, live TTL duration pills, sticky save bar)
+  - `/settings/environment` — Entra-styled Live Runtime Config across 7 categories & 43 keys (vertical category rail + mobile pill tabs, live status badges, cross-category search, `?` tooltips, conditional Mail/SMS cards, **Telegram Alerts** dual-bot cards with **Send Test Alert**, live TTL duration pills, sticky save bar)
   - `/settings/dev-inbox` — Dev Outbox viewer for local Magic Links & OTPs
   - `/system/health` & `/system/cache` — Core health & Redis/Memory cache metrics
   - `/employees` & `/attendance` — HR Staff Directory, Org Chart, Departments, Leave Queue, Attendance & GPS Geofence / IP Policy Builder (when ERP/HR is enabled)

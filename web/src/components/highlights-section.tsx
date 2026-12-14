@@ -1,8 +1,11 @@
 import {
+  BellRing,
   Check,
+  ExternalLink,
   Fingerprint,
   Globe,
   KeyRound,
+  LayoutGrid,
   Lock,
   Shield,
   Webhook,
@@ -16,11 +19,16 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { FEATURE_HIGHLIGHTS, type FeatureItem } from "@/lib/angkorgate-data";
+import { getDocsSiteUrl } from "@/lib/site-config";
+
+const MPRESS_DOCS_URL = getDocsSiteUrl();
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   oidc: KeyRound,
   passkeys: Fingerprint,
   "step-up": Lock,
+  "telegram-alerts": BellRing,
+  "entra-ui": LayoutGrid,
   rbac: Shield,
   apikeys: Webhook,
   "social-cms": Globe,
@@ -66,7 +74,7 @@ export function HighlightsSection() {
           </p>
         </div>
 
-        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           {FEATURE_HIGHLIGHTS.map((item) => {
             const Icon = ICON_MAP[item.id] ?? Shield;
             return (
@@ -107,6 +115,19 @@ export function HighlightsSection() {
                       </li>
                     ))}
                   </ul>
+                  {item.docsPath ? (
+                    <div className="mt-4 border-t border-border/60 pt-3">
+                      <a
+                        href={`${MPRESS_DOCS_URL}${item.docsPath}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 font-mono text-xs font-medium text-primary hover:underline"
+                      >
+                        {item.docsLabel ?? "Read guide"}
+                        <ExternalLink className="size-3" />
+                      </a>
+                    </div>
+                  ) : null}
                 </CardContent>
               </Card>
             );

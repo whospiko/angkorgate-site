@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, HelpCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ANGKORGATE_FAQS } from "@/lib/angkorgate-data";
+import { ANGKORGATE_FAQS, ANGKORGATE_RELEASE_TAG } from "@/lib/angkorgate-data";
 
 export function FaqSection() {
   return (
@@ -23,8 +23,9 @@ export function FaqSection() {
             Frequently Asked Questions
           </h2>
           <p className="text-base leading-relaxed text-muted-foreground">
-            Direct technical answers on deployment modes, v0.3.0 security
-            defaults, login templates, OAuth 2.0 flow presets, and SDK integration.
+            Direct technical answers on deployment modes,{" "}
+            {ANGKORGATE_RELEASE_TAG} security defaults, Entra-style Console UX,
+            Dual-Bot Telegram Alerting, login templates, and SDK integration.
           </p>
         </div>
 

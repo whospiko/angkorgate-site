@@ -2,13 +2,16 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SectionShapesConsole } from "@/components/osg-illustrations";
 import { CONSOLE_GALLERY } from "@/lib/angkorgate-data";
+import { getDocsSiteUrl } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
+
+const MPRESS_DOCS_URL = getDocsSiteUrl();
 
 export function ConsoleGallery() {
   const [activeTab, setActiveTab] = React.useState(CONSOLE_GALLERY[0].id);
@@ -29,13 +32,14 @@ export function ConsoleGallery() {
               AngkorGate Console &amp; Architecture
             </h2>
             <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
-              Real screenshots captured directly from{" "}
+              Real screenshots captured directly from the Microsoft Entra Admin
+              Center-inspired{" "}
               <code className="font-mono text-sm text-foreground">
                 angkorgate-console
               </code>{" "}
-              (:4000) alongside system topology visuals — covering 5 admin
-              portals, OIDC Discovery, RBAC, API Keys, redesigned Environment
-              settings, and 5 switchable Login Templates.
+              (:4000) — featuring 0px sharp flat blades, #0F6CBD Entra Blue
+              accents, unified admin portals, live Dual-Bot Telegram Alerts,
+              OIDC Discovery, RBAC, API Keys, and 5 switchable Login Templates.
             </p>
           </div>
           <div className="flex justify-start md:col-span-4 md:justify-end">
@@ -160,6 +164,19 @@ export function ConsoleGallery() {
                             </li>
                           ))}
                         </ul>
+                        {item.docsPath ? (
+                          <div className="pt-2">
+                            <a
+                              href={`${MPRESS_DOCS_URL}${item.docsPath}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1.5 rounded-[4px] border border-primary/30 bg-accent px-3 py-1.5 font-mono text-xs font-medium text-primary transition-colors hover:bg-primary/10"
+                            >
+                              {item.docsLabel ?? "Read documentation"}
+                              <ExternalLink className="size-3.5" />
+                            </a>
+                          </div>
+                        ) : null}
                       </div>
 
                       <div className="mt-8 rounded-[6px] border border-border bg-muted/50 p-3.5 font-mono text-xs text-muted-foreground">
@@ -180,7 +197,7 @@ export function ConsoleGallery() {
         </Tabs>
 
         {/* Thumbnail switcher strip */}
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {CONSOLE_GALLERY.map((item) => {
             const isActive = activeTab === item.id;
             return (

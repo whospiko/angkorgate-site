@@ -86,7 +86,7 @@ In `src/main.ts`, Core loads `<dataDir>/.angkorgate-secrets.env` and `<dataDir>/
 
 | Portal Workspace | Key Routes | Visibility Control |
 | --- | --- | --- |
-| **Admin Center** | `/dashboard` | `allowedDashboardRoles` |
+| **Admin Center (Tenant Overview)** | `/dashboard` | `allowedDashboardRoles` |
 | **Identity & Access** | `/users`, `/rbac`, `/apps`, `/oauth-providers`, `/oidc` | `sidebarGroupRoles` + RBAC permissions |
 | **Developer & API** | `/api-keys`, `/webhooks`, `/docs`, `/api-explorer` | `sidebarGroupRoles` + RBAC permissions |
 | **Operations & Governance** | `/audit`, `/settings/content`, `/settings/content/customizer`, `/settings/environment`, `/settings/dev-inbox`, `/system/health`, `/system/cache` | `sidebarGroupRoles` + RBAC permissions |

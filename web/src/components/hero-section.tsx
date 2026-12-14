@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { CheckCircle2, Container, Terminal } from "lucide-react";
+import { CheckCircle2, Container, ExternalLink, Terminal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CopyButton } from "@/components/copy-button";
@@ -14,6 +14,9 @@ import {
   DOCKER_QUICKSTART_COMMANDS,
   QUICKSTART_COMMANDS,
 } from "@/lib/angkorgate-data";
+import { getDocsSiteUrl } from "@/lib/site-config";
+
+const MPRESS_DOCS_URL = getDocsSiteUrl();
 
 export function HeroSection() {
   return (
@@ -46,9 +49,10 @@ export function HeroSection() {
                   One Gateway. Every Identity.
                 </strong>{" "}
                 An open-source, self-hostable Identity &amp; Access Management
-                platform inspired by Cambodia — bringing OIDC 1.0, OAuth 2.0,
-                WebAuthn Passkeys, 5-minute Step-Up Auth, 5 customizable Login
-                Templates, and RBAC to modern applications.
+                platform inspired by Cambodia — pairing a Microsoft Entra Admin
+                Center-inspired Console UI, Live Dual-Bot Telegram Alerting,
+                OIDC 1.0, OAuth 2.0, WebAuthn Passkeys, 5-minute Step-Up Auth, 5
+                customizable Login Templates, and RBAC.
               </p>
             </div>
 
@@ -77,6 +81,15 @@ export function HeroSection() {
               >
                 Inspect Console
               </Button>
+              <a
+                href={`${MPRESS_DOCS_URL}/guides/telegram-alerts`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-10 items-center gap-1.5 rounded-[4px] border border-primary/25 bg-accent px-4 text-sm font-medium text-primary transition-colors hover:bg-primary/10"
+              >
+                <span>Telegram Alerts Guide</span>
+                <ExternalLink className="size-3.5" />
+              </a>
             </div>
 
             {/* Tabbed Quickstart Card (Docker start-dev vs Local Node) */}

@@ -1,10 +1,10 @@
 ---
 title: Environment & Runtime Config
-description: Reference all AngkorGate Core and Console .env variables, 32 live AES-256-GCM runtime settings, redesigned /settings/environment UX, SEED_DEMO_APPS, and CMS role governance options.
+description: Reference all AngkorGate Core and Console .env variables, 43 live AES-256-GCM runtime settings across 7 categories (including Dual-Bot Telegram Alerts), Entra Admin Center /settings/environment UX, SEED_DEMO_APPS, and CMS role governance options.
 order: 2
 ---
 
-AngkorGate splits configuration cleanly into **boot-time `.env` variables** (database, ports, cryptographic root secrets, Redis) and **32 live-editable Runtime Config keys** managed in **Settings → Environment** (`/settings/environment`).
+AngkorGate splits configuration cleanly into **boot-time `.env` variables** (database, ports, cryptographic root secrets, Redis) and **43 live-editable Runtime Config keys** managed in **Settings → Environment & Providers** (`/settings/environment`).
 
 ## Boot-Time Environment Variables
 
@@ -60,20 +60,22 @@ When AngkorGate runs in production (`start`) without pre-injected `.env` secrets
 - **`/data/.angkorgate-secrets.env` (`0600`)**: Auto-generated 64-character hex `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `MFA_ENCRYPTION_KEY`. Loaded before `AppModule` initializes; explicit environment variables always override values from this file.
 - **`/data/config.json` (`0600`)**: Written atomically by the `/setup` wizard (`version: 1`, `serverUrl`, `database`, `cache`). Database and Redis passwords are encrypted at rest with **AES-256-GCM** (`passwordEncrypted`) using `MFA_ENCRYPTION_KEY`. Explicit `DB_HOST` / `DB_SQLITE_DATABASE` or `REDIS_HOST` environment variables take precedence on restart.
 
-## 32 Live Runtime Config Keys (`/settings/environment`)
+## 43 Live Runtime Config Keys (`/settings/environment`)
 
 Runtime settings live in PostgreSQL/SQLite (`runtime-config.constants.ts`) and take effect immediately without restarting `angkorgate-core`. Sensitive credentials are encrypted at rest with **AES-256-GCM** using `MFA_ENCRYPTION_KEY` and gated behind a **5-minute Step-Up check** (`GET /system/runtime-config/:key/reveal`).
 
-### Redesigned Environment & Providers Console (`v0.3.0`)
+@image{src="/images/console-environment.png" alt="AngkorGate Console Environment and Providers screen in Microsoft Entra Admin Center sharp-flat layout" expand}
 
-The **Environment & Providers** screen (`/settings/environment`) is structured for fast operational scanning with minimal visual clutter:
+### Microsoft Entra Admin Center Blade UX
 
-- **Responsive Category Navigation**: A left vertical category rail on desktop (`lg+`) and horizontal scrollable pill tabs on mobile (`<lg`) organize **Email**, **SMS**, **Passwordless**, **Passkeys**, **Sessions**, and **System**, each displaying a live status badge (`Console` / `SMTP`, `Twilio` / `Webhook`, `X/3 on`, `On` / `Off`, `1h / 180d`, `Normal` / `Maint.`) and an amber dot when unsaved edits exist.
-- **Cross-Category Search & `?` Tooltips**: Use the top `Search settings...` bar to filter across all 32 keys simultaneously. Verbose descriptions and raw environment variable names live inside compact `?` tooltips, while database-overridden fields (`source === "database"`) show a subtle `DB` badge and per-field **Reset** button.
-- **Conditional Provider Cards**: **Email** switches between `Console Log` (with collapsible pre-configured SMTP credentials) and `SMTP Server` + Test Email footer; **SMS** switches between `Console`, `Twilio`, and `Webhook` cards showing only the selected provider's fields + Test SMS footer.
+The **Environment & Providers** blade (`/settings/environment`) follows AngkorGate's Microsoft Entra Admin Center (Fluent 2 Sharp & Flat) layout—crisp `0px` corners, `1px` hairlines, `EntraPageHeader` metadata (`Settings`, `Categories`, `DB Overrides`), and command-bar links—designed for fast operational scanning:
+
+- **Responsive Category Navigation**: A left vertical category rail on desktop (`lg+`) and horizontal scrollable pill tabs on mobile (`<lg`) organize **Email**, **SMS**, **Telegram Alerts**, **Passwordless**, **Passkeys**, **Sessions**, and **System**, each displaying a live status badge (`Console` / `SMTP`, `Twilio` / `Webhook`, `0/2 on`–`2/2 on`, `X/3 on`, `On` / `Off`, `1h / 180d`, `Normal` / `Maint.`) and an amber dot when unsaved edits exist.
+- **Cross-Category Search & `?` Tooltips**: Use the top `Search settings...` bar to filter across all 43 keys simultaneously. Verbose descriptions and raw environment variable names live inside compact `?` tooltips, while database-overridden fields (`source === "database"`) show a `DB` badge and per-field **Reset** button.
+- **Conditional Provider & Dual-Bot Cards**: **Email** switches between `Console Log` (with collapsible pre-configured SMTP credentials) and `SMTP Server` + Test Email footer; **SMS** switches between `Console`, `Twilio`, and `Webhook` cards + Test SMS footer; **Telegram Alerts** renders separate **Login & Security Alert Bot** and **System Changes Bot (Create / Update)** cards with per-bot **Send Test Alert** buttons.
 - **Live TTL Pills & Sticky Save Bar**: Token lifetime inputs (`App JWT` and `OIDC Tokens`) render live formatted duration pills (such as `= 1h` and `= 180d`), **Maintenance Mode** highlights with an amber warning state when active, and a sticky bottom unsaved-changes bar tracks dirty changes alongside top `Discard` / `Save Changes` controls.
 
-### `mail` & `sms` Notifications
+### `mail`, `sms` & `telegram` Notifications
 | Category | Key | Default / Options | Secret |
 | --- | --- | --- | --- |
 | `mail` | `MAIL_PROVIDER` | `console` \| `smtp` | No |
@@ -82,6 +84,16 @@ The **Environment & Providers** screen (`/settings/environment`) is structured f
 | `sms` | `SMS_PROVIDER` | `console` \| `twilio` \| `webhook` | No |
 | `sms` | `TWILIO_ACCOUNT_SID`, `TWILIO_FROM_NUMBER`, `SMS_WEBHOOK_URL` | SMS provider settings | No |
 | `sms` | `TWILIO_AUTH_TOKEN`, `SMS_WEBHOOK_SECRET` | SMS provider secrets | **Yes** |
+| `telegram` | `TELEGRAM_LOGIN_BOT_ENABLED`, `TELEGRAM_AUDIT_BOT_ENABLED` | `false` (enable Bot 1 / Bot 2) | No |
+| `telegram` | `TELEGRAM_LOGIN_BOT_TOKEN`, `TELEGRAM_AUDIT_BOT_TOKEN` | `@BotFather` bot tokens | **Yes** |
+| `telegram` | `TELEGRAM_LOGIN_CHAT_ID`, `TELEGRAM_AUDIT_CHAT_ID` | Numeric user/group/supergroup (`-100...`) or `@channel` | No |
+| `telegram` | `TELEGRAM_LOGIN_THREAD_ID`, `TELEGRAM_AUDIT_THREAD_ID` | Optional Forum `Topic Thread ID` | No |
+| `telegram` | `TELEGRAM_LOGIN_ALERT_SUCCESS`, `TELEGRAM_LOGIN_ALERT_FAILURE` | `true` (Bot 1 login outcomes) | No |
+| `telegram` | `TELEGRAM_AUDIT_INCLUDE_DELETE` | `true` (Bot 2 delete/revoke alerts) | No |
+
+@note{type="tip" title="Dual-Bot Telegram Setup Guide"}
+Follow [Dual-Bot Live Telegram Alerts](/guides/telegram-alerts/) for `@BotFather` bot creation, Chat ID & Forum Topic Thread ID lookup, Step-Up token reveal, secret scrubbing details, and troubleshooting.
+@end
 
 ### `passwordless`, `webauthn`, `auth` & `system`
 | Category | Key | Default / Notes |

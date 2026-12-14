@@ -42,6 +42,8 @@
       link: /guides/auth-and-account-portal/
     - label: REST API, Swagger & Audit
       link: /guides/api-and-audit/
+    - label: Dual-Bot Telegram Alerts
+      link: /guides/telegram-alerts/
     - label: Reference Examples & Testing
       link: /guides/examples/
     - label: Nginx & Cloudflare Reverse Proxy

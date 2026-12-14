@@ -25,14 +25,9 @@ import {
   DOCKER_PROD_K8S_SNIPPET,
   DOCKER_QUICKSTART_COMMANDS,
 } from "@/lib/angkorgate-data";
-import { DOCS_SITE_URL } from "@/lib/site-config";
+import { getDocsSiteUrl } from "@/lib/site-config";
 
-const MPRESS_DOCS_URL = (
-  process.env.NEXT_PUBLIC_DOCS_URL ||
-  (process.env.NODE_ENV === "production"
-    ? DOCS_SITE_URL
-    : "http://localhost:4173")
-).replace(/\/+$/, "");
+const MPRESS_DOCS_URL = getDocsSiteUrl();
 
 const PROD_STEPS = [
   {
@@ -104,7 +99,7 @@ const FAQS = [
   },
   {
     q: "What is the difference between Docker start-dev and production start?",
-    a: "start-dev boots SQLite (/data/angkorgate.sqlite), auto-generates dev secrets, sets CREATE_DEV_ADMIN=true, and seeds admin@angkorgate.local / admin1234. Since v0.2.0 (and in v0.3.0), production start also launches with zero environment variables: it auto-persists JWT/MFA secrets to /data/.angkorgate-secrets.env (0600), sets CREATE_DEV_ADMIN=false, auto-detects COOKIE_SECURE (AG_COOKIE_SECURE_AUTO), and boots into /setup so you can configure PostgreSQL or SQLite, Redis or In-Memory, Server URL, and your Root Admin in /data/config.json (explicit env overrides remain supported).",
+    a: "start-dev boots SQLite (/data/angkorgate.sqlite), auto-generates dev secrets, sets CREATE_DEV_ADMIN=true, and seeds admin@angkorgate.local / admin1234. Since v0.2.0, production start also launches with zero environment variables: it auto-persists JWT/MFA secrets to /data/.angkorgate-secrets.env (0600), sets CREATE_DEV_ADMIN=false, auto-detects COOKIE_SECURE (AG_COOKIE_SECURE_AUTO), and boots into /setup so you can configure PostgreSQL or SQLite, Redis or In-Memory, Server URL, and your Root Admin in /data/config.json (explicit env overrides remain supported).",
   },
   {
     q: "Which volumes should I persist in Docker production?",

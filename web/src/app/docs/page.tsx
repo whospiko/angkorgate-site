@@ -46,7 +46,7 @@ import {
   REPO_URL,
 } from "@/lib/angkorgate-data";
 import {
-  DOCS_SITE_URL,
+  getDocsSiteUrl,
   getSiteUrl,
   OG_IMAGE_PATH,
   serializeJsonLd,
@@ -86,11 +86,7 @@ export const metadata: Metadata = {
   },
 };
 
-const MPRESS_DOCS_URL =
-  process.env.NEXT_PUBLIC_DOCS_URL ||
-  (process.env.NODE_ENV === "production"
-    ? DOCS_SITE_URL
-    : "http://localhost:4173");
+const MPRESS_DOCS_URL = getDocsSiteUrl();
 
 const CORE_ENV_SNIPPET = `NODE_ENV=development
 PORT=8080
@@ -279,6 +275,15 @@ export default function DocsHubPage() {
                     Kubernetes Deployment Guide
                     <ExternalLink className="size-3" />
                   </a>
+                  <a
+                    href={`${MPRESS_DOCS_URL}/guides/telegram-alerts`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-[4px] border border-border bg-background px-3 text-xs font-medium text-primary transition-colors hover:bg-accent"
+                  >
+                    Dual-Bot Live Telegram Alerts Guide
+                    <ExternalLink className="size-3" />
+                  </a>
                   <p className="font-mono text-[11px] text-muted-foreground">
                     Serve locally: <code>cd doc &amp;&amp; mpress dev --port 4173</code>
                   </p>
@@ -391,7 +396,7 @@ export default function DocsHubPage() {
                   <code className="font-mono">WEBAUTHN_ENABLED</code>) and Magic Link / OTP (
                   <code className="font-mono">PASSWORDLESS_*_ENABLED</code>) are disabled (
                   <code className="font-mono">false</code>) by default on fresh boot and can be enabled in{" "}
-                  <code className="font-mono">Settings → Environment</code>.
+                  <code className="font-mono">Settings → Environment</code> (alongside Live Dual-Bot Telegram Alerting).
                 </p>
               </div>
               <div className="overflow-x-auto rounded-[8px] border border-border bg-background">

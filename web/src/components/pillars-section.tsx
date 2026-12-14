@@ -21,9 +21,9 @@ const PILLARS = [
   },
   {
     title: "Govern",
-    subtitle: "Step-Up & Granular RBAC",
+    subtitle: "Step-Up, RBAC & Live Alerts",
     description:
-      "Guard secrets behind a 5-minute Step-Up Sudo window, rotate client secrets with zero downtime, and enforce 8 roles, 17 permissions, and scoped ag_live_ API keys.",
+      "Guard 43 AES-256-GCM settings behind 5-minute Step-Up Sudo, stream Login & System Change alerts to Dual-Bot Telegram channels live, and enforce 8 roles and scoped API keys.",
     icon: PillarIconGreen,
   },
 ];
@@ -40,9 +40,10 @@ export function PillarsSection() {
             Built for every engineering team
           </h2>
           <p className="text-base leading-relaxed text-muted-foreground">
-            AngkorGate pairs a high-security NestJS Core engine with a Next.js
-            Admin Console and Self-Service Account Portal — giving teams
-            Keycloak-grade identity without heavy operational overhead.
+            AngkorGate pairs a high-security NestJS Core engine with an Entra
+            Admin Center-inspired Next.js Console and Self-Service Account Portal
+            — giving teams Keycloak-grade identity without heavy operational
+            overhead.
           </p>
         </div>
 

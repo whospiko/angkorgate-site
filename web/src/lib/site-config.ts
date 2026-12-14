@@ -43,6 +43,15 @@ export function getSiteUrl(): string {
   return DEFAULT_SITE_URL;
 }
 
+export function getDocsSiteUrl(): string {
+  return (
+    process.env.NEXT_PUBLIC_DOCS_URL ||
+    (process.env.NODE_ENV === "production"
+      ? DOCS_SITE_URL
+      : "http://localhost:4173")
+  ).replace(/\/+$/, "");
+}
+
 export function serializeJsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }

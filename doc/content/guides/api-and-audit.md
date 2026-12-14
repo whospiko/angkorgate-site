@@ -69,7 +69,10 @@ Core enforces IP-based throttling via `@Throttle` across sensitive authenticatio
 @image{src="/images/console-api-keys.png" alt="AngkorGate Console API Keys manager for scoped ag_live_ and ag_test_ machine keys" expand}
 
 ### Audit Trail (`src/audit/`, `/audit`)
-`AuditInterceptor` and `@Audit` decorators automatically record security-sensitive mutations—client creation, dual-secret rotation, role/permission updates, user lock/unlock, API key issuance, and Step-Up secret reveals—with actor ID, resource, and metadata under `/audit-logs` (searchable at **Console → Audit Logs** `/audit`).
+`AuditInterceptor` and `@Audit` decorators automatically record security-sensitive mutations—client creation, dual-secret rotation, role/permission updates, user lock/unlock, API key issuance, and Step-Up secret reveals—with actor ID, resource, and metadata under `/audit-logs` (searchable in the Entra-styled **Console → Audit Logs** blade `/audit`).
+
+### Dual-Bot Live Telegram Alerting (`TelegramAlertService`)
+`AuditService.log()` also forwards structural `CREATE`, `UPDATE`, and optional `DELETE` / `REVOKE` mutations asynchronously to Bot 2 (**System Changes Bot**), while authentication services (`auth`, `passkey`, `passwordless`, `oauth`) stream login successes and failures to Bot 1 (**Login & Security Alert Bot**). Sensitive metadata keys (`password`, `secret`, `token`, `apiKey`, `privateKey`, `mfaSecret`, `hash`, `rawKey`, `backupCodes`) are scrubbed automatically, and test alerts can be triggered via `POST /system/runtime-config/test-telegram`. See [Dual-Bot Live Telegram Alerts](/guides/telegram-alerts/) for setup and key reference.
 
 ### OIDC Scopes Catalog (`/admin/scopes`)
 Manage standard and custom OIDC scope-to-claim mappings (`openid`, `profile`, `email`, `phone`, `roles`, `permissions`, `hr:employee`, `offline_access`) via `/admin/scopes` CRUD endpoints.
@@ -77,6 +80,7 @@ Manage standard and custom OIDC scope-to-claim mappings (`openid`, `profile`, `e
 ### System Health & Cache Controls (`/system/health`, `/system/cache`)
 - `GET /` & `GET /system/health`: Reports database connectivity, OIDC readiness, and uptime.
 - `GET /system/cache` & `POST /system/cache/purge`: Inspect Redis vs in-memory LRU status and purge cached entries (also accessible via the Console `Cmd+K` Command Palette).
+- `POST /system/runtime-config/test-telegram`: Send an immediate test alert for `channel: "login"` or `"audit"` (`app:write` permission).
 
 ## Users & Employees Open API (`src/users/`, `src/employees/`)
 

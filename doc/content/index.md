@@ -45,9 +45,8 @@ $ npm run setup && npm run dev
 Start developing immediately with embedded `better-sqlite3` and automatic dev seeding—no Docker or external database required—or boot production with **zero environment variables** (`start`) and configure PostgreSQL, SQLite, Redis, Server URL, and your root admin right inside the `/setup` web wizard.
 
 - **Keycloak-Grade OIDC 1.0 & OAuth 2.0**: RS256 JWKS, PKCE (RFC 7636), Client Credentials (M2M), Introspection (RFC 7662), Revocation (RFC 7009), and 1-click Keycloak JSON import/export.
-- **5 Login Templates & Drag-and-Drop Customizer (`v0.3.0`)**: Switch across `minimal`, `split-editorial`, `glass-aurora`, `enterprise-bento`, and `terminal-cyber` (`?preview=1` live switcher), or visually reorder blocks, style tokens, and copy in `/settings/content/customizer`.
-- **Passwordless, Passkeys & Step-Up ("Sudo")**: Opt-in FIDO2 WebAuthn Passkeys, Magic Links, and Email/SMS OTP (configured in the redesigned `/settings/environment` rail & tooltip console with a built-in Dev Outbox), plus masked secrets gated behind a 5-minute Step-Up window.
-- **Zero-Downtime Operations**: Dual-secret rotation grace windows (`1h` to `7d`), live OAuth provider hot-reload, and runtime config encrypted at rest with AES-256-GCM.
+- **Microsoft Entra Admin Center Console UI & 5 Login Templates**: Sharp `0px` flat Fluent 2 Console (`#0F6CBD` Entra Blue, `48px` top shell with `⌘K` search, breadcrumb bar, `EntraPageHeader` blades, and **Tenant Overview**), paired with 5 switchable login templates (`minimal`, `split-editorial`, `glass-aurora`, `enterprise-bento`, `terminal-cyber`) and a drag-and-drop studio in `/settings/content/customizer`.
+- **Dual-Bot Live Telegram Alerting & Zero-Downtime Ops**: Configure separate **Login & Security** and **System Changes** Telegram bots live in **Settings → Environment & Providers → Telegram Alerts** with AES-256-GCM encryption and per-bot **Send Test Alert** (zero `.env` edits or restarts), alongside dual-secret rotation grace windows (`1h` to `7d`) and live OAuth provider hot-reload.
 
 @button[Read Overview & Highlights](/getting-started/overview/){secondary}
 @end
@@ -97,11 +96,12 @@ const user = await ag.verifyToken(token);
 @section{variant=story}
 @columns{variant=story}
 @column{variant=story-copy}
-## Unified Admin Console & Self-Service Portal
+## Microsoft Entra-Inspired Console & Self-Service Portal
 
-Manage OIDC clients, RBAC role matrices, scoped API keys, HMAC webhooks, social OAuth providers, drag-and-drop login branding (`/settings/content/customizer`), and live runtime config (`/settings/environment`) from the Next.js 16 Console—or give end users a hosted `/account` portal for Passkeys, MFA, and active session control.
+Manage OIDC clients, RBAC role matrices, scoped API keys, HMAC webhooks, social OAuth providers, drag-and-drop login branding (`/settings/content/customizer`), and 43 live runtime settings—including **Dual-Bot Telegram Alerts**—from the redesigned Fluent 2 Sharp & Flat Next.js 16 Console, or give end users a hosted `/account` portal for Passkeys, MFA, and active session control.
 
 @button[Explore Console & Auth Flows](/guides/auth-and-account-portal/){secondary}
+@button[Setup Telegram Alerts](/guides/telegram-alerts/){secondary}
 @end
 
 @column{variant=story-visual}
@@ -144,8 +144,8 @@ AngkorGate is an open-source, self-hosted, single-tenant Identity & Access Manag
 No. Local development runs out of the box with embedded SQLite (`better-sqlite3`) and an in-memory cache via `npm run setup && npm run dev`, or in a single container using `docker run ... start-dev`, and promotes to PostgreSQL 16 and Redis 7 in production (`start`).
 
 ### Are Passkeys and Magic Links enabled by default on a fresh boot?
-No. On a fresh `v0.3.0` boot, `WEBAUTHN_ENABLED` and `PASSWORDLESS_*_ENABLED` default to `false` so new installs start with password and configured Social OAuth login; administrators can enable Passkeys, Magic Links, and Email/SMS OTP live in **Settings → Environment** (`/settings/environment`).
+No. On a fresh boot, `WEBAUTHN_ENABLED` and `PASSWORDLESS_*_ENABLED` default to `false` so new installs start with password and configured Social OAuth login; administrators can enable Passkeys, Magic Links, Email/SMS OTP, and **Dual-Bot Telegram Alerts** live in **Settings → Environment & Providers** (`/settings/environment`).
 
-### Which OIDC clients are seeded automatically in v0.3.0?
-A clean boot seeds **only** the first-party `angkorgate-console` client (`clinic-app` is removed, and `demo-app` is opt-in via `SEED_DEMO_APPS=true`). Register external apps directly in `/apps` using the `SPA / React`, `Confidential Web`, or `M2M Service` presets.
+### Which OIDC clients are seeded automatically?
+A clean boot seeds **only** the first-party `angkorgate-console` client (`demo-app` is opt-in via `SEED_DEMO_APPS=true`). Register external apps directly in `/apps` using the `SPA / React`, `Confidential Web`, or `M2M Service` presets.
 @end
