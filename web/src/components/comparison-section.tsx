@@ -31,7 +31,7 @@ export function ComparisonSection() {
   return (
     <section
       id="compare"
-      className="scroll-mt-20 border-b border-[#e8eaed] bg-background py-16 sm:py-24 dark:border-border"
+      className="scroll-mt-20 border-b border-[#e8eaed] bg-[var(--surface-grey)] py-16 sm:py-24 dark:border-border"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-[708px] space-y-3 text-center">

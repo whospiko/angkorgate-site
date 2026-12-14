@@ -38,6 +38,13 @@ export function HeroSection() {
               >
                 <span>Latest {ANGKORGATE_RELEASE_TAG}</span>
               </a>
+              <Link
+                href="/#security"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#ceead6] bg-[#e6f4ea] px-3 py-1 font-mono text-xs font-medium text-[#137333] transition-colors hover:bg-[#ceead6]/70 dark:border-[#255538] dark:bg-[#193b27] dark:text-[#81c995] dark:hover:bg-[#255538]/70"
+              >
+                <span className="size-1.5 rounded-full bg-[#34a853]" />
+                <span>5-Tool DevSecOps • 494 Tests</span>
+              </Link>
             </div>
 
             <div className="space-y-4">

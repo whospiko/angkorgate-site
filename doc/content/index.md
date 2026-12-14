@@ -120,7 +120,7 @@ Boot AngkorGate in under five minutes using `npm run setup && npm run dev`, expl
 ---
 
 [Architecture & Core Concepts](/architecture/overview/)
-Understand the monorepo topology, OIDC protocol engine, refresh token reuse detection, RBAC matrix, and webhook delivery model.
+Understand the monorepo topology, OIDC protocol engine, refresh token reuse detection, RBAC matrix, and [Security Testing & DevSecOps](/architecture/security-and-testing/).
 
 ---
 

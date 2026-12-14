@@ -77,6 +77,34 @@ export interface FaqItem {
   a: string;
 }
 
+export interface SecurityMetricItem {
+  value: string;
+  label: string;
+  detail: string;
+}
+
+export interface SecurityPipelineGateItem {
+  step: string;
+  stage: string;
+  tool: string;
+  badge: string;
+  summary: string;
+  evidence: string;
+}
+
+export interface SecurityControlItem {
+  title: string;
+  mechanism: string;
+  description: string;
+}
+
+export interface VerificationSuiteItem {
+  target: string;
+  suites: string;
+  tests: string;
+  scope: string;
+}
+
 import versionInfo from "./angkorgate-version.json";
 
 export const ANGKORGATE_VERSION = versionInfo.version;
@@ -598,11 +626,146 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
     diy: "Hand-coded login pages",
   },
   {
+    capability: "Security & DevSecOps Gates",
+    angkorgate: "5-Tool Pipeline (Gitleaks, Semgrep, Trivy + SBOM, DAST, Cosign) + 494 Tests",
+    keycloak: "Security advisories + external scanners",
+    saas: "Managed vendor compliance",
+    diy: "Manual ad-hoc audits",
+  },
+  {
     capability: "Data Sovereignty & Cost",
     angkorgate: "100% self-hosted, $0 MAU fees",
     keycloak: "Self-hosted, high RAM footprint",
     saas: "Per-MAU pricing + external PII",
     diy: "Self-hosted, high maintenance",
+  },
+];
+
+export const SECURITY_METRICS: SecurityMetricItem[] = [
+  {
+    value: "0",
+    label: "Secrets & Blocking High/Crit CVEs",
+    detail: "Enforced by Gitleaks (.gitleaks.toml) & Trivy FS/Image strict mode",
+  },
+  {
+    value: "494",
+    label: "Automated Tests Across 82 Suites",
+    detail: "304 Core Jest + 130 Console tests + 60 across 5 @angkorgate/* SDKs",
+  },
+  {
+    value: "5 Tools",
+    label: "Lean Open-Source DevSecOps Stack",
+    detail: "Gitleaks, Semgrep SAST, Trivy + CycloneDX SBOM, Nuclei/ZAP, Cosign",
+  },
+  {
+    value: "AES-256-GCM",
+    label: "Authenticated At-Rest Secrets",
+    detail: "Explicit 16-byte auth tag + 5-min Step-Up reveal guard on all keys",
+  },
+];
+
+export const SECURITY_PIPELINE_GATES: SecurityPipelineGateItem[] = [
+  {
+    step: "01",
+    stage: "Secret Scanning",
+    tool: "Gitleaks",
+    badge: "--exit-code 1 • --redact",
+    summary:
+      "Scans source files on every pipeline run using .gitleaks.toml allowlists to block hardcoded JWT keys, tokens, and API credentials before tests start.",
+    evidence: "reports/gitleaks.sarif",
+  },
+  {
+    step: "02",
+    stage: "SAST Code Analysis",
+    tool: "Semgrep",
+    badge: "OWASP Top 10 • TS • Node • React",
+    summary:
+      "Analyzes Core, Console, and SDKs against p/owasp-top-ten, p/typescript, p/nodejs, and p/react rulesets (including AES-GCM authTagLength & workflow sanitization).",
+    evidence: "reports/semgrep.sarif",
+  },
+  {
+    step: "03",
+    stage: "Dependencies & IaC",
+    tool: "Trivy FS & Config",
+    badge: "14 Lockfiles • Dockerfile",
+    summary:
+      "Audits all package-lock.json dependency trees and Docker configuration for fixable HIGH/CRITICAL vulnerabilities under an explicit, expiry-dated .trivyignore policy.",
+    evidence: "reports/trivy-fs.sarif",
+  },
+  {
+    step: "04",
+    stage: "Container CVEs & SBOM",
+    tool: "Trivy Image + CycloneDX",
+    badge: "Pre-Push Container Gate",
+    summary:
+      "Scans the compiled single-container OCI image before GHCR push and generates a CycloneDX Software Bill of Materials (SBOM) for third-party supply-chain inspection.",
+    evidence: "reports/sbom-angkorgate.cdx.json",
+  },
+  {
+    step: "05",
+    stage: "Live Runtime DAST & Smoke",
+    tool: "Nuclei & OWASP ZAP",
+    badge: "Isolated Container Bridge",
+    summary:
+      "Boots the built image on an ephemeral CI bridge network, verifies /system/setup-status, RS256 JWKS, Swagger & /login, then runs live Nuclei & ZAP baseline probes.",
+    evidence: "reports/nuclei-dast.jsonl • zap-baseline.json",
+  },
+  {
+    step: "06",
+    stage: "Signed Image Delivery",
+    tool: "Cosign",
+    badge: "ghcr.io/sigstore/cosign",
+    summary:
+      "Signs pushed GHCR image digests with Cosign v2.4.1 and stamps OCI git revision metadata so self-hosters can cryptographically verify releases before deployment.",
+    evidence: "cosign verify --key cosign.pub",
+  },
+];
+
+export const VERIFICATION_SUITES: VerificationSuiteItem[] = [
+  {
+    target: "angkorgate-core (NestJS 12)",
+    suites: "39 Suites Passed",
+    tests: "304 Unit Tests",
+    scope: "Auth, OIDC Discovery/JWKS, Passkeys, Passwordless, Step-Up, RBAC, API Keys, Setup Mode, Dual-Bot Telegram, plus oxlint & SQLite E2E smoke",
+  },
+  {
+    target: "angkorgate-console (Next.js 16)",
+    suites: "37 Suites Passed",
+    tests: "130 Tests",
+    scope: "Runtime config helpers, 5 Login Templates & Customizer Zod schemas, Entra navigation guards, User security tabs, and tsc --noEmit",
+  },
+  {
+    target: "@angkorgate/* SDKs (5 Packages)",
+    suites: "6 Suites Passed",
+    tests: "60 Tests",
+    scope: "Local RS256/PS256/ES256 JWKS verification, PKCE S256 & open-redirect sanitization, alg=none rejection, M2M token cache, RBAC & HMAC webhooks",
+  },
+];
+
+export const SECURITY_RUNTIME_CONTROLS: SecurityControlItem[] = [
+  {
+    title: "Authenticated AES-256-GCM Secret Storage",
+    mechanism: "authTagLength: 16 • CSPRNG IVs",
+    description:
+      "Database/Redis setup credentials, 43 runtime config secrets, TOTP secrets, and Telegram bot tokens are encrypted at rest with strict 16-byte authentication tag validation.",
+  },
+  {
+    title: "5-Minute Step-Up (\"Sudo\") Reveal Guard",
+    mechanism: "Passkey • Password • TOTP • Email OTP",
+    description:
+      "All secrets stay masked (••••••••) across Console APIs; unmasking /system/runtime-config/:key/reveal or client/OAuth secrets requires a verified 5-minute Step-Up session.",
+  },
+  {
+    title: "Refresh Token Reuse Detection & Lockout",
+    mechanism: "Family Revocation • 5-Attempt Lock",
+    description:
+      "Detects replayed OIDC/Core refresh tokens and revokes the token family immediately, reinforced by 15-minute brute-force account lockout and global AppThrottlerGuard.",
+  },
+  {
+    title: "Live Audit & Automated Secret Scrubbing",
+    mechanism: "SENSITIVE_KEY_RE • AuditInterceptor",
+    description:
+      "Mutation telemetry strips passwords, secrets, tokens, and private keys before emitting immutable audit records or Dual-Bot Telegram alerts.",
   },
 ];
 
@@ -1055,6 +1218,10 @@ export const ANGKORGATE_FAQS: FaqItem[] = [
   {
     q: "When should I choose SPA / React vs Confidential Web vs M2M Service presets?",
     a: "Choose SPA / React (Confidential Client: OFF, Authorization Code: ON, Enforce PKCE S256: ON) for browser SPAs and client-side <AngkorGateProvider> that cannot protect a client_secret (uses token_endpoint_auth_method: none and /oidc/me for UserInfo); Confidential Web (Confidential Client: ON, Authorization Code: ON, Enforce PKCE S256: ON) for SSR/BFF servers exchanging codes via HTTP Basic auth with client_secret and reading /oidc/me; and M2M Service (Confidential Client: ON, Authorization Code: OFF, Service Accounts M2M: ON, Enforce PKCE S256: OFF) for backend workers calling POST /oidc/token with grant_type=client_credentials. For direct email/password auth against Core, use POST /auth/login rather than OIDC grant_type=password.",
+  },
+  {
+    q: "What automated security testing and DevSecOps checks does AngkorGate run?",
+    a: "Every AngkorGate Jenkins release pipeline executes a 5-tool open-source DevSecOps stack inside isolated Docker containers alongside 494 automated tests across 82 suites (304 Core Jest unit tests, 130 Console tests, 60 tests across all 5 @angkorgate/* SDKs, plus SQLite & live container smoke verification): Gitleaks secret scanning, Semgrep SAST (OWASP Top 10, TypeScript, Node.js, React), Trivy FS/Config dependency & Dockerfile auditing, Trivy Image CVE scanning + CycloneDX SBOM generation (sbom-angkorgate.cdx.json), live Nuclei / OWASP ZAP DAST probing against the booted container, and optional Cosign image digest signing.",
   },
   {
     q: "What is the difference between M2M client_credentials and Scoped API Keys (ag_live_)?",

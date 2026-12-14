@@ -24,6 +24,9 @@ import {
   QUICKSTART_COMMANDS,
   REPO_URL,
   SDK_TABS,
+  SECURITY_PIPELINE_GATES,
+  SECURITY_RUNTIME_CONTROLS,
+  VERIFICATION_SUITES,
 } from "@/lib/angkorgate-data";
 import { DOCS_SITE_URL, getSiteUrl } from "@/lib/site-config";
 
@@ -80,6 +83,18 @@ export function GET() {
 
   const faqsMd = ANGKORGATE_FAQS.map((f) => `### ${f.q}\n${f.a}`).join("\n\n");
 
+  const securityGatesMd = SECURITY_PIPELINE_GATES.map(
+    (g) => `${Number(g.step)}. **${g.stage} (\`${g.tool}\`)** [${g.badge}] — ${g.summary} Evidence: \`${g.evidence}\``
+  ).join("\n");
+
+  const suitesMd = VERIFICATION_SUITES.map(
+    (s) => `- **${s.target}**: ${s.suites} (${s.tests}) — ${s.scope}`
+  ).join("\n");
+
+  const controlsMd = SECURITY_RUNTIME_CONTROLS.map(
+    (c) => `- **${c.title}** (\`${c.mechanism}\`): ${c.description}`
+  ).join("\n");
+
   const body = `# AngkorGate IAM — Complete Technical Dossier (${ANGKORGATE_RELEASE_TAG})
 
 - **Version**: \`${ANGKORGATE_VERSION}\` (Release: ${ANGKORGATE_RELEASE_URL}, Updated: ${ANGKORGATE_RELEASE_UPDATED_AT})
@@ -94,6 +109,7 @@ export function GET() {
 - **OAuth Client Types Guide**: ${DOCS_SITE_URL}/guides/oauth-client-types/
 - **Connect Your App Guide**: ${DOCS_SITE_URL}/guides/connect-your-app/
 - **Dual-Bot Live Telegram Alerts Guide**: ${DOCS_SITE_URL}/guides/telegram-alerts
+- **Security Testing & DevSecOps Guide**: ${DOCS_SITE_URL}/architecture/security-and-testing/
 - **Repository**: ${REPO_URL}
 
 ---
@@ -231,6 +247,17 @@ ${featuresMd}
 ### Platform Comparison
 
 ${comparisonTable}
+
+### Verified Security Testing & DevSecOps Pipeline
+
+${securityGatesMd}
+
+#### Automated Test Suites & Runtime Smoke
+${suitesMd}
+- **SQLite & Single-Container Smoke**: Verifies uninitialized \`/system/setup-status\`, first-run setup + permanent \`403\` lock, \`/auth/me\`, RS256 JWKS, Swagger \`/api-json\`, disabled default Passkeys/Magic Link posture, and Console \`/login\` HTTP \`200\`.
+
+#### Runtime Cryptographic & Access Hardening
+${controlsMd}
 
 ---
 

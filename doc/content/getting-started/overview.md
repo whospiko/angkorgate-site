@@ -65,3 +65,4 @@ AngkorGate is intentionally engineered as a focused, single-tenant IAM gateway. 
 
 @linkcard{title="5-Minute Quickstart" href="/getting-started/quickstart/" description="Install dependencies, boot Core and Console in SQLite dev mode, and inspect your OIDC Discovery endpoint."}
 @linkcard{title="System Architecture" href="/architecture/overview/" description="Explore the monorepo layout, module boundaries, and request topology."}
+@linkcard{title="Security Testing & DevSecOps" href="/architecture/security-and-testing/" description="Review the 5-tool DevSecOps pipeline, CycloneDX SBOM, Cosign signing, and 494 verified automated tests."}

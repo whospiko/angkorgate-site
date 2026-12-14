@@ -267,6 +267,15 @@ export default function DocsHubPage() {
                     <ExternalLink className="size-3" />
                   </a>
                   <a
+                    href={`${MPRESS_DOCS_URL.replace(/\/+$/, "")}/architecture/security-and-testing/`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-[4px] border border-[#ceead6] bg-[#e6f4ea] px-3 text-xs font-medium text-[#137333] transition-colors hover:bg-[#ceead6]/70 dark:border-[#255538] dark:bg-[#193b27] dark:text-[#81c995]"
+                  >
+                    Security Testing &amp; DevSecOps
+                    <ExternalLink className="size-3" />
+                  </a>
+                  <a
                     href={`${MPRESS_DOCS_URL.replace(/\/+$/, "")}/installation/kubernetes/`}
                     target="_blank"
                     rel="noreferrer"
@@ -743,6 +752,15 @@ export default function DocsHubPage() {
                     className="inline-flex items-center gap-1.5 rounded-[4px] border border-primary/30 bg-accent px-3 py-1.5 text-xs font-medium text-primary hover:bg-accent/80"
                   >
                     Kubernetes on VPS: K3s + Traefik + Cloudflare
+                    <ExternalLink className="size-3.5" />
+                  </a>
+                  <a
+                    href={`${MPRESS_DOCS_URL.replace(/\/+$/, "")}/architecture/security-and-testing/`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#ceead6] bg-[#e6f4ea] px-3 py-1.5 text-xs font-medium text-[#137333] hover:bg-[#ceead6]/70 dark:border-[#255538] dark:bg-[#193b27] dark:text-[#81c995]"
+                  >
+                    Security Testing &amp; DevSecOps
                     <ExternalLink className="size-3.5" />
                   </a>
                   <a

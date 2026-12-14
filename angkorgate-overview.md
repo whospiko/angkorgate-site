@@ -10,7 +10,8 @@
 AngkorGate is a self-hosted **Identity & Access Management (IAM)** and **Federated Identity Broker** platform designed as a clean, developer-friendly alternative to heavy enterprise IAM suites.
 
 ### Scope, Repository & Design Philosophy
-- **Repository**: `https://github.com/whospiko/angkorgate.git` (Author: `Heng Kakada`, root workspace `v0.4.1`, Core `v0.4.1`, SDK packages `v0.4.1`; `MIT License (planned)`, external contributions currently closed per `Readme.md`).
+- **Repository**: `https://github.com/whospiko/angkorgate.git` (Author: `Heng Kakada`, root workspace `v0.5.0`, Core `v0.5.0`, SDK packages `v0.5.0`; `MIT License (planned)`, external contributions currently closed per `Readme.md`).
+- **Verified DevSecOps & Test Assurance**: Automated Jenkins pipeline (`Jenkinsfile`) runs a 5-tool open-source DevSecOps stack (**Gitleaks**, **Semgrep SAST**, **Trivy FS/Config + Image CVEs & CycloneDX SBOM**, **Nuclei / OWASP ZAP DAST**, and **Cosign** digest signing) alongside **494 tests across 82 suites** (`304` Core Jest + `130` Console + `60` across 5 `@angkorgate/*` SDKs), `smoke:sqlite`, and live single-container boot smoke checks.
 - **Single-Tenant by Design**: AngkorGate is intentionally built as a focused, single-tenant IAM gateway (multi-tenancy is explicitly listed as a non-feature in `Readme.md`).
 - **Zero-Config Local Dev + Production Scale**: Uses `better-sqlite3` (`./dev.sqlite` or `:memory:`) for instant local boot without Docker or PostgreSQL, and TypeORM migrations with PostgreSQL (`pg`) + Redis (`ioredis`) for production.
 - **Modular Monorepo Layout**:

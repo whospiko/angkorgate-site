@@ -20,6 +20,7 @@ const NAV_LINKS = [
   { href: "/#console", label: "Console" },
   { href: "/#sdks", label: "SDKs" },
   { href: "/#features", label: "Capabilities" },
+  { href: "/#security", label: "Security" },
   { href: "/#compare", label: "Compare" },
   { href: "/#architecture", label: "Architecture" },
   { href: "/docs", label: "Documentation" },
