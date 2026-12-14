@@ -36,25 +36,23 @@ jobs:
 
       - name: Resolve incoming release payload
         id: payload
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_RELEASE_TYPE: ${{ inputs.release_type }}
         run: |
-          if [[ "${GITHUB_EVENT_NAME}" == "repository_dispatch" ]]; then
-            VERSION="${{ github.event.client_payload.version }}"
-            TAG="${{ github.event.client_payload.tag }}"
-            RELEASE_TYPE="${{ github.event.client_payload.release_type }}"
-          else
-            VERSION="${{ github.event.inputs.version }}"
-            TAG="${{ github.event.inputs.tag }}"
-            RELEASE_TYPE="${{ github.event.inputs.release_type }}"
-          fi
+          VERSION="${INPUT_VERSION}"
+          TAG="${INPUT_TAG}"
+          RELEASE_TYPE="${INPUT_RELEASE_TYPE:-full}"
 
           if [[ -z "$VERSION" ]]; then
-            echo "ERROR: Missing version payload." >&2
+            echo "ERROR: Missing version input." >&2
             exit 1
           fi
 
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
-          echo "release_type=${RELEASE_TYPE:-full}" >> "$GITHUB_OUTPUT"
+          echo "release_type=${RELEASE_TYPE}" >> "$GITHUB_OUTPUT"
 
       - uses: pnpm/action-setup@v4
         with:
@@ -67,10 +65,14 @@ jobs:
           cache-dependency-path: web/pnpm-lock.yaml
 
       - name: Update version manifests and docs
+        env:
+          SYNC_VERSION: ${{ steps.payload.outputs.version }}
+          SYNC_RELEASE_TYPE: ${{ steps.payload.outputs.release_type }}
+          SYNC_TAG: ${{ steps.payload.outputs.tag }}
         run: |
-          ARGS=(--version "${{ steps.payload.outputs.version }}" --release-type "${{ steps.payload.outputs.release_type }}")
-          if [[ -n "${{ steps.payload.outputs.tag }}" ]]; then
-            ARGS+=(--tag "${{ steps.payload.outputs.tag }}")
+          ARGS=(--version "${SYNC_VERSION}" --release-type "${SYNC_RELEASE_TYPE}")
+          if [[ -n "${SYNC_TAG}" ]]; then
+            ARGS+=(--tag "${SYNC_TAG}")
           fi
           node scripts/sync-version.mjs "${ARGS[@]}"
 
@@ -91,6 +93,8 @@ jobs:
           /tmp/mpress check site --json
 
       - name: Commit and push updated version to main
+        env:
+          SYNC_VERSION: ${{ steps.payload.outputs.version }}
         run: |
           if git diff --quiet; then
             echo "No version changes to commit."
@@ -100,5 +104,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "chore(version): sync AngkorGate v${{ steps.payload.outputs.version }}"
+          git commit -m "chore(version): sync AngkorGate v${SYNC_VERSION}"
           git push origin main
