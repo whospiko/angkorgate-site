@@ -1,8 +1,8 @@
 name: Sync AngkorGate Version
 
+# Automatic dispatch disabled to avoid GitHub Actions usage — Jenkins syncs version directly to main.
+# Kept with workflow_dispatch for manual runs when needed.
 on:
-  repository_dispatch:
-    types: [angkorgate-release]
   workflow_dispatch:
     inputs:
       version:
