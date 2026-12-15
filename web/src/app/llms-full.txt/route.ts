@@ -167,8 +167,9 @@ ${VPS_HOST_NGINX_SNIPPET}
 \`\`\`
 
 ### Kubernetes on VPS (K3s + Traefik + Cloudflare DNS)
-- **Guide**: [Kubernetes on VPS (K3s + Traefik) Guide](${DOCS_SITE_URL}/installation/kubernetes-vps/)
-- **Zero-Env \`/setup\` Mode (Single-Node K3s, \`replicas: 1\` + \`/data\` PVC)**: Mount a \`local-path\` PVC at \`/data\` and omit \`DB_*\`, \`REDIS_*\`, \`JWT_*\`, \`OIDC_PRIVATE_KEY\`, and migration Jobs — connect PostgreSQL (\`postgres.angkorgate.svc.cluster.local:5432\`) or SQLite + Redis visually at \`/setup\` (persisted in \`/data/config.json\` & \`/data/.angkorgate-secrets.env\`).
+- **Guide**: [Kubernetes on VPS (K3s + Traefik) Guide](${DOCS_SITE_URL}/installation/kubernetes-vps/) & [Repository K8s + Cloudflare Guide](https://github.com/whospiko/angkorgate/blob/main/docs/kubernetes-cloudflare.md)
+- **UAT Environment (\`SQLite\` + \`/data\` PVC)**: Single-pod \`angkorgate-uat\` Deployment (\`replicas: 1\`, \`strategy: Recreate\`, \`2Gi\` \`local-path\` PVC at \`/data\`) running SQLite (\`/data/angkorgate.sqlite\`) + In-Memory cache behind Cloudflare Full (Strict) and \`cert-manager\` DNS-01 (\`TRUST_PROXY=3\`, \`COOKIE_SECURE=true\`).
+- **Zero-Env \`/setup\` Mode (Single-Node K3s PostgreSQL, \`replicas: 1\` + \`/data\` PVC)**: Mount a \`local-path\` PVC at \`/data\` and omit \`DB_*\`, \`REDIS_*\`, \`JWT_*\`, \`OIDC_PRIVATE_KEY\`, and migration Jobs — connect PostgreSQL (\`postgres.angkorgate.svc.cluster.local:5432\`) or SQLite + Redis visually at \`/setup\` (persisted in \`/data/config.json\` & \`/data/.angkorgate-secrets.env\`).
 - **Multi-Replica HA (\`replicas >= 2\`)**: Single- or multi-VPS K3s cluster using built-in Traefik (\`forwardedHeaders.trustedIPs\`, \`Ingress\`/\`IngressRoute\`, \`cert-manager\` or Cloudflare Origin Cert Secret) routing to \`Service :8080\`, backed by PostgreSQL 16 + Redis 7, a dedicated \`angkorgate-migrate\` Job, and stateless \`Deployment\` pods (\`AG_SKIP_MIGRATIONS=true\`, shared \`OIDC_PRIVATE_KEY\` Secret).
 
 ### Reverse Proxy Hop Counts (\`TRUST_PROXY\`)

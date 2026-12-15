@@ -641,6 +641,125 @@ spec:
       port: 8080
       targetPort: 8080
 ```
+
+[Option C: UAT Environment (SQLite + Zero External DB)]
+For a dedicated **UAT / QA namespace** (`angkorgate-uat` at `https://uat-auth.yourdomain.com`) without provisioning PostgreSQL or Redis, deploy a single pod with a `2Gi` `local-path` PVC at `/data` and `strategy: Recreate`.
+
+Choose either:
+- **`args: ["start"]` (Production-Parity UAT)**: Complete `/setup` choosing **SQLite** (`/data/angkorgate.sqlite`) and **In-Memory Cache** — tests the exact production flow.
+- **`args: ["start-dev"]` (Seeded QA Sandbox)**: Pre-seeds all 8 RBAC test accounts (`admin@angkorgate.local`, `developer@angkorgate.local`, `customer@angkorgate.local`, etc.). Always override `AG_BOOTSTRAP_ADMIN_PASSWORD` via a Secret when exposing UAT publicly behind Cloudflare.
+
+```yaml {title="angkorgate-uat-sqlite.yaml"}
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: angkorgate-uat
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: angkorgate-uat-data
+  namespace: angkorgate-uat
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: angkorgate
+  namespace: angkorgate-uat
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: angkorgate
+  template:
+    metadata:
+      labels:
+        app: angkorgate
+    spec:
+      containers:
+        - name: angkorgate
+          image: ghcr.io/whospiko/angkorgate:latest
+          imagePullPolicy: Always
+          # Use ["start"] for production-parity /setup SQLite, or ["start-dev"] for 8 seeded QA accounts
+          args: ["start"]
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: AG_PUBLIC_URL
+              value: https://uat-auth.yourdomain.com
+            - name: OIDC_ISSUER
+              value: https://uat-auth.yourdomain.com/oidc
+            - name: TRUST_PROXY
+              value: "3"
+            - name: COOKIE_SECURE
+              value: "true"
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          readinessProbe:
+            httpGet:
+              path: /system/setup-status
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /system/setup-status
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 20
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: angkorgate-uat-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: angkorgate
+  namespace: angkorgate-uat
+spec:
+  selector:
+    app: angkorgate
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: angkorgate
+  namespace: angkorgate-uat
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - uat-auth.yourdomain.com
+      secretName: angkorgate-uat-tls
+  rules:
+    - host: uat-auth.yourdomain.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: angkorgate
+                port:
+                  number: 8080
+```
 @end
 
 Expose `Service :8080` through Traefik using either a standard Kubernetes **`Ingress`** or a Traefik **`IngressRoute` + `Middleware`**:
@@ -740,6 +859,20 @@ $ kubectl apply -f angkorgate-deployment.yaml
 $ kubectl apply -f angkorgate-traefik-ingress.yaml
 $ kubectl -n angkorgate rollout status deployment/angkorgate
 @end
+
+[Option C: Apply SQLite UAT Stack]
+@terminal{title="Apply UAT SQLite PVC, Ingress TLS, and inspect OIDC discovery" frame="macos" prompt="$" comment="#"}
+$ kubectl apply -f angkorgate-uat-sqlite.yaml
+$ kubectl -n angkorgate-uat rollout status deployment/angkorgate
+$ kubectl get certificate,certificaterequest -n angkorgate-uat
+
+# Verify HTTPS OIDC Discovery behind Cloudflare Full (Strict):
+$ curl -fsS https://uat-auth.yourdomain.com/oidc/.well-known/openid-configuration | grep -E '"issuer"|"jwks_uri"'
+
+# Snapshot UAT SQLite database locally before destructive QA tests:
+$ UAT_POD=$(kubectl -n angkorgate-uat get pod -l app=angkorgate -o jsonpath='{.items[0].metadata.name}')
+$ kubectl -n angkorgate-uat cp "$UAT_POD:/data/angkorgate.sqlite" ./uat-backup.sqlite
+@end
 @end
 
 ### Onboarding Mode: Interactive `/setup` vs Declarative GitOps
@@ -748,7 +881,8 @@ Choose the replica model that matches how you initialize your first administrato
 
 | Strategy | Replicas | Persistent Volumes | Best For |
 | --- | --- | --- | --- |
-| **Interactive `/setup` Wizard** | `1` *(during `/setup`)* | `local-path` RWO PVC at `/data` | Single-node K3s VPS quick onboarding |
+| **UAT (`SQLite` + `/data` PVC)** | `1` (`Recreate`) | `local-path` RWO PVC at `/data` | UAT / QA environments with instant SQLite snapshot & reset |
+| **Interactive `/setup` (`PostgreSQL`)** | `1` *(during `/setup`)* | `local-path` RWO PVC at `/data` | Single-node K3s VPS production without DB env vars in YAML |
 | **Declarative GitOps (`DB_*` + `OIDC_PRIVATE_KEY`)** | `2+` *(stateless)* | None required *(RWX only if HR uploads)* | Multi-replica HA & CI/CD rollouts |
 
 @note{type="tip" title="Scaling from /setup to multi-replica HA"}

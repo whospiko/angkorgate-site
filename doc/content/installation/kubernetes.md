@@ -236,6 +236,18 @@ spec:
 OpenID Connect authorization redirects, Next.js RSC responses, and session cookies can exceed the default 4 KB Nginx Ingress header buffer. Setting `nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"` prevents `502 Bad Gateway` errors during `/oidc/auth` and `/login` callbacks. If using `cert-manager` DNS-01 behind Cloudflare, keep live API tokens out of tracked YAML (`kubectl create secret generic ...`) and see [TLS & Cloudflare Error 526 Troubleshooting](/installation/kubernetes-vps/#tls--cloudflare-error-526-troubleshooting-k3s--cert-manager) if you see `TRAEFIK DEFAULT CERT`.
 @end
 
+## UAT (SQLite) vs Production (PostgreSQL) Behind Cloudflare
+
+| Setting | UAT (`SQLite` + `/data` PVC) | Production (`PostgreSQL 16` + `Redis 7`) |
+| --- | --- | --- |
+| **Database** | SQLite (`/data/angkorgate.sqlite`) + In-Memory cache (`REDIS_ENABLED=false`) | PostgreSQL 16 + Redis 7 (`REDIS_ENABLED=true`) |
+| **Replicas & Strategy** | `replicas: 1`, `strategy: { type: Recreate }` (`local-path` / `RWO` PVC) | `replicas: 1` (`/setup` + `/data` PVC) OR `replicas >= 2` (stateless + `Job`) |
+| **Cloudflare SSL/TLS** | **Full (Strict)** (never Flexible) | **Full (Strict)** (never Flexible) |
+| **`TRUST_PROXY`** | `"3"` behind Cloudflare Orange Cloud (`"2"` for Grey Cloud DNS-only) | `"3"` behind Cloudflare Orange Cloud (`"2"` for Grey Cloud DNS-only) |
+| **`COOKIE_SECURE`** | `"true"` | `"true"` |
+
+For complete UAT SQLite YAML + PostgreSQL + Cloudflare DNS-01 manifests, see [`docs/kubernetes-cloudflare.md`](https://github.com/whospiko/angkorgate/blob/main/docs/kubernetes-cloudflare.md) or the [K3s + Traefik Guide](/installation/kubernetes-vps/).
+
 ## Next Steps
 
 @linkcard{title="Kubernetes on VPS (K3s + Traefik)" href="/installation/kubernetes-vps/" description="Deploy AngkorGate on a VPS with K3s, Traefik HelmChartConfig, Cloudflare Full (Strict) TLS, and PostgreSQL PVC."}
