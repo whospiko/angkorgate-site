@@ -797,7 +797,7 @@ export default function DocsHubPage() {
 
               <div className="overflow-hidden rounded-[8px] border border-border bg-background">
                 <div className="flex items-center justify-between border-b border-border bg-[var(--surface-grey)] px-4 py-2 font-mono text-xs text-muted-foreground">
-                  <span>Kubernetes Multi-Replica (replicas &gt;= 2)</span>
+                  <span>Kubernetes (Zero-Env /setup PVC or Multi-Replica HA)</span>
                   <CopyButton value={DOCKER_PROD_K8S_SNIPPET} label="Copy" />
                 </div>
                 <pre className="overflow-x-auto p-4 font-mono text-xs leading-6">

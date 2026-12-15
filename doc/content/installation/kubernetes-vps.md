@@ -4,27 +4,34 @@ description: Deploy multi-replica AngkorGate on a VPS with K3s, built-in Traefik
 order: 6
 ---
 
-For teams running Kubernetes on one or more bare-metal VPS nodes without a managed cloud load balancer, **K3s** gives you a single-binary Kubernetes control plane with **Traefik** and **ServiceLB** (`:80`/`:443`) built in. This guide covers K3s firewall rules, Traefik `forwardedHeaders` preservation, Cloudflare Full (Strict) TLS, stateful PostgreSQL/Redis, and stateless AngkorGate replicas.
+For teams running Kubernetes on one or more bare-metal VPS nodes without a managed cloud load balancer, **K3s** gives you a single-binary Kubernetes control plane with **Traefik** and **ServiceLB** (`:80`/`:443`) built in.
 
-@image{src="/images/k3s-traefik-topology.svg" alt="AngkorGate K3s and Traefik topology on VPS showing Cloudflare proxy, Traefik HelmChartConfig, Service :8080, stateless Deployment replicas, Migration Job, PostgreSQL PVC, and Redis" expand}
+@note{type="tip" title="Do I need database env vars in my K3s YAML?"}
+**No — not for single-node / `replicas: 1` K3s deployments.** Mount a K3s `local-path` `PersistentVolumeClaim` at `/data` and omit all `DB_*`, `REDIS_*`, `JWT_*`, `MFA_ENCRYPTION_KEY`, and migration `Job` YAML. AngkorGate automatically persists generated secrets in `/data/.angkorgate-secrets.env` and your encrypted DB/Redis config in `/data/config.json` once you finish `https://auth.yourdomain.com/setup`. You only need explicit `DB_*` / `OIDC_PRIVATE_KEY` env vars when scaling to **stateless `replicas >= 2`** without a shared `RWX` `/data` volume.
+@end
+
+This guide covers K3s firewall rules, Traefik `forwardedHeaders` preservation, Cloudflare Full (Strict) TLS, and both **Zero-Env `/setup` (`replicas: 1` + `/data` PVC)** and **Multi-Replica HA (`replicas: 2+`)** configurations.
+
+@image{src="/images/k3s-traefik-topology.svg" alt="AngkorGate K3s and Traefik topology on VPS showing Cloudflare proxy, Traefik HelmChartConfig, Service :8080, Deployment replicas, optional Migration Job, PostgreSQL PVC, and Redis" expand}
 
 ## Deployment & Traffic Lifecycle
 
-```d2 title="Migration Job -> Readiness Probe -> Traefik Traffic Flow"
+```d2 title="Zero-Env /setup vs Stateless Multi-Replica Flow"
 direction: right
 
-Job: "1. Migration Job\ntypeorm migration:run"
-PG: "PostgreSQL 16\n(local-path PVC)"
-Pod: "2. Stateless Pods\nAG_SKIP_MIGRATIONS=true"
-Probe: "3. Readiness Probe\nGET /system/setup-status"
+Setup: "Option A: replicas=1 + /data PVC\nZero DB env -> configure in /setup"
+Job: "Option B: replicas>=2 (HA)\nMigration Job + DB_* + OIDC_PRIVATE_KEY"
+Pod: "AngkorGate Pod (:8080)\nghcr.io/whospiko/angkorgate:latest"
+Probe: "Readiness Probe\nGET /system/setup-status"
 Svc: "Service :8080\n(ClusterIP)"
-Traefik: "4. K3s Traefik\nforwardedHeaders + TLS"
+Traefik: "K3s Traefik\nforwardedHeaders + TLS"
 CF: "Cloudflare Edge\nFull (Strict)"
 
-Job -> PG: "Applies Schema"
+Setup -> Pod: "/data persists config.json"
+Job -> Pod: "AG_SKIP_MIGRATIONS=true"
 Pod -> Probe: "200 OK Ready"
 Traefik -> Svc: "HTTPS -> :8080"
-Svc -> Pod: "Balanced Endpoints"
+Svc -> Pod: "ClusterIP Endpoints"
 CF -> Traefik: ":443 Origin TLS"
 ```
 
@@ -200,9 +207,196 @@ $ kubectl apply -f cloudflare-clusterissuer.yaml
 @end
 @end
 
-### Deploy PostgreSQL 16 (PVC), Redis 7, Secrets, Migration `Job`, and AngkorGate
+### Deploy AngkorGate on K3s (`/setup` Zero-Env Mode or Multi-Replica HA)
 
-Create the backing PostgreSQL 16 `StatefulSet` (using K3s's built-in `local-path` StorageClass) and Redis 7 `Deployment`:
+Choose between **Option A (Recommended on single-node VPS)** — where AngkorGate boots with zero database env vars and you connect PostgreSQL/SQLite + Redis visually in `/setup` — or **Option B** for multi-node stateless `replicas >= 2`.
+
+@tabs
+[Option A: Zero-Env /setup + /data PVC (Recommended, No DB Env)]
+When deploying `replicas: 1` on a K3s node with a `local-path` `PersistentVolumeClaim` at `/data`, **you do not need `DB_*`, `REDIS_*`, `JWT_*`, `MFA_ENCRYPTION_KEY`, `OIDC_PRIVATE_KEY`, or a migration `Job` in AngkorGate's YAML**.
+
+*(Optional)* If you want PostgreSQL 16 + Redis 7 inside K3s (instead of SQLite + In-Memory cache), apply `postgres-redis.yaml` first — `postgres-secret` is used **only** by the PostgreSQL container, not injected into AngkorGate:
+
+```yaml {title="postgres-redis.yaml"}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: postgres-secret
+  namespace: angkorgate
+type: Opaque
+stringData:
+  POSTGRES_USER: angkorgate
+  POSTGRES_DB: angkorgate
+  POSTGRES_PASSWORD: replace-with-strong-postgres-password
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: angkorgate
+spec:
+  selector:
+    app: postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  namespace: angkorgate
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          envFrom:
+            - secretRef:
+                name: postgres-secret
+          volumeMounts:
+            - name: pgdata
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: pgdata
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: local-path
+        resources:
+          requests:
+            storage: 10Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: angkorgate
+spec:
+  selector:
+    app: redis
+  ports:
+    - port: 6379
+      targetPort: 6379
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: angkorgate
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: redis
+  template:
+    metadata:
+      labels:
+        app: redis
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          ports:
+            - containerPort: 6379
+```
+
+Next, create `angkorgate-setup-deployment.yaml` with **zero database or JWT env vars** — just `/data` PVC (`local-path`) and your reverse proxy/hostname settings (`Recreate` strategy ensures clean single-writer handoff on RWO PVC upgrades):
+
+```yaml {title="angkorgate-setup-deployment.yaml"}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: angkorgate-data
+  namespace: angkorgate
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: angkorgate
+  namespace: angkorgate
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: angkorgate
+  template:
+    metadata:
+      labels:
+        app: angkorgate
+    spec:
+      containers:
+        - name: angkorgate
+          image: ghcr.io/whospiko/angkorgate:latest
+          imagePullPolicy: Always
+          args: ["start"]
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: AG_PUBLIC_URL
+              value: https://auth.yourdomain.com
+            - name: OIDC_ISSUER
+              value: https://auth.yourdomain.com/oidc
+            - name: TRUST_PROXY
+              value: "3" # Use "2" if Cloudflare proxy is OFF (grey cloud)
+            - name: COOKIE_SECURE
+              value: "true"
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          readinessProbe:
+            httpGet:
+              path: /system/setup-status
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /system/setup-status
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 20
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: angkorgate-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: angkorgate
+  namespace: angkorgate
+spec:
+  selector:
+    app: angkorgate
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+```
+
+[Option B: Multi-Replica Stateless HA (replicas >= 2, Declarative Env)]
+For multi-replica clusters (`replicas >= 2`) without a shared `ReadWriteMany` (`RWX`) `/data` volume, supply database/Redis credentials, `OIDC_PRIVATE_KEY`, and run a dedicated pre-deploy migration `Job` so every pod shares identical state:
 
 ```yaml {title="postgres-redis.yaml"}
 apiVersion: v1
@@ -295,12 +489,12 @@ spec:
             - containerPort: 6379
 ```
 
-Generate the RS256 OIDC private key (`OIDC_PRIVATE_KEY`) and 64-character hex secrets, create `angkorgate-secrets`, run the one-off migration `Job`, and deploy `angkorgate` + Traefik routing:
+Generate the RS256 OIDC private key (`OIDC_PRIVATE_KEY`) and 64-character hex secrets before applying:
 
-@terminal{title="Generate RS256 key and hex secrets" frame="macos" prompt="$" comment="#"}
-$ openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out oidc-private.pem
-$ openssl rand -hex 32   # Generate 3 values: JWT_ACCESS_SECRET, JWT_REFRESH_SECRET, MFA_ENCRYPTION_KEY
-@end
+```bash
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out oidc-private.pem
+openssl rand -hex 32   # Repeat 3x for JWT_ACCESS_SECRET, JWT_REFRESH_SECRET, MFA_ENCRYPTION_KEY
+```
 
 ```yaml {title="angkorgate-secrets.yaml"}
 apiVersion: v1
@@ -334,7 +528,7 @@ spec:
       restartPolicy: OnFailure
       containers:
         - name: migrate
-          image: ghcr.io/whospiko/angkorgate:0.2.1
+          image: ghcr.io/whospiko/angkorgate:latest
           command: ["/bin/sh", "-c"]
           args:
             - cd /app/angkorgate-core && NODE_ENV=production ./node_modules/.bin/typeorm migration:run -d dist/database/data-source.js
@@ -370,7 +564,7 @@ spec:
     spec:
       containers:
         - name: angkorgate
-          image: ghcr.io/whospiko/angkorgate:0.2.1
+          image: ghcr.io/whospiko/angkorgate:latest
           imagePullPolicy: Always
           args: ["start"]
           ports:
@@ -430,6 +624,7 @@ spec:
       port: 8080
       targetPort: 8080
 ```
+@end
 
 Expose `Service :8080` through Traefik using either a standard Kubernetes **`Ingress`** or a Traefik **`IngressRoute` + `Middleware`**:
 
@@ -497,9 +692,28 @@ spec:
 ```
 @end
 
-Apply in order so PostgreSQL is ready and migrations complete before pods start:
+Apply the manifests matching your chosen option:
 
-@terminal{title="Apply secrets, database, migration job, and AngkorGate workloads" frame="macos" prompt="$" comment="#"}
+@tabs
+[Option A: Apply Zero-Env /setup Stack]
+@terminal{title="Apply backing services (optional), /data PVC deployment, and Ingress" frame="macos" prompt="$" comment="#"}
+# Optional if using PostgreSQL + Redis in K3s (skip if choosing SQLite + Memory in /setup):
+$ kubectl apply -f postgres-redis.yaml
+$ kubectl -n angkorgate rollout status statefulset/postgres
+
+# Deploy AngkorGate (zero DB env vars) + Traefik Ingress:
+$ kubectl apply -f angkorgate-setup-deployment.yaml
+$ kubectl apply -f angkorgate-traefik-ingress.yaml
+$ kubectl -n angkorgate rollout status deployment/angkorgate
+@end
+
+Then open `https://auth.yourdomain.com/setup` in your browser:
+- **Database**: Choose **PostgreSQL** (`Host`: `postgres.angkorgate.svc.cluster.local`, `Port`: `5432`, `Database`/`Username`/`Password` from `postgres-secret`) — or **SQLite** (`/data/angkorgate.sqlite`) — and click **Test Connection**.
+- **Cache**: Choose **Redis** (`Host`: `redis.angkorgate.svc.cluster.local`, `Port`: `6379`) — or **In-Memory**.
+- **Server URL & Root Admin**: Enter `https://auth.yourdomain.com` and your Root Administrator account, then save. AngkorGate runs migrations, encrypts credentials into `/data/config.json`, locks `/setup` (`403`), and transitions live with zero restarts.
+
+[Option B: Apply Multi-Replica HA Stack]
+@terminal{title="Apply secrets, database, migration job, and AngkorGate replicas" frame="macos" prompt="$" comment="#"}
 $ kubectl apply -f angkorgate-secrets.yaml
 $ kubectl apply -f postgres-redis.yaml
 $ kubectl -n angkorgate rollout status statefulset/postgres
@@ -508,6 +722,7 @@ $ kubectl -n angkorgate wait --for=condition=complete job/angkorgate-migrate --t
 $ kubectl apply -f angkorgate-deployment.yaml
 $ kubectl apply -f angkorgate-traefik-ingress.yaml
 $ kubectl -n angkorgate rollout status deployment/angkorgate
+@end
 @end
 
 ### Onboarding Mode: Interactive `/setup` vs Declarative GitOps

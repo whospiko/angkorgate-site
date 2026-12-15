@@ -160,10 +160,15 @@ docker run -d --name angkorgate-redis --network angkorgate-net \\
 #    -e REDIS_ENABLED=true -e REDIS_HOST=angkorgate-redis -e JWT_ACCESS_SECRET=<64-hex> \\
 #    -e JWT_REFRESH_SECRET=<64-hex> -e MFA_ENCRYPTION_KEY=<64-hex> --hostname=https://auth.yourdomain.com`;
 
-export const DOCKER_PROD_K8S_SNIPPET = `# Kubernetes Multi-Replica Pod Env (replicas >= 2, stateless)
-# Run one-off TypeORM migration Job first, then set on Deployment pods:
-#   image: ghcr.io/whospiko/angkorgate:latest
-#   args: ["start", "--hostname=https://auth.yourdomain.com"]
+export const DOCKER_PROD_K8S_SNIPPET = `# Option A: Single-Node K3s Zero-Env /setup (replicas: 1 + /data PVC)
+#   - NO DB_*, REDIS_*, JWT_*, OIDC_PRIVATE_KEY, or Migration Job needed!
+#   - Configure PostgreSQL/SQLite & Redis visually at https://auth.yourdomain.com/setup
+#   - Only set proxy/URL envs: AG_PUBLIC_URL, OIDC_ISSUER, TRUST_PROXY=3, COOKIE_SECURE=true
+#
+# Option B: Kubernetes Multi-Replica Pod Env (replicas >= 2, stateless)
+#   - Run one-off TypeORM migration Job first, then set on Deployment pods:
+#     image: ghcr.io/whospiko/angkorgate:latest
+#     args: ["start", "--hostname=https://auth.yourdomain.com"]
 AG_SKIP_MIGRATIONS=true
 DB_TYPE=postgres
 REDIS_ENABLED=true
