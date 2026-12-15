@@ -233,7 +233,7 @@ spec:
 @end
 
 @note{type="tip" title="Why proxy-buffer-size: 16k matters"}
-OpenID Connect authorization redirects, Next.js RSC responses, and session cookies can exceed the default 4 KB Nginx Ingress header buffer. Setting `nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"` prevents `502 Bad Gateway` errors during `/oidc/auth` and `/login` callbacks.
+OpenID Connect authorization redirects, Next.js RSC responses, and session cookies can exceed the default 4 KB Nginx Ingress header buffer. Setting `nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"` prevents `502 Bad Gateway` errors during `/oidc/auth` and `/login` callbacks. If using `cert-manager` DNS-01 behind Cloudflare, keep live API tokens out of tracked YAML (`kubectl create secret generic ...`) and see [TLS & Cloudflare Error 526 Troubleshooting](/installation/kubernetes-vps/#tls--cloudflare-error-526-troubleshooting-k3s--cert-manager) if you see `TRAEFIK DEFAULT CERT`.
 @end
 
 ## Next Steps

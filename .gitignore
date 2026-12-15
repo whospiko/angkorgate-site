@@ -3,3 +3,7 @@
 .env.*
 !.env.docker.example
 *.log
+*.pem
+*.key
+*.secret.yaml
+*.local.yaml

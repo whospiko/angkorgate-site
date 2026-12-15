@@ -169,9 +169,22 @@ $ kubectl -n angkorgate create secret tls angkorgate-tls \
 @end
 
 [Option B: cert-manager DNS-01 (Automated Let's Encrypt)]
-Install `cert-manager` and create a Cloudflare API Token `Secret` (`Zone:DNS:Edit` permission) + `ClusterIssuer` so certificates renew automatically even behind Orange Cloud proxy:
+Install `cert-manager` and create a Cloudflare API Token `Secret` (`Zone:DNS:Edit` permission scoped to your domain) + `ClusterIssuer` so certificates renew automatically even behind Orange Cloud proxy.
+
+@note{type="warning" title="Keep live Cloudflare API tokens out of Git"}
+`cloudflare-clusterissuer.yaml` below uses the placeholder `replace-with-cloudflare-dns-edit-token`. **You must replace that placeholder before applying** (otherwise Cloudflare rejects ACME DNS-01 challenges with `Error: 6003 / 6111`), and **never commit a file containing your real token**. Either create the `Secret` imperatively with `kubectl create secret` (recommended — keeps the token out of YAML completely) or run `git update-index --skip-worktree cloudflare-clusterissuer.yaml` on your server.
+@end
+
+**Step 1 — Create a scoped Cloudflare API Token**: In **Cloudflare Dashboard → My Profile → API Tokens → Create Token**, select the **Edit zone DNS** template and scope **Zone Resources** to `Include → Specific zone → yourdomain.com`.
+
+**Step 2 — Apply `cert-manager`, the `Secret`, and `ClusterIssuer`**:
 
 ```yaml {title="cloudflare-clusterissuer.yaml"}
+# Option 1 (Imperative secret — recommended): Omit this Secret block and run:
+#   kubectl -n cert-manager create secret generic cloudflare-api-token \
+#     --from-literal=api-token='<YOUR_CLOUDFLARE_DNS_EDIT_TOKEN>'
+#
+# Option 2 (Inline YAML): Replace placeholder locally ONLY (never commit real token to Git):
 apiVersion: v1
 kind: Secret
 metadata:
@@ -204,6 +217,10 @@ $ kubectl create namespace angkorgate
 $ kubectl apply -f https://github.com/cert-manager/cert-manager/releases/latest/download/cert-manager.yaml
 $ kubectl -n cert-manager rollout status deployment/cert-manager-webhook
 $ kubectl apply -f cloudflare-clusterissuer.yaml
+
+# Optional: verify the stored token has no trailing newline or whitespace
+$ kubectl get secret cloudflare-api-token -n cert-manager \
+  -o jsonpath='{.data.api-token}' | base64 -d | cat -A; echo
 @end
 @end
 
@@ -746,9 +763,70 @@ If you onboard interactively via `https://auth.yourdomain.com/setup`, run `repli
 | --- | --- | --- |
 | OIDC `redirect_uri` or discovery uses `http://` | Traefik stripped `X-Forwarded-Proto` because `trustedIPs` lacked Cloudflare or ServiceLB CIDRs | Apply `HelmChartConfig` with `forwardedHeaders.trustedIPs`, restart Traefik, and verify `AG_PUBLIC_URL` & `OIDC_ISSUER` use `https://` |
 | `ERR_TOO_MANY_REDIRECTS` | Cloudflare SSL/TLS is **Flexible** while Traefik redirects HTTP to HTTPS | Set Cloudflare SSL/TLS to **Full (Strict)** |
+| **Error 526** (`CN=TRAEFIK DEFAULT CERT`) | `angkorgate-tls` never reached `READY: True` (commonly due to placeholder/malformed `cloudflare-api-token`) | Replace token in `cert-manager` namespace, delete failed `CertificateRequest`, and verify `Certificate` becomes `True` (see runbook below) |
 | `502 Bad Gateway` on `/oidc/auth` or `/login` | Upstream response header timeout or pods not yet passing `/system/setup-status` | Ensure `--serversTransport.forwardingTimeouts.responseHeaderTimeout=90s` in `HelmChartConfig` and check `kubectl -n angkorgate logs deploy/angkorgate` |
 | Intermittent JWKS / `invalid_token` across pods | `OIDC_PRIVATE_KEY` was omitted from `angkorgate-secrets`, so each pod minted a different RSA key | Generate one PKCS#8 RSA key and inject `OIDC_PRIVATE_KEY` via `angkorgate-secrets` across all replicas |
 | `req.ip` logs show Traefik or Cloudflare IP | `TRUST_PROXY` does not match hop count | Set `TRUST_PROXY="3"` behind Cloudflare + Traefik, or `"2"` for DNS-only |
+
+## TLS & Cloudflare Error 526 Troubleshooting (K3s + cert-manager)
+
+### Symptom
+- Visiting `https://auth.yourdomain.com` behind Cloudflare (**Full (Strict)** SSL mode) returns **Error 526: Invalid SSL certificate**, even though router/firewall port forwarding (`80`/`443` → `<NODE_IP>`) and the `angkorgate` `Ingress` are active.
+- Direct TLS inspection against Traefik shows Traefik's fallback self-signed certificate (`CN=TRAEFIK DEFAULT CERT`) instead of your Let's Encrypt certificate:
+
+```bash
+curl -vkI --resolve auth.yourdomain.com:443:<NODE_IP> https://auth.yourdomain.com
+```
+
+### Root Cause
+`cloudflare-clusterissuer.yaml` initialized `cloudflare-api-token` in the `cert-manager` namespace with the placeholder value `replace-with-cloudflare-dns-edit-token` (or with trailing newlines/invalid permissions). When `cert-manager` attempted the DNS-01 challenge for `_acme-challenge.auth.yourdomain.com`, Cloudflare rejected the API call with:
+
+```text
+Error: 6003: Invalid request headers <- 6111: Invalid format for Authorization header
+```
+
+Because the ACME challenge stayed pending, the `angkorgate-tls` Secret never populated (`READY: False`), causing Traefik to serve `CN=TRAEFIK DEFAULT CERT` — which Cloudflare **Full (Strict)** rejects with **Error 526**.
+
+### Resolution
+
+@steps
+### Generate a scoped Cloudflare API Token
+In **Cloudflare Dashboard → My Profile → API Tokens → Create Token**, use the **Edit zone DNS** template and set **Zone Resources** to `Include → Specific zone → yourdomain.com`.
+
+### Update the `cloudflare-api-token` Secret safely
+Either create the `Secret` imperatively without placing the live token in a tracked YAML file (recommended), or apply your local updated YAML and verify there are no trailing newlines:
+
+```bash
+# Recommended: create/replace the Secret directly without writing it to Git
+kubectl -n cert-manager delete secret cloudflare-api-token --ignore-not-found
+kubectl -n cert-manager create secret generic cloudflare-api-token \
+  --from-literal=api-token='<YOUR_CLOUDFLARE_DNS_EDIT_TOKEN>'
+
+# Optional: inspect stored bytes (must NOT end with $ trailing newline or whitespace)
+kubectl get secret cloudflare-api-token -n cert-manager \
+  -o jsonpath='{.data.api-token}' | base64 -d | cat -A; echo
+```
+
+### Force `cert-manager` to retry the DNS-01 challenge
+Delete the failed `CertificateRequest` so `cert-manager` immediately creates a new ACME order using the updated token:
+
+```bash
+kubectl get certificaterequest -n angkorgate
+kubectl delete certificaterequest angkorgate-tls-1 -n angkorgate
+```
+
+### Verify issuance & Traefik TLS certificate
+Confirm `Certificate`, `CertificateRequest`, `Order`, and `Challenge` transition cleanly (`READY: True`), then inspect the certificate served directly by Traefik:
+
+```bash
+kubectl get certificate,certificaterequest,order,challenge -n angkorgate
+curl -vkI --resolve auth.yourdomain.com:443:<NODE_IP> https://auth.yourdomain.com
+```
+@end
+
+@note{type="caution" title="Repository Hygiene"}
+Do **not** commit `cloudflare-clusterissuer.yaml` after inserting a live Cloudflare API token. Keep the placeholder in Git and either manage the secret imperatively via `kubectl create secret generic cloudflare-api-token -n cert-manager --from-literal=api-token='<TOKEN>'`, store secrets in `*.secret.yaml` / `*.local.yaml` (ignored in `.gitignore`), or mark the file with `git update-index --skip-worktree cloudflare-clusterissuer.yaml` on your server.
+@end
 
 ## Next Steps
 
