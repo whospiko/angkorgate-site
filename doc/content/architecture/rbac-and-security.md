@@ -51,14 +51,23 @@ Starting in **`v0.6.1`**, `SUPER_ADMIN`, `ADMIN`, and `DEVELOPER` users can choo
 | **`APP_LOCAL`** *(Default — Option A)* | Application-local role mapping | Emits `roles` (e.g., `CLINIC_ADMIN`, `DOCTOR`, `SHORT_COURSE_STAFF`) and `rbac_mode: "APP_LOCAL"` | Multi-role domain apps that map AngkorGate roles to local module/route rules inside code |
 | **`CENTRALIZED`** *(Option B)* | Centralized AngkorGate permissions | Automatically attaches the `permissions` scope, emits `rbac_mode: "CENTRALIZED"`, and injects `permissions` (`app:resource:action`) even if only `roles` scope was requested | Apps where admins want to check/uncheck feature permissions centrally in AngkorGate `/rbac` |
 
+### Per-App Role Scoping, Batch Matrix & JSON Import/Export (`v0.6.2`)
+To keep multi-application environments clearly separated and easy to automate:
+
+- **Per-App Role Scoping (`appCode` on `roles`)**: Both **Roles** and **Permissions** support optional `appCode` isolation. Built-in `isSystem` roles (`SUPER_ADMIN`, `ADMIN`, etc.) are clearly marked **Platform Global**, while app roles (`CLINIC_MANAGER`, `CLINIC_DOCTOR`, etc.) bind to their target app (`GET /rbac/roles?appCode=...`, `_global` for platform roles). Console `/rbac` includes a unified **Target Application** filter bar synced with `?tab=...&app=...`, and Console `/users` (`/users?app=...`) provides the matching **Target Application** filter (`All Users`, `Global / Unassigned`, or individual app) plus a clickable **App Access** column.
+- **Batch Matrix Builder**: In Console `/rbac` → **Create Permission → Batch Matrix**, enter comma/newline-separated resources and toggle standard/custom actions (`read`, `write`, `delete`, `manage`, `export`) to generate `prefix:resource:action` combinations in one shot.
+- **Portable RBAC JSON Import / Export**: Export scoped or global roles & permissions as versioned `version: "1"` JSON bundles (`GET /rbac/export?appCode=...`) and import across dev/staging/prod idempotently (`POST /rbac/import`) via Console **JSON Import / Export** (file upload, paste, dry-run diff preview, scope override options, and built-in `isSystem` role protection) or via `@angkorgate/sdk`.
+
 ### App-Scoped Permissions (`app:resource:action`) & App Preset Seed
 To avoid collisions across multiple apps connected to the same AngkorGate instance (for example, Clinic vs ShortCourse both needing `settings:manage` or `reports:read`), permissions support an optional `appCode` and 3-segment `app:resource:action` codes:
 
 - **Permission Formats**: Both platform-level `resource:action` (e.g. `user:read`) and app-scoped `app:resource:action` (e.g. `clinic:patients:read`, `sc:courses:manage`) are accepted by `CreatePermissionDto`, `CreatePermissionSchema`, and `/rbac`.
-- **Console Filter & 1-Click Presets**: In `/rbac` → **Permissions**, filter by **App Scope** (`All`, `Platform Global`, or individual `appCode`), delete obsolete app permissions, or open **Create Permission → App Preset Seed** to bulk-seed recommended permissions (Clinic `clinic:*` / ShortCourse `sc:*`).
+- **Console Filter & Presets**: In `/rbac` → **Permissions**, filter by **Target Application**, delete obsolete app permissions, or open **Create Permission → App Preset** to seed Clinic (`clinic:*`) or ShortCourse (`sc:*`) templates.
 - **REST & SDK Endpoints**:
+  - `GET /rbac/roles?appCode=<appCode>` (`_global` for platform roles)
   - `GET /rbac/permissions?appCode=<appCode>` (`_global` for platform permissions)
-  - `POST /rbac/permissions/bulk` (idempotent batch seeding)
+  - `POST /rbac/permissions/bulk` (idempotent batch creation)
+  - `GET /rbac/export?appCode=<appCode>` & `POST /rbac/import` (portable JSON bundle export/import)
   - `DELETE /rbac/permissions/:code`
   - `GET /oidc/clients/:code/rbac-mode` (public metadata endpoint for downstream apps)
 
@@ -106,4 +115,4 @@ Managed at **Console → Webhooks** (`/webhooks`):
 - **Rate Limiting**: Global `AppThrottlerGuard` (default 60 requests/minute/IP).
 - **Audit Trail**: `AuditInterceptor` and `@Audit` metadata record administrative mutations (client registration, secret rotation, role updates, user lock/unlock, Step-Up reveals) in `audit_logs`, searchable at `/audit`.
 
-@linkcard{title="Security Testing & DevSecOps Verification" href="/architecture/security-and-testing/" description="Inspect AngkorGate's 5-tool DevSecOps pipeline (Gitleaks, Semgrep, Trivy + SBOM, Nuclei/ZAP, Cosign) and 569 automated tests."}
+@linkcard{title="Security Testing & DevSecOps Verification" href="/architecture/security-and-testing/" description="Inspect AngkorGate's 5-tool DevSecOps pipeline (Gitleaks, Semgrep, Trivy + SBOM, Nuclei/ZAP, Cosign) and 582 automated tests."}

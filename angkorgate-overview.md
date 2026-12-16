@@ -10,8 +10,8 @@
 AngkorGate is a self-hosted **Identity & Access Management (IAM)** and **Federated Identity Broker** platform designed as a clean, developer-friendly alternative to heavy enterprise IAM suites.
 
 ### Scope, Repository & Design Philosophy
-- **Repository**: `https://github.com/whospiko/angkorgate.git` (Author: `Heng Kakada`, root workspace `v0.6.1`, Core `v0.6.1`, SDK packages `v0.6.1`; `MIT License (planned)`, external contributions currently closed per `Readme.md`).
-- **Verified DevSecOps & Test Assurance**: Automated Jenkins pipeline (`Jenkinsfile`) runs a 5-tool open-source DevSecOps stack (**Gitleaks**, **Semgrep SAST**, **Trivy FS/Config + Image CVEs & CycloneDX SBOM**, **Nuclei / OWASP ZAP DAST**, and **Cosign** digest signing) alongside **569 tests across 82 suites** (`362` Core Jest + `145` Console + `62` across 5 `@angkorgate/*` SDKs), `smoke:sqlite` (`152` checks), and live single-container boot smoke checks.
+- **Repository**: `https://github.com/whospiko/angkorgate.git` (Author: `Heng Kakada`, root workspace `v0.6.2`, Core `v0.6.2`, SDK packages `v0.6.2`; `MIT License (planned)`, external contributions currently closed per `Readme.md`).
+- **Verified DevSecOps & Test Assurance**: Automated Jenkins pipeline (`Jenkinsfile`) runs a 5-tool open-source DevSecOps stack (**Gitleaks**, **Semgrep SAST**, **Trivy FS/Config + Image CVEs & CycloneDX SBOM**, **Nuclei / OWASP ZAP DAST**, and **Cosign** digest signing) alongside **582 tests across 84 suites** (`367` Core Jest + `153` Console + `62` across 5 `@angkorgate/*` SDKs), `smoke:sqlite` (`152` checks), and live single-container boot smoke checks.
 - **Single-Tenant by Design**: AngkorGate is intentionally built as a focused, single-tenant IAM gateway (multi-tenancy is explicitly listed as a non-feature in `Readme.md`).
 - **Zero-Config Local Dev + Production Scale**: Uses `better-sqlite3` (`./dev.sqlite` or `:memory:`) for instant local boot without Docker or PostgreSQL, and TypeORM migrations with PostgreSQL (`pg`) + Redis (`ioredis`) for production.
 - **Modular Monorepo Layout**:
@@ -34,7 +34,7 @@ angkorgate/
 │   │   ├── cache/                # Redis (ioredis) with automatic in-memory LRU fallback
 │   │   ├── common/               # Filters, TransformInterceptor, RequestIdMiddleware, AppThrottlerGuard, DB helpers
 │   │   ├── config/               # Environment & database configuration loader
-│   │   ├── database/             # TypeORM data-source & 40 incremental migrations (incl. AddUserAppAccess, AddAppRbacModeAndAppPermissions)
+│   │   ├── database/             # TypeORM data-source & 43 incremental migrations (incl. AddUserAppAccess, AddAppRbacModeAndAppPermissions, AddAppCodeToRoles)
 │   │   ├── employees/            # Optional HR/Workforce: staff, org chart, departments, schedules, attendance, leaves, docs, position schemas
 │   │   ├── notifications/        # Mail (console/SMTP), SMS (console/Twilio/webhook), and DevOutbox capture
 │   │   ├── oauth/                # Inbound Social Identity Brokering (Google, GitHub, Discord, Microsoft, Telegram, Apple)
@@ -83,7 +83,7 @@ angkorgate/
 
 1. **Keycloak-Grade Dev Mode & Zero-Env Production `/setup` (`v0.2.0+`)**:
    - No Docker or PostgreSQL needed to start hacking. `DevBootstrapService` automatically creates the SQLite schema, seeds 8 system roles, 17 permissions, 8 OIDC scopes, the first-party `angkorgate-console` client (`demo-app` is opt-in via `SEED_DEMO_APPS=true`, `clinic-app` removed), and verified dev accounts for every role.
-   - In production (`start`), Core supports **zero-env Setup Mode** (`src/setup/` + `src/bootstrap/runtime-env.ts`): auto-persists secrets in `/data/.angkorgate-secrets.env` (`0600`), lets admins configure & live-test PostgreSQL/SQLite and Redis inside `/setup`, saves AES-256-GCM encrypted credentials in `/data/config.json` (`0600`), runs the 40 TypeORM migrations, and hot-swaps live into `AppModule` with zero container restart.
+   - In production (`start`), Core supports **zero-env Setup Mode** (`src/setup/` + `src/bootstrap/runtime-env.ts`): auto-persists secrets in `/data/.angkorgate-secrets.env` (`0600`), lets admins configure & live-test PostgreSQL/SQLite and Redis inside `/setup`, saves AES-256-GCM encrypted credentials in `/data/config.json` (`0600`), runs the 43 TypeORM migrations, and hot-swaps live into `AppModule` with zero container restart.
 2. **Standards-Compliant OIDC 1.0 & OAuth 2.0 Engine**:
    - Full Discovery, JWKS (`RS256`), Authorization Code + PKCE (RFC 7636), Client Credentials (M2M), Refresh Token, Token Introspection (RFC 7662), Token Revocation (RFC 7009), and RP-Initiated Logout.
    - Downstream apps integrate with standard OIDC — no third-party social SDKs needed in client services.
@@ -193,9 +193,10 @@ angkorgate/
 - **17 Default `resource:action` Permissions**:
   - `user:read`, `user:write`, `user:delete`, `role:read`, `role:write`, `permission:read`, `permission:write`, `employee:read`, `employee:write`, `audit:read`, `app:read`, `app:write`, `oauth:read`, `oauth:write`, `apikey:read`, `apikey:write`, `apikey:delete`.
 - **Per-User Permission Overrides**: Explicit `GRANT` or `REVOKE` exceptions computed as `(Role Permissions + User Grants) - User Revocations` (`POST/DELETE /rbac/overrides`, `GET /rbac/users/:userId/permissions`).
-- **Dual-Mode Per-App RBAC (`APP_LOCAL` vs `CENTRALIZED`) & App-Scoped Permissions (`v0.6.1+`)**:
+- **Dual-Mode Per-App RBAC (`APP_LOCAL` vs `CENTRALIZED`), Role Scoping & Portable JSON (`v0.6.1`–`v0.6.2`)**:
   - `SUPER_ADMIN`, `ADMIN`, and `DEVELOPER` can select **App-Local Roles (`APP_LOCAL`)** or **Centralized Permissions (`CENTRALIZED`)** per OIDC client in `/apps/[code]` or `PATCH /admin/apps/:code`.
-  - Supports 3-segment `app:resource:action` codes with optional `appCode` filtering (`GET /rbac/permissions?appCode=...`, `POST /rbac/permissions/bulk`, `DELETE /rbac/permissions/:code`), 1-click **App Preset Seed** templates in Console `/rbac`, automatic `rbac_mode` + `permissions` claims injection in `OidcService`, and `GET /oidc/clients/:code/rbac-mode`.
+  - Both **Roles** (`roles.app_code` via `1700000041000-AddAppCodeToRoles.ts`) and **Permissions** (`app:resource:action` codes) support optional `appCode` isolation (`GET /rbac/roles?appCode=...`, `GET /rbac/permissions?appCode=...`, `_global` for Platform Global defaults), plus `?appCode=` filtering & hydrated `appCodes` on `GET /users`.
+  - Includes **Batch Matrix Builder** (`Create Permission → Batch Matrix`), 1-click **App Preset Seed** templates (`clinic:*` / `sc:*`), **RBAC JSON Import / Export** (`GET /rbac/export`, `POST /rbac/import`), automatic `rbac_mode` + `permissions` claims injection in `OidcService`, and `GET /oidc/clients/:code/rbac-mode`.
 - **Role-Driven Console Access & Sidebar Visibility**:
   - `allowedDashboardRoles` (stored in `system_config`, configurable in Console) controls which roles can enter the Admin Center vs being redirected to `/account`.
   - `sidebarGroupRoles` + permission checks (`filterNavGroups` in `angkorgate-console/lib/sidebar-visibility.ts`) filter sidebar groups and Portal Hub cards per user.
@@ -388,7 +389,7 @@ All 5 packages build dual ESM + CJS + `.d.ts` bundles via `tsup` (`npm run build
     ```
     Auto-generates and persists `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `MFA_ENCRYPTION_KEY` in `/data/.angkorgate-dev-secrets.env`, symlinks `/app/angkorgate-core/oidc-keys` → `/data/oidc-keys`, sets `DB_TYPE=sqlite`, `DB_SQLITE_DATABASE=/data/angkorgate.sqlite`, `REDIS_ENABLED=false`, `CREATE_DEV_ADMIN=true`, `COOKIE_SECURE=false` (unless `--hostname=https://...`), `TRUST_PROXY=1`, and supports `AG_BOOTSTRAP_ADMIN_EMAIL` / `AG_BOOTSTRAP_ADMIN_PASSWORD` (default `admin@angkorgate.local` / `admin1234`), `--hostname=<url>` (or `AG_PUBLIC_URL`), and `--http-port=<port>`.
   - **Production Mode (`start` — Zero-Env Capable + Optional Explicit Overrides)**:
-    In `v0.2.0+` / `v0.3.0`, `start` can launch with **zero environment variables**: `entrypoint.sh` auto-persists `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `MFA_ENCRYPTION_KEY` in `${AG_DATA_DIR}/.angkorgate-secrets.env` (`0600`, where `AG_DATA_DIR` defaults to `/data`), sets `AG_COOKIE_SECURE_AUTO=true` (auto-aligning `COOKIE_SECURE` to `https://` vs `http://` from `--hostname` or `/setup` `serverUrl`), and boots `SetupAppModule` into `/setup` when neither `/data/config.json` nor `DB_HOST`/`DB_SQLITE_DATABASE` is present. Submitting `/setup` tests DB/Redis connectivity, runs all 40 TypeORM migrations (for PostgreSQL, including `1700000039000-AddUserAppAccess.ts` and `1700000040000-AddAppRbacModeAndAppPermissions.ts`), writes `/data/config.json` (`0600` with AES-256-GCM `passwordEncrypted`), and switches live to `AppModule`. Explicit env vars (`DB_*`, `REDIS_*`, `JWT_*`, `MFA_ENCRYPTION_KEY`) always override persisted files, and `entrypoint.sh` runs `typeorm migration:run` on subsequent boots when PostgreSQL is configured (unless `AG_SKIP_MIGRATIONS=true`). `Dockerfile` uses a setup-aware `HEALTHCHECK` (`setupMode: true` skips the `/oidc/.well-known/openid-configuration` probe).
+    In `v0.2.0+` / `v0.3.0`, `start` can launch with **zero environment variables**: `entrypoint.sh` auto-persists `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `MFA_ENCRYPTION_KEY` in `${AG_DATA_DIR}/.angkorgate-secrets.env` (`0600`, where `AG_DATA_DIR` defaults to `/data`), sets `AG_COOKIE_SECURE_AUTO=true` (auto-aligning `COOKIE_SECURE` to `https://` vs `http://` from `--hostname` or `/setup` `serverUrl`), and boots `SetupAppModule` into `/setup` when neither `/data/config.json` nor `DB_HOST`/`DB_SQLITE_DATABASE` is present. Submitting `/setup` tests DB/Redis connectivity, runs all 43 TypeORM migrations (for PostgreSQL, including `1700000039000-AddUserAppAccess.ts`, `1700000040000-AddAppRbacModeAndAppPermissions.ts`, and `1700000041000-AddAppCodeToRoles.ts`), writes `/data/config.json` (`0600` with AES-256-GCM `passwordEncrypted`), and switches live to `AppModule`. Explicit env vars (`DB_*`, `REDIS_*`, `JWT_*`, `MFA_ENCRYPTION_KEY`) always override persisted files, and `entrypoint.sh` runs `typeorm migration:run` on subsequent boots when PostgreSQL is configured (unless `AG_SKIP_MIGRATIONS=true`). `Dockerfile` uses a setup-aware `HEALTHCHECK` (`setupMode: true` skips the `/oidc/.well-known/openid-configuration` probe).
 - **Runtime Cookie & Proxy Controls**:
   - `COOKIE_SECURE` / `AG_COOKIE_SECURE_AUTO`: `"false"`/`"0"` allows plain HTTP cookies in `start-dev`; in `start` without explicit `COOKIE_SECURE`, `AG_COOKIE_SECURE_AUTO=true` derives it automatically from `--hostname` or `/setup` `serverUrl`.
   - `TRUST_PROXY` (`angkorgate-core/src/bootstrap/configure-app.ts`): configures Express `app.set('trust proxy', ...)` (`true`, numeric hop count, `false`, or default `1`).
@@ -508,8 +509,8 @@ The Console runs on **`http://localhost:4000`** (with Core on **`http://localhos
 - **Admin Center & Portals**:
   - `/dashboard` — **Tenant Overview** (`EntraPageHeader`, Tenant Essentials grid, RBAC-filtered Common Identity Tasks, KPI metrics, Recent Audit Activity, Portal Hub, `Cmd+K` Command Palette)
   - `/apps` & `/apps/[code]` — OIDC Client Applications, 4-step wizard, dedicated full-width client workspace (`Settings`, `Credentials`, `Scopes`, `Users` assignment, `SDK`, `Simulator`, `Export`), Keycloak JSON import/export, Dual-Secret Rotation
-  - `/users` & `/users/[id]` — User management, invites, application access (`Applications` tab), session revocation, lock/unlock
-  - `/rbac` — Roles & Permissions matrix + per-user `GRANT`/`REVOKE` overrides
+  - `/users` & `/users/[id]` — User management with Target Application scoping (`All Users`, `Global / Unassigned`, per-app `appCodes`), clickable App Access column, invites, application access (`Applications` tab), session revocation, lock/unlock
+  - `/rbac` — Roles & Permissions matrix with Target Application scoping, Batch Matrix Builder, App Preset Seed, JSON Import/Export (`GET /rbac/export`, `POST /rbac/import`), and per-user `GRANT`/`REVOKE` overrides
   - `/oauth-providers` — Social identity providers (Google, GitHub, Discord, Microsoft, Telegram, Apple)
   - `/oidc` & `/oidc/discovery` — OIDC provider settings, Discovery JSON & JWKS viewer
   - `/api-keys` — Scoped API Keys & PII field projection builder
