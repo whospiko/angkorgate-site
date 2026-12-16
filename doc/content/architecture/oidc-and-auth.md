@@ -68,6 +68,17 @@ AngkorGate defaults to Google-aligned token lifetimes—live-configurable in **S
 - **Access Token & ID Token TTL**: `3600s` (**1 hour**)
 - **Refresh Token TTL**: `15552000s` / `180d` (**180 days / 6 months**)
 
+## Per-App User Access Control (`user_app_access`)
+
+By default, any active AngkorGate user can sign in to any registered client application (`requireAppAssignment: false`). To isolate accounts per application (for example, keeping **Clinic** staff accounts separate from **ShortCourse** accounts inside a single AngkorGate gateway):
+
+1. Open the client's dedicated page (`/apps/[code]`) → **Settings** (or **Users**) and toggle **Require User Assignment** (`require_app_assignment`) **ON**.
+2. Assign authorized accounts in `/apps/[code]?tab=users` (`PUT /admin/apps/:code/users`, `POST /admin/apps/:code/users/:userId`), in `/users/[id]?tab=apps` (`PUT /users/:id/apps`), or by passing `appCodes` to `POST /users` and `POST /users/invite`.
+3. AngkorGate enforces membership across **every OIDC entry point**:
+   - **Interactive password login (`POST /oidc/interaction/:uid/login`) & token-login (`POST /oidc/interaction/:uid/token-login`)**: Unassigned users receive `403 Forbidden` with `{ error: "APP_ACCESS_DENIED", message: "Your account is not assigned to this application." }` (the Console renders an **Application Access Denied** banner with a **Switch account** action).
+   - **Existing SSO sessions & `prompt=none` silent SSO**: `OidcService` checks `user_app_access` in both the `app_access_denied` interaction policy and `loadExistingGrant`—unassigned users never receive silent authorization codes or grants and are rejected with `access_denied`.
+   - **Consent & OAuth social brokering**: Guarded in `GET /oidc/interaction/:uid`, `POST /oidc/interaction/:uid/confirm`, `POST /oidc/sso-session`, and `OauthAuthController.providerCallback`.
+
 ## Refresh Token Rotation & Reuse Detection
 
 Every `/auth/refresh` call rotates the refresh token while tracking its token family (`familyId`) in PostgreSQL/SQLite and cache (`auth:rt:family:<familyId>`).

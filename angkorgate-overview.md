@@ -34,7 +34,7 @@ angkorgate/
 │   │   ├── cache/                # Redis (ioredis) with automatic in-memory LRU fallback
 │   │   ├── common/               # Filters, TransformInterceptor, RequestIdMiddleware, AppThrottlerGuard, DB helpers
 │   │   ├── config/               # Environment & database configuration loader
-│   │   ├── database/             # TypeORM data-source & 38 incremental migrations (incl. loginTemplate & loginCustomization)
+│   │   ├── database/             # TypeORM data-source & 39 incremental migrations (incl. AddUserAppAccess)
 │   │   ├── employees/            # Optional HR/Workforce: staff, org chart, departments, schedules, attendance, leaves, docs, position schemas
 │   │   ├── notifications/        # Mail (console/SMTP), SMS (console/Twilio/webhook), and DevOutbox capture
 │   │   ├── oauth/                # Inbound Social Identity Brokering (Google, GitHub, Discord, Microsoft, Telegram, Apple)
@@ -83,7 +83,7 @@ angkorgate/
 
 1. **Keycloak-Grade Dev Mode & Zero-Env Production `/setup` (`v0.2.0+`)**:
    - No Docker or PostgreSQL needed to start hacking. `DevBootstrapService` automatically creates the SQLite schema, seeds 8 system roles, 17 permissions, 8 OIDC scopes, the first-party `angkorgate-console` client (`demo-app` is opt-in via `SEED_DEMO_APPS=true`, `clinic-app` removed), and verified dev accounts for every role.
-   - In production (`start`), Core supports **zero-env Setup Mode** (`src/setup/` + `src/bootstrap/runtime-env.ts`): auto-persists secrets in `/data/.angkorgate-secrets.env` (`0600`), lets admins configure & live-test PostgreSQL/SQLite and Redis inside `/setup`, saves AES-256-GCM encrypted credentials in `/data/config.json` (`0600`), runs the 38 TypeORM migrations, and hot-swaps live into `AppModule` with zero container restart.
+   - In production (`start`), Core supports **zero-env Setup Mode** (`src/setup/` + `src/bootstrap/runtime-env.ts`): auto-persists secrets in `/data/.angkorgate-secrets.env` (`0600`), lets admins configure & live-test PostgreSQL/SQLite and Redis inside `/setup`, saves AES-256-GCM encrypted credentials in `/data/config.json` (`0600`), runs the 39 TypeORM migrations, and hot-swaps live into `AppModule` with zero container restart.
 2. **Standards-Compliant OIDC 1.0 & OAuth 2.0 Engine**:
    - Full Discovery, JWKS (`RS256`), Authorization Code + PKCE (RFC 7636), Client Credentials (M2M), Refresh Token, Token Introspection (RFC 7662), Token Revocation (RFC 7009), and RP-Initiated Logout.
    - Downstream apps integrate with standard OIDC — no third-party social SDKs needed in client services.
@@ -164,8 +164,9 @@ angkorgate/
   - Admin scope management at `/admin/scopes`.
 - **Google-Aligned Default Token Lifetimes**:
   - Access Token & ID Token TTLs default to **`3600s` (1 hour)**; Refresh Token TTL defaults to **`15552000s` (180 days / 6 months)** — live-configurable in **Settings → Environment** (`/settings/environment`).
-- **Client Applications (`/apps`, `/admin/apps/*`)**:
-  - Confidential & Public PKCE (RFC 7636) client apps with a 4-step registration wizard.
+- **Client Applications (`/apps`, `/apps/[code]`, `/admin/apps/*`)**:
+  - Confidential & Public PKCE (RFC 7636) client apps with a 4-step registration wizard and dedicated full-width `/apps/[code]` detail workspace (`Settings`, `Credentials`, `Scopes`, `Users`, `SDK`, `Simulator`, `Export`).
+  - **Per-App User Access Assignment (`user_app_access`)**: Toggle `requireAppAssignment` per client app (`app_settings.require_app_assignment`) to restrict OIDC login, token-login, OAuth interaction callbacks, consent, and `prompt=none` silent SSO to explicitly assigned users (`403 APP_ACCESS_DENIED` / `access_denied`). Managed via `/admin/apps/:code/users*`, `/users/:id/apps`, and optional `appCodes` on user creation/invite.
   - 1-click **Keycloak JSON Import & Export**.
   - **Zero-Downtime Dual-Secret Rotation**: Mint a new primary secret while preserving the old secret as an expiring secondary secret (`1h`, `12h`, `24h`, `7d` grace windows).
   - **Multi-Framework SDK Snippet Generator** and **Live Regex & Wildcard Redirect URI Simulator**.
@@ -338,7 +339,7 @@ NEXT_PUBLIC_CONSOLE_URL=http://localhost:4000
 All 5 packages build dual ESM + CJS + `.d.ts` bundles via `tsup` (`npm run build:packages` from root):
 
 1. **`@angkorgate/sdk`** (`packages/sdk`) — Framework-agnostic client with **zero runtime dependencies**:
-   - `AngkorGateClient`: `verifyToken()` (local JWKS RS*/PS*/ES* verification, `/oidc/me`, `/oidc/introspect`, and `x-api-key` verification), `getDiscovery()`, `getClientCredentialsToken()`, `introspectToken()`, `revokeToken()`, `getOpenApiSpec()`, direct auth (`login`, `loginMfa`, `register`, `refresh`, `logout`, `logoutAll`, `getMe`, `listSessions`, etc.), Users Open API helpers (`listUsers`, `getUser`, `createUser`, `inviteUser`, `updateUser`, `deleteUser`, etc.), plus resource namespaces (`.auth`, `.oidc`, `.employees`, `.users`, `.rbac`, `.webhooks`, `.audit`, `.apiKeys`, `.apps`, `.scopes`, `.system`).
+   - `AngkorGateClient`: `verifyToken()` (local JWKS RS*/PS*/ES* verification, `/oidc/me`, `/oidc/introspect`, and `x-api-key` verification), `getDiscovery()`, `getClientCredentialsToken()`, `introspectToken()`, `revokeToken()`, `getOpenApiSpec()`, direct auth (`login`, `loginMfa`, `register`, `refresh`, `logout`, `logoutAll`, `getMe`, `listSessions`, etc.), Users Open API & app-access helpers (`listUsers`, `getUser`, `createUser`, `inviteUser`, `updateUser`, `deleteUser`, `listUserApps`, `setUserApps`, etc.), plus resource namespaces (`.auth`, `.oidc`, `.employees`, `.users`, `.rbac`, `.webhooks`, `.audit`, `.apiKeys`, `.apps`, `.scopes`, `.system`).
    - OIDC/PKCE helpers: `randomBase64Url`, `createPkceChallenge`, `buildAuthorizationUrl`, `exchangeAuthorizationCode`, `refreshAccessToken`, `buildEndSessionUrl`, `decodeJwtPayload`, `isJwtUnexpired`.
    - RBAC & Webhook helpers: `hasRole`, `hasAnyRole`, `hasAllRoles`, `hasPermission`, `hasAnyPermission`, `hasAllPermissions`, `verifyWebhookSignature`.
 
@@ -384,7 +385,7 @@ All 5 packages build dual ESM + CJS + `.d.ts` bundles via `tsup` (`npm run build
     ```
     Auto-generates and persists `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `MFA_ENCRYPTION_KEY` in `/data/.angkorgate-dev-secrets.env`, symlinks `/app/angkorgate-core/oidc-keys` → `/data/oidc-keys`, sets `DB_TYPE=sqlite`, `DB_SQLITE_DATABASE=/data/angkorgate.sqlite`, `REDIS_ENABLED=false`, `CREATE_DEV_ADMIN=true`, `COOKIE_SECURE=false` (unless `--hostname=https://...`), `TRUST_PROXY=1`, and supports `AG_BOOTSTRAP_ADMIN_EMAIL` / `AG_BOOTSTRAP_ADMIN_PASSWORD` (default `admin@angkorgate.local` / `admin1234`), `--hostname=<url>` (or `AG_PUBLIC_URL`), and `--http-port=<port>`.
   - **Production Mode (`start` — Zero-Env Capable + Optional Explicit Overrides)**:
-    In `v0.2.0+` / `v0.3.0`, `start` can launch with **zero environment variables**: `entrypoint.sh` auto-persists `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `MFA_ENCRYPTION_KEY` in `${AG_DATA_DIR}/.angkorgate-secrets.env` (`0600`, where `AG_DATA_DIR` defaults to `/data`), sets `AG_COOKIE_SECURE_AUTO=true` (auto-aligning `COOKIE_SECURE` to `https://` vs `http://` from `--hostname` or `/setup` `serverUrl`), and boots `SetupAppModule` into `/setup` when neither `/data/config.json` nor `DB_HOST`/`DB_SQLITE_DATABASE` is present. Submitting `/setup` tests DB/Redis connectivity, runs all 38 TypeORM migrations (for PostgreSQL, including `1700000035000-AddLoginTemplateToSystemConfig.ts` and `1700000036000-AddLoginCustomizationToSystemConfig.ts`), writes `/data/config.json` (`0600` with AES-256-GCM `passwordEncrypted`), and switches live to `AppModule`. Explicit env vars (`DB_*`, `REDIS_*`, `JWT_*`, `MFA_ENCRYPTION_KEY`) always override persisted files, and `entrypoint.sh` runs `typeorm migration:run` on subsequent boots when PostgreSQL is configured (unless `AG_SKIP_MIGRATIONS=true`). `Dockerfile` uses a setup-aware `HEALTHCHECK` (`setupMode: true` skips the `/oidc/.well-known/openid-configuration` probe).
+    In `v0.2.0+` / `v0.3.0`, `start` can launch with **zero environment variables**: `entrypoint.sh` auto-persists `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `MFA_ENCRYPTION_KEY` in `${AG_DATA_DIR}/.angkorgate-secrets.env` (`0600`, where `AG_DATA_DIR` defaults to `/data`), sets `AG_COOKIE_SECURE_AUTO=true` (auto-aligning `COOKIE_SECURE` to `https://` vs `http://` from `--hostname` or `/setup` `serverUrl`), and boots `SetupAppModule` into `/setup` when neither `/data/config.json` nor `DB_HOST`/`DB_SQLITE_DATABASE` is present. Submitting `/setup` tests DB/Redis connectivity, runs all 39 TypeORM migrations (for PostgreSQL, including `1700000039000-AddUserAppAccess.ts`), writes `/data/config.json` (`0600` with AES-256-GCM `passwordEncrypted`), and switches live to `AppModule`. Explicit env vars (`DB_*`, `REDIS_*`, `JWT_*`, `MFA_ENCRYPTION_KEY`) always override persisted files, and `entrypoint.sh` runs `typeorm migration:run` on subsequent boots when PostgreSQL is configured (unless `AG_SKIP_MIGRATIONS=true`). `Dockerfile` uses a setup-aware `HEALTHCHECK` (`setupMode: true` skips the `/oidc/.well-known/openid-configuration` probe).
 - **Runtime Cookie & Proxy Controls**:
   - `COOKIE_SECURE` / `AG_COOKIE_SECURE_AUTO`: `"false"`/`"0"` allows plain HTTP cookies in `start-dev`; in `start` without explicit `COOKIE_SECURE`, `AG_COOKIE_SECURE_AUTO=true` derives it automatically from `--hostname` or `/setup` `serverUrl`.
   - `TRUST_PROXY` (`angkorgate-core/src/bootstrap/configure-app.ts`): configures Express `app.set('trust proxy', ...)` (`true`, numeric hop count, `false`, or default `1`).
@@ -503,8 +504,8 @@ The Console runs on **`http://localhost:4000`** (with Core on **`http://localhos
 - **Self-Service Portal**: `/account` (Profile, Security/MFA/Passkeys/Linked OAuth, Active Sessions, Workspace).
 - **Admin Center & Portals**:
   - `/dashboard` — **Tenant Overview** (`EntraPageHeader`, Tenant Essentials grid, RBAC-filtered Common Identity Tasks, KPI metrics, Recent Audit Activity, Portal Hub, `Cmd+K` Command Palette)
-  - `/apps` — OIDC Client Applications, 4-step wizard, Keycloak JSON import/export, Dual-Secret Rotation, Redirect Simulator, SDK Snippets
-  - `/users` & `/users/[id]` — User management, invites, session revocation, lock/unlock
+  - `/apps` & `/apps/[code]` — OIDC Client Applications, 4-step wizard, dedicated full-width client workspace (`Settings`, `Credentials`, `Scopes`, `Users` assignment, `SDK`, `Simulator`, `Export`), Keycloak JSON import/export, Dual-Secret Rotation
+  - `/users` & `/users/[id]` — User management, invites, application access (`Applications` tab), session revocation, lock/unlock
   - `/rbac` — Roles & Permissions matrix + per-user `GRANT`/`REVOKE` overrides
   - `/oauth-providers` — Social identity providers (Google, GitHub, Discord, Microsoft, Telegram, Apple)
   - `/oidc` & `/oidc/discovery` — OIDC provider settings, Discovery JSON & JWKS viewer

@@ -25,7 +25,7 @@ If code runs on a **user's browser or device**, leave `Confidential Client` **OF
 
 In **Console → Client Applications** (`/apps`), the **Create Client Wizard** (Step 2) initializes new apps with secure interactive defaults (`Confidential Client` **ON**, `Standard Flow` **ON**, `Direct Access Grants` **OFF**, `Service Accounts` **OFF**, `Require PKCE` **ON**; Implicit Flow is permanently disabled).
 
-Inside the **Client Inspector Sheet → Section 3 (`OAuth 2.0 & Security Flows`)**, three **one-click presets** configure all five switches together:
+Inside the Client Detail Page (`/apps/[code]` → **Settings** → **3. OAuth 2.0 & Security Flows**), three **one-click presets** configure all five OAuth flow switches together (alongside the optional **Require User Assignment** gate):
 
 | Quick Preset | `Confidential Client` | `Authorization Code` | `Direct Access Grants` | `Service Accounts (M2M)` | `Enforce PKCE (S256)` |
 | --- | --- | --- | --- | --- | --- |
@@ -565,6 +565,7 @@ export class InternalController {
 | **Empty output from `curl -s http://localhost:8080/.well-known/openid-configuration`** | Root `/.well-known/openid-configuration` returns a `302` redirect to `/oidc/.well-known/openid-configuration` | Pass `-L` (`curl -sL http://localhost:8080/.well-known/openid-configuration`) or query `/oidc/.well-known/openid-configuration` directly. |
 | **`redirect_uri_mismatch` on `/oidc/auth`** | Trailing slash, `http` vs `https`, `127.0.0.1` vs `localhost`, or missing callback path | Add the exact redirect URI under **Valid Redirect URIs** in `/apps` and test with the **Redirect Simulator** tab. |
 | **`unauthorized_client` on `grant_type=client_credentials`** | Tried calling M2M `client_credentials` using a `SPA / React` or `Confidential Web` client | Create a dedicated **`M2M Service`** client in `/apps` (`Confidential Client` **ON**, `Service Accounts (M2M)` **ON**). |
+| **`403 APP_ACCESS_DENIED` / `access_denied`** | Client has **Require User Assignment** enabled and the user is not assigned to this client | Assign the user in `/apps/[code]?tab=users` or `/users/[id]?tab=apps`, or sign in with an assigned account. |
 
 ## Next Steps
 

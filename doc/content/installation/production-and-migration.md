@@ -18,7 +18,7 @@ Click **+ Register Client** in **Console → Client Applications** (`/apps`):
 Enter a unique `Client ID` (`appCode`, such as `my-web-app` or `mobile-app`), display name, and description.
 
 ### Capabilities & Flows (or 1-Click Presets)
-Use the 3 quick flow presets in the Client Inspector Sheet (**Section 3: OAuth 2.0 & Security Flows**) or toggle flags manually:
+Use the 3 quick flow presets on the Client Detail Page (`/apps/[code]` → **Settings** → **3. OAuth 2.0 & Security Flows**) or toggle flags manually (including **Require User Assignment** to restrict sign-in to assigned users):
 
 | Preset | Confidential | Auth Code | Direct Access | Service Accounts (M2M) | Enforce PKCE (`S256`) |
 | --- | --- | --- | --- | --- | --- |
@@ -27,7 +27,7 @@ Use the 3 quick flow presets in the Client Inspector Sheet (**Section 3: OAuth 2
 | **`M2M Service`** | ON | OFF | OFF | ON | OFF |
 
 ### Redirect URIs & Web Origins
-Configure exact callback URLs (for example, `http://localhost:3001/callback` or `https://app.example.com/callback`, avoiding wildcards), Post-Logout Redirect URIs, and allowed CORS Web Origins. Test candidate URLs right away in the Client Sheet → **Redirect Simulator** tab.
+Configure exact callback URLs (for example, `http://localhost:3001/callback` or `https://app.example.com/callback`, avoiding wildcards), Post-Logout Redirect URIs, and allowed CORS Web Origins. Test candidate URLs right away in the Client Detail Page → **Simulator** tab.
 
 ### Scopes & Instant Secret Reveal
 Attach OIDC scopes (`openid`, `profile`, `email`, `roles`, `permissions`, `offline_access`). Confidential clients immediately mint a 64-character secret with 1-click copy.
@@ -35,12 +35,12 @@ Attach OIDC scopes (`openid`, `profile`, `email`, `roles`, `permissions`, `offli
 
 ### 1-Click Keycloak JSON Import & Export
 - **Import**: Open **+ Register Client**, click **Import JSON**, paste your Keycloak client export JSON, and click **Prefill Form** to populate client ID, flows, redirect URIs, and origins automatically.
-- **Export**: Open any client's Inspector Sheet → **JSON Export** tab to copy or download a Keycloak-compatible client definition.
+- **Export**: Open any client's detail page (`/apps/[code]`) → **Export** tab to copy or download a Keycloak-compatible client definition.
 
 ### Zero-Downtime Dual-Secret Rotation
 Avoid synchronized microservice restarts when rotating confidential client credentials:
 
-1. Open the Client Inspector Sheet → **Credentials** tab.
+1. Open the Client Detail Page (`/apps/[code]`) → **Credentials** tab.
 2. Select a grace window: **`1 hour`**, **`12 hours`**, **`24 hours`**, or **`7 days`**.
 3. Click **Rotate Secret** (gated behind Step-Up verification if revealing secrets).
 4. AngkorGate mints a new **Primary Secret** while keeping the previous secret active as an **Expiring Secondary Secret** with a live countdown—both validate against `/oidc/token` and `/oidc/introspect` until the grace window expires.
@@ -49,7 +49,7 @@ Avoid synchronized microservice restarts when rotating confidential client crede
 
 @steps
 ### Lock Down Database & Onboarding
-In `v0.3.0`, `NODE_ENV=production` and `CREATE_DEV_ADMIN=false` are enforced in Docker `start` mode (no `admin1234` dev accounts are seeded). Choose either **Zero-Env Setup Mode** (`start` boots `SetupAppModule` at `/setup`, tests DB/Redis, runs all 38 TypeORM migrations, persists `/data/config.json`, and locks `/setup` with `403` afterward) or **Explicit Env Provisioning** (`DB_TYPE=postgres` + `npm run migration:run`, or a dedicated Kubernetes migration `Job` with `AG_SKIP_MIGRATIONS=true` on pods, followed by admin onboarding at `/setup`).
+In `v0.3.0`, `NODE_ENV=production` and `CREATE_DEV_ADMIN=false` are enforced in Docker `start` mode (no `admin1234` dev accounts are seeded). Choose either **Zero-Env Setup Mode** (`start` boots `SetupAppModule` at `/setup`, tests DB/Redis, runs all 39 TypeORM migrations, persists `/data/config.json`, and locks `/setup` with `403` afterward) or **Explicit Env Provisioning** (`DB_TYPE=postgres` + `npm run migration:run`, or a dedicated Kubernetes migration `Job` with `AG_SKIP_MIGRATIONS=true` on pods, followed by admin onboarding at `/setup`).
 
 ### Persist Signing Keys, Secrets & HR Document Uploads
 In zero-env `start` mode, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `MFA_ENCRYPTION_KEY` are auto-generated and saved to `/data/.angkorgate-secrets.env` (`0600`) on first boot; for IaC/multi-replica deployments, inject explicit 64-character hex secrets (`openssl rand -hex 32`) instead. Mount `-v angkorgate_data:/data` (or pass `OIDC_PRIVATE_KEY` / `OIDC_JWKS` for stateless multi-replica pods) and mount `-v angkorgate_uploads:/app/angkorgate-core/uploads` (or set `EMPLOYEE_DOCS_DIR`) if HR employee document uploads are enabled.
@@ -82,3 +82,4 @@ If you are deploying strictly as an SSO/OIDC gateway, toggle `enableErpHrModules
 | **`Error 401: deleted_client` on Google OAuth** | Google OAuth client deleted or stale credentials | Create fresh Google Web App credentials with redirect `http://localhost:8080/auth/oauth/google/callback` (or HTTPS origin) and update **Console → OAuth Providers**. |
 | **`403 Forbidden: Invalid redirect URL`** | Redirect URL origin not permitted by `OauthRedirectService` | Use relative paths or origins matching `CONSOLE_URL` / `APP_WEB_URL` / whitelisted console origins. |
 | **Bounced to `/login?unauthorized=1`** | User lacks an allowed role in `allowedDashboardRoles` or cookies weren't bound to redirect | Verify user roles in `/rbac` (e.g., `ADMIN`) or use `/account` for end-user self-service. |
+| **`403 APP_ACCESS_DENIED` / `access_denied`** | Client has **Require User Assignment** enabled and user is not in `user_app_access` | Assign the user in `/apps/[code]?tab=users` or `/users/[id]?tab=apps`, or sign in with an assigned account. |

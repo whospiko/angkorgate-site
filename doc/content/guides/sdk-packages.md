@@ -290,8 +290,8 @@ export const GET = withAngkorGateAuth<{ id: string }>(
 
 - `client.auth` — Login, MFA, Passkeys, Magic Link / OTP, Step-Up, Sessions, OAuth linking
 - `client.oidc` — `/oidc/sso-session`, `/oidc/interaction/:uid*`, `/admin/oidc/settings`
-- `client.apps` & `client.scopes` — OIDC client apps, dual-secret rotation, scopes
-- `client.users` & `client.rbac` — Users Open API (`listUsers`, `getUser`, `createUser`, `inviteUser`, `updateUser`, `deleteUser`, `?fields=` projection, sessions) and RBAC roles, permissions, `GRANT`/`REVOKE` overrides
+- `client.apps` & `client.scopes` — OIDC client apps (`requireAppAssignment`), per-app user assignments (`listUsers`, `setUsers`, `assignUser`, `removeUser`), dual-secret rotation, scopes
+- `client.users` & `client.rbac` — Users Open API (`listUsers`, `getUser`, `createUser`/`inviteUser` with optional `appCodes`, `listApps`/`setApps`, `updateUser`, `deleteUser`, `?fields=` projection, sessions; plus `client.listUserApps`/`setUserApps` and `AngkorGateService.listUserApps`/`setUserApps` in `@angkorgate/nestjs`) and RBAC roles, permissions, `GRANT`/`REVOKE` overrides
 - `client.apiKeys` & `client.webhooks` — Scoped API keys (`employees`, `users`), webhook deliveries & retries
 - `client.audit` & `client.system` — Audit logs, health, branding, runtime config, cache purge
 - `client.employees` — HR & Workforce directory, schedules, attendance, and leave management (when enabled)

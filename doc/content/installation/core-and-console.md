@@ -91,8 +91,8 @@ SQLite requires zero external services:
 
 [PostgreSQL / Production Setup (`v0.3.0`)]
 For production deployments with PostgreSQL 15/16+:
-1. **Zero-Env `/setup` Mode (Recommended for Single-Node Docker)**: Launch `ghcr.io/whospiko/angkorgate:latest start` with `-v angkorgate_data:/data` and open `/setup` in the browser to test PostgreSQL & Redis connectivity, persist `/data/config.json` (`0600`) + `/data/.angkorgate-secrets.env`, and run all 38 TypeORM migrations automatically.
-2. **Manual `.env` + `migration:run` (Source / IaC)**: Set `DB_TYPE=postgres`, `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, and `DB_NAME` in `angkorgate-core/.env`, then run the 38 TypeORM migrations from the `angkorgate/` root:
+1. **Zero-Env `/setup` Mode (Recommended for Single-Node Docker)**: Launch `ghcr.io/whospiko/angkorgate:latest start` with `-v angkorgate_data:/data` and open `/setup` in the browser to test PostgreSQL & Redis connectivity, persist `/data/config.json` (`0600`) + `/data/.angkorgate-secrets.env`, and run all 39 TypeORM migrations automatically.
+2. **Manual `.env` + `migration:run` (Source / IaC)**: Set `DB_TYPE=postgres`, `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, and `DB_NAME` in `angkorgate-core/.env`, then run the 39 TypeORM migrations from the `angkorgate/` root:
 
 @terminal{title="Run PostgreSQL migrations" frame="macos" prompt="$" comment="#"}
 $ npm run migration:run

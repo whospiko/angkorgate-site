@@ -12,7 +12,7 @@ On a clean boot, AngkorGate seeds **only** the first-party `angkorgate-console` 
 
 ## Step 1: Register a Client & Choose the Right Flow Preset
 
-Open **Console → Client Applications** (`/apps`), click **+ Register Client**, give your app a lowercase kebab-case **Client ID** (`appCode`, such as `my-web-portal` or `orders-service`), and then select the matching preset in **Section 3 (`OAuth 2.0 & Security Flows`)** of the Client Inspector Sheet:
+Open **Console → Client Applications** (`/apps`), click **+ Register Client**, give your app a lowercase kebab-case **Client ID** (`appCode`, such as `my-web-portal` or `orders-service`), then open its dedicated page (`/apps/[code]`) and select the matching preset in **3. OAuth 2.0 & Security Flows**:
 
 | Preset | Confidential Client | Authorization Code | Direct Access Grants | Service Accounts (M2M) | Enforce PKCE (`S256`) | Best For |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -36,7 +36,7 @@ Never embed a `client_secret` in browser JavaScript or reuse a browser `SPA / Re
 
 ## Step 2: Configure Redirect URIs, Web Origins & Scopes
 
-In the wizard or Client Inspector Sheet (**Settings** & **Scopes** tabs), configure the exact boundaries for your application:
+In the wizard or dedicated Client Detail Page (`/apps/[code]`, **Settings**, **Scopes**, & **Users** tabs), configure the exact boundaries for your application:
 
 @steps
 ### Valid Redirect URIs (`validRedirectUris`)
@@ -52,6 +52,12 @@ Add every browser origin (scheme + host + port, no trailing slash, e.g. `http://
 Attach the scopes your application is permitted to request:
 - **Standard defaults**: `openid profile email roles offline_access`
 - **Optional scopes**: `permissions` (effective RBAC strings), `phone`, and `hr:employee` (HR summary claim)
+
+### Per-App User Access Assignment (Optional)
+If you host multiple apps on one AngkorGate gateway (for example, `clinic-app` and `shortcourse-app`) and want accounts isolated per application:
+1. Enable **Require User Assignment** (`requireAppAssignment: true`) in `/apps/[code]` → **Settings** (or **Users** tab).
+2. Assign authorized accounts in the **Users** tab (`/apps/[code]?tab=users`), on a user's **Applications** tab (`/users/[id]?tab=apps`), or by passing `appCodes` when creating/inviting users.
+3. Unassigned users are blocked with `403 APP_ACCESS_DENIED` on login and `access_denied` on `prompt=none` silent SSO.
 @end
 
 ## Step 3: Wire Environment Variables & SDK Code
@@ -308,7 +314,7 @@ Note that AngkorGate's `userinfo_endpoint` is `/oidc/me` (not `/oidc/userinfo`),
 For `Confidential Web` and `M2M Service` clients, secrets are masked (`••••••••`) in `/apps`. Click **Reveal** in the **Credentials** tab (or **Integration Snippets**), complete the **5-minute Step-Up** verification (`password`, `totp`, `passkey`, or `email_otp`), and copy the secret into your backend `.env`.
 
 ### Rotate Secrets Without Downtime
-In the Client Inspector Sheet → **Credentials** tab, choose a grace window (`1 hour`, `12 hours`, `24 hours`, or `7 days`) and click **Rotate Secret**. AngkorGate activates a new **Primary Secret** while keeping the previous secret valid as an **Expiring Secondary Secret** until the countdown expires, allowing rolling service deployments without dropped `/oidc/token` requests.
+In the Client Detail Page (`/apps/[code]`) → **Credentials** tab, choose a grace window (`1 hour`, `12 hours`, `24 hours`, or `7 days`) and click **Rotate Secret**. AngkorGate activates a new **Primary Secret** while keeping the previous secret valid as an **Expiring Secondary Secret** until the countdown expires, allowing rolling service deployments without dropped `/oidc/token` requests.
 @end
 
 ## Frequently Asked Questions
@@ -324,6 +330,9 @@ Starting in `v0.0.3`, clean installations seed **only** the first-party `angkorg
 
 ### When should I use Scoped API Keys vs M2M `client_credentials`?
 Use **`M2M Service` (`client_credentials`)** when a service needs short-lived RS256 OAuth JWTs validated via `/oidc/jwks`. Use **Scoped API Keys (`x-api-key: ag_live_...`)** from `/api-keys` when you need long-lived machine credentials restricted to specific HTTP methods, Open API resources (`employees`, `users`), rate limits, and field-level PII redaction.
+
+### How do I isolate which accounts can log into each application on one AngkorGate instance?
+Enable **Require User Assignment** on each client (`/apps/[code]` → **Settings** or **Users** tab), then assign only the accounts allowed in that app. AngkorGate blocks unassigned users at OIDC login, token-login, OAuth brokering callbacks, and silent SSO (`prompt=none`).
 
 ## Next Steps
 

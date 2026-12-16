@@ -250,7 +250,7 @@ export const FEATURE_HIGHLIGHTS: FeatureItem[] = [
       "Powered by oidc-provider v9 with RS256 JWKS, auto-generated 2048-bit RSA keys, PKCE (RFC 7636), Client Credentials (M2M), Introspection (RFC 7662), and Revocation (RFC 7009).",
     bullets: [
       "Discovery at /.well-known/openid-configuration",
-      "Google-aligned TTLs: 3600s Access/ID & 180d Refresh",
+      "Per-app user assignment (requireAppAssignment) & silent SSO isolation",
       "1-click Keycloak JSON Client Import & Export",
     ],
     accent: "indigo",
@@ -384,16 +384,16 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
   {
     id: "apps",
     label: "OIDC Clients",
-    title: "Client Application Registry & Dual-Secret Rotation",
-    route: "/apps",
+    title: "Client Application Registry, User Access & Dual-Secret Rotation",
+    route: "/apps & /apps/[code]",
     image: "/images/console-apps.png",
-    alt: "AngkorGate Client Applications page listing Public SPA and Confidential OIDC clients with PKCE and M2M badges",
+    alt: "AngkorGate Client Applications page listing Public SPA and Confidential OIDC clients with PKCE, M2M, and Assigned Only badges",
     summary:
-      "Register SPA / React, Confidential Web, or M2M Service clients in a 4-step wizard, import/export Keycloak JSON, simulate regex redirect URIs, and rotate secrets without downtime.",
+      "Register SPA / React, Confidential Web, or M2M Service clients in a 4-step wizard, manage settings and per-app user access in dedicated /apps/[code] pages, simulate redirect URIs, and rotate secrets without downtime.",
     highlights: [
-      "Seeds angkorgate-console by default (demo-app via SEED_DEMO_APPS=true)",
+      "Dedicated /apps/[code] workspace with Settings, Credentials, Scopes, Users, SDK, Simulator & Export tabs",
+      "Per-app Require User Assignment toggle to restrict sign-in & silent SSO per client",
       "Expiring secondary secrets (1h–7d grace periods)",
-      "Built-in multi-framework SDK snippet generator",
     ],
   },
   {
@@ -414,14 +414,14 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
   {
     id: "users",
     label: "User Management",
-    title: "User Directory, Roles & Permission Overrides",
-    route: "/users",
+    title: "User Directory, Roles, App Access & Permission Overrides",
+    route: "/users & /users/[id]",
     image: "/images/console-users.png",
     alt: "AngkorGate User Management directory listing users, assigned roles, verification status, and quick access controls",
     summary:
-      "Create, invite, suspend, and audit users with multi-role assignment, per-user GRANT/REVOKE permission exceptions, MFA/passkey status, and session revocation.",
+      "Create, invite, suspend, and audit users with multi-role assignment, per-app access assignments (Applications tab), per-user GRANT/REVOKE permission exceptions, MFA/passkey status, and session revocation.",
     highlights: [
-      "Search & filter accounts across all 8 system and custom roles",
+      "Assign application access during user creation/invite or in /users/[id]?tab=apps",
       "Per-user GRANT and REVOKE overrides without role sprawl",
       "Instant password resets, MFA inspection & session kill",
     ],
@@ -564,7 +564,7 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
     image: "/images/architecture-topology.svg",
     alt: "AngkorGate system topology diagram connecting SDKs and Edge Proxy to Next.js Console, NestJS Core, SQLite/PostgreSQL, and Redis",
     summary:
-      "Zero-config SQLite + in-memory cache out of the box, scaling cleanly to PostgreSQL 16 (38 migrations), Redis 7, and single-origin Nginx + Cloudflare termination.",
+      "Zero-config SQLite + in-memory cache out of the box, scaling cleanly to PostgreSQL 16 (39 migrations), Redis 7, and single-origin Nginx + Cloudflare termination.",
     highlights: [
       "Core NestJS 12 engine on :8080, Console Next.js 16 on :4000",
       "Automatic in-memory LRU fallback when Redis is off",
@@ -778,9 +778,9 @@ export const CONNECT_APP_STEPS: ConnectStepItem[] = [
   {
     step: "01",
     title: "Register Client & Pick Preset",
-    summary: "Console /apps → Section 3",
+    summary: "Console /apps → /apps/[code]",
     detail:
-      "Create a client in Console /apps, then apply a preset in client settings: SPA / React (Public + PKCE), Confidential Web (SSR/BFF + client_secret + PKCE), or M2M Service (client_credentials).",
+      "Create a client in Console /apps, then open its /apps/[code] workspace to apply a preset (SPA / React, Confidential Web, or M2M Service) and optionally enable Require User Assignment.",
   },
   {
     step: "02",
@@ -1218,7 +1218,11 @@ export const ANGKORGATE_FAQS: FaqItem[] = [
   },
   {
     q: "How do I connect a Next.js, React, Express, or NestJS application to AngkorGate?",
-    a: "Create a client in Console (/apps), choose the matching OAuth 2.0 flow preset, configure exact Valid Redirect URIs, Post-Logout Redirect URIs, and CORS Web Origins, and wire the matching official package (@angkorgate/nextjs, @angkorgate/react, @angkorgate/express, @angkorgate/nestjs, or @angkorgate/sdk) with NEXT_PUBLIC_ANGKORGATE_* or ANGKORGATE_* environment variables.",
+    a: "Create a client in Console (/apps), open its /apps/[code] page to choose the matching OAuth 2.0 flow preset, configure exact Valid Redirect URIs, Post-Logout Redirect URIs, and CORS Web Origins, and wire the matching official package (@angkorgate/nextjs, @angkorgate/react, @angkorgate/express, @angkorgate/nestjs, or @angkorgate/sdk) with NEXT_PUBLIC_ANGKORGATE_* or ANGKORGATE_* environment variables.",
+  },
+  {
+    q: "How do I restrict which accounts can sign in to specific applications (e.g. App A vs App B)?",
+    a: "Open your client in Console (/apps/[code]) and turn on Require User Assignment (requireAppAssignment: true), then assign only authorized users in the Users tab (or via /users/[id]?tab=apps, User create/invite appCodes, or SDK client.apps.assignUser / setUserApps). Unassigned accounts are blocked at OIDC login, token-login, OAuth interaction callbacks, and prompt=none silent SSO with 403 APP_ACCESS_DENIED / access_denied.",
   },
   {
     q: "When should I choose SPA / React vs Confidential Web vs M2M Service presets?",

@@ -42,12 +42,13 @@ Effective Permissions = (Role Permissions ∪ User GRANTs) − User REVOKEs
 - **`allowedDashboardRoles`**: Stored in `system_config` and configurable under **Settings → Content Management** (`/settings/content`). Users without an allowed role are routed cleanly to `/account`.
 - **`sidebarGroupRoles`**: Controls which Console sidebar groups and Portal Hub cards render for each role (`filterNavGroups` in `angkorgate-console/lib/sidebar-visibility.ts`), paired with server-side route guards.
 
-## Client Applications & Dual-Secret Rotation
+## Client Applications, User Access & Dual-Secret Rotation
 
-Managed at **Console → Client Applications** (`/apps`) and `/admin/apps/*`:
+Managed at **Console → Client Applications** (`/apps` and `/apps/[code]`) and `/admin/apps/*`:
 
-- **4-Step Registration Wizard**: Configure Client ID (`appCode`), Confidential vs Public SPA mode, Standard Flow (`authorization_code`), Service Accounts (`client_credentials`), PKCE enforcement (RFC 7636 `S256`), wildcard/regex Redirect URIs, Web Origins, and OIDC Scopes.
-- **1-Click Keycloak JSON Import & Export**: Import existing Keycloak client JSON directly into the wizard or export compliant JSON from the Client Inspector Sheet.
+- **4-Step Registration Wizard & Dedicated Client Workspace (`/apps/[code]`)**: Configure Client ID (`appCode`), Confidential vs Public SPA mode, Standard Flow (`authorization_code`), Service Accounts (`client_credentials`), PKCE enforcement (RFC 7636 `S256`), wildcard/regex Redirect URIs, Web Origins, and OIDC Scopes in a full-width multi-tab page (`Settings`, `Credentials`, `Scopes`, `Users`, `SDK`, `Simulator`, `Export`).
+- **Per-App User Assignment (`requireAppAssignment`)**: Toggle **Require User Assignment** per client and manage authorized accounts via `/apps/[code]?tab=users`, `/users/[id]?tab=apps`, `/admin/apps/:code/users*`, and `/users/:id/apps`. Unassigned users are blocked at OIDC login, token-login, and silent SSO (`403 APP_ACCESS_DENIED` / `access_denied`), with all assignment mutations recorded in `audit_logs` (`app.users.updated`, `app.user.assigned`, `app.user.revoked`, `user.apps.updated`).
+- **1-Click Keycloak JSON Import & Export**: Import existing Keycloak client JSON directly into the wizard or export compliant JSON from the Client Detail Page (`/apps/[code]?tab=export`).
 - **Live Redirect Simulator**: Validate candidate callback URLs against configured patterns before deploying.
 - **Zero-Downtime Dual-Secret Rotation**: Rotating a confidential client's secret mints a new **Primary Secret** immediately while demoting the previous secret to an **Expiring Secondary Secret** with a live countdown (`1 hour`, `12 hours`, `24 hours`, or `7 days` grace window). Both secrets validate during the grace window so distributed services can roll over without dropped token requests.
 
