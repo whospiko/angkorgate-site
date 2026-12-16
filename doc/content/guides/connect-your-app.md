@@ -4,9 +4,9 @@ description: Register an OIDC client in /apps, pick SPA/React, Confidential Web,
 order: 1
 ---
 
-Registering and connecting an external application to **AngkorGate** (`v0.3.0`) takes four steps: create a client application in **Console → Client Applications** (`/apps`), configure Redirect URIs / Web Origins / Scopes, wire your `.env` and `@angkorgate/*` SDK, and verify OIDC Discovery and secret rotation.
+Registering and connecting an external application to **AngkorGate** (`v0.6.1`) takes four steps: create a client application in **Console → Client Applications** (`/apps`), configure Redirect URIs / Web Origins / Scopes / RBAC Strategy, wire your `.env` and `@angkorgate/*` SDK, and verify OIDC Discovery and secret rotation.
 
-@note{type="info" title="Clean v0.3.0 default clients"}
+@note{type="info" title="Clean default client bootstrap"}
 On a clean boot, AngkorGate seeds **only** the first-party `angkorgate-console` client (`demo-app` is opt-in via `SEED_DEMO_APPS=true`, and `clinic-app` is no longer seeded). Always register a dedicated client in `/apps` for each external frontend or backend service.
 @end
 
@@ -51,7 +51,12 @@ Add every browser origin (scheme + host + port, no trailing slash, e.g. `http://
 ### Allowed OIDC Scopes
 Attach the scopes your application is permitted to request:
 - **Standard defaults**: `openid profile email roles offline_access`
-- **Optional scopes**: `permissions` (effective RBAC strings), `phone`, and `hr:employee` (HR summary claim)
+- **Optional scopes**: `permissions` (effective RBAC strings — auto-attached when `rbacMode` is `CENTRALIZED`), `phone`, and `hr:employee` (HR summary claim)
+
+### RBAC & Permission Strategy (`APP_LOCAL` vs `CENTRALIZED`)
+In `/apps/[code]` → **Settings → 3. Capabilities & Flows**, `SUPER_ADMIN` and `DEVELOPER` accounts can switch how your application resolves permissions:
+1. **Option A — App-Local Roles (`APP_LOCAL`, default)**: Assign app-specific roles (for example `CLINIC_ADMIN`, `DOCTOR`, `SHORT_COURSE_STAFF`) in `/rbac` and map those roles to routes inside your app.
+2. **Option B — Centralized Permissions (`CENTRALIZED`)**: Open `/rbac?tab=permissions&app=<appCode>`, create or bulk-seed `app:resource:action` permissions (such as `clinic:patients:read`, `sc:courses:manage`), assign them to roles or per-user overrides, and switch the app's RBAC Strategy to **Centralized Permissions**. AngkorGate will inject `rbac_mode: "CENTRALIZED"` and `permissions` directly into OIDC tokens.
 
 ### Per-App User Access Assignment (Optional)
 If you host multiple apps on one AngkorGate gateway (for example, `clinic-app` and `shortcourse-app`) and want accounts isolated per application:
@@ -303,9 +308,10 @@ When running the unified AngkorGate container (`start-dev` or `start --hostname=
 ### Verify OIDC Discovery and JWKS
 Confirm Core publishes your issuer metadata and RS256 signing keys before testing login:
 
-@terminal{title="Verify OIDC Discovery & JWKS" frame="macos" prompt="$" comment="#"}
+@terminal{title="Verify OIDC Discovery, JWKS & Client RBAC Mode" frame="macos" prompt="$" comment="#"}
 $ curl -sL http://localhost:8080/.well-known/openid-configuration | jq '{issuer, authorization_endpoint, token_endpoint, userinfo_endpoint, jwks_uri}'
 $ curl -s http://localhost:8080/oidc/jwks | jq '.keys | length'
+$ curl -s http://localhost:8080/oidc/clients/my-web-app/rbac-mode
 @end
 
 Note that AngkorGate's `userinfo_endpoint` is `/oidc/me` (not `/oidc/userinfo`), and root `/.well-known/openid-configuration` redirects (`302`) to `/oidc/.well-known/openid-configuration` (so use `-L` with `curl`).
@@ -333,6 +339,9 @@ Use **`M2M Service` (`client_credentials`)** when a service needs short-lived RS
 
 ### How do I isolate which accounts can log into each application on one AngkorGate instance?
 Enable **Require User Assignment** on each client (`/apps/[code]` → **Settings** or **Users** tab), then assign only the accounts allowed in that app. AngkorGate blocks unassigned users at OIDC login, token-login, OAuth brokering callbacks, and silent SSO (`prompt=none`).
+
+### Should my app use App-Local Roles (`APP_LOCAL`) or Centralized Permissions (`CENTRALIZED`)?
+Leave **RBAC & Permission Strategy** on **`APP_LOCAL`** (default) when your backend maps app-scoped AngkorGate roles (like `CLINIC_ADMIN`, `DOCTOR`, or `SHORT_COURSE_STAFF`) to its own route rules; switch to **`CENTRALIZED`** when you want to toggle granular `app:resource:action` permissions in Console `/rbac` and have AngkorGate emit `rbac_mode: "CENTRALIZED"` + `permissions` automatically in OIDC tokens.
 
 ## Next Steps
 

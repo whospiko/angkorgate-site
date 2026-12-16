@@ -311,14 +311,14 @@ export const FEATURE_HIGHLIGHTS: FeatureItem[] = [
   },
   {
     id: "rbac",
-    badge: "Granular RBAC",
-    title: "Roles, Permissions & Per-User Overrides",
+    badge: "Dual-Mode RBAC",
+    title: "App-Local Roles or Centralized Permissions",
     description:
-      "Ships with 8 system roles and 19 resource:action permissions plus explicit GRANT and REVOKE user exceptions computed dynamically across API guards and Console UI.",
+      "Ships with 8 system roles, 17 platform permissions, GRANT/REVOKE overrides, plus per-app APP_LOCAL vs CENTRALIZED mode and app:resource:action catalogs toggleable by SUPER_ADMIN or DEVELOPER.",
     bullets: [
-      "SUPER_ADMIN, ADMIN, DEVELOPER, MANAGER, HR, ACCOUNTING, RECEPTIONIST, CUSTOMER",
-      "Configurable allowedDashboardRoles & sidebarGroupRoles",
-      "Server-side NestJS & Next.js route guards",
+      "Per-app RBAC mode selector in /apps/[code] & /oidc/clients/:code/rbac-mode",
+      "App-scoped app:resource:action catalog + 1-click App Preset Seed in /rbac",
+      "resolveRbacMode() + wildcard hasPermission() in @angkorgate/sdk",
     ],
     accent: "violet",
   },
@@ -429,16 +429,16 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
   {
     id: "rbac",
     label: "RBAC Matrix",
-    title: "Roles, 17 Resource Permissions & User Overrides",
+    title: "Roles, App-Scoped Permissions & Overrides",
     route: "/rbac",
     image: "/images/console-rbac.png",
-    alt: "AngkorGate Roles and Permissions RBAC view showing 8 default system roles and 17 resource:action permissions",
+    alt: "AngkorGate Roles and Permissions RBAC view showing 8 default system roles, app-scoped permissions, and user overrides",
     summary:
-      "Manage system and custom roles, toggle granular resource:action permissions, and apply per-user GRANT or REVOKE overrides without duplicating roles.",
+      "Manage system and custom roles, filter or bulk-seed app:resource:action permissions per application, and apply per-user GRANT or REVOKE overrides without role sprawl.",
     highlights: [
-      "8 seeded roles from SUPER_ADMIN to CUSTOMER",
+      "8 seeded roles + per-app Centralized vs App-Local RBAC modes",
+      "App Scope filters, delete & 1-click App Preset Seed templates",
       "Effective formula: (Role Perms + Grants) - Revocations",
-      "Embedded directly in OIDC roles & permissions scopes",
     ],
   },
   {
@@ -564,7 +564,7 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
     image: "/images/architecture-topology.svg",
     alt: "AngkorGate system topology diagram connecting SDKs and Edge Proxy to Next.js Console, NestJS Core, SQLite/PostgreSQL, and Redis",
     summary:
-      "Zero-config SQLite + in-memory cache out of the box, scaling cleanly to PostgreSQL 16 (39 migrations), Redis 7, and single-origin Nginx + Cloudflare termination.",
+      "Zero-config SQLite + in-memory cache out of the box, scaling cleanly to PostgreSQL 16 (40 migrations), Redis 7, and single-origin Nginx + Cloudflare termination.",
     highlights: [
       "Core NestJS 12 engine on :8080, Console Next.js 16 on :4000",
       "Automatic in-memory LRU fallback when Redis is off",
@@ -632,7 +632,7 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
   },
   {
     capability: "Security & DevSecOps Gates",
-    angkorgate: "5-Tool Pipeline (Gitleaks, Semgrep, Trivy + SBOM, DAST, Cosign) + 494 Tests",
+    angkorgate: "5-Tool Pipeline (Gitleaks, Semgrep, Trivy + SBOM, DAST, Cosign) + 569 Tests",
     keycloak: "Security advisories + external scanners",
     saas: "Managed vendor compliance",
     diy: "Manual ad-hoc audits",
@@ -653,9 +653,9 @@ export const SECURITY_METRICS: SecurityMetricItem[] = [
     detail: "Enforced by Gitleaks (.gitleaks.toml) & Trivy FS/Image strict mode",
   },
   {
-    value: "494",
+    value: "569",
     label: "Automated Tests Across 82 Suites",
-    detail: "304 Core Jest + 130 Console tests + 60 across 5 @angkorgate/* SDKs",
+    detail: "362 Core Jest + 145 Console tests + 62 across 5 @angkorgate/* SDKs",
   },
   {
     value: "5 Tools",
@@ -729,21 +729,21 @@ export const SECURITY_PIPELINE_GATES: SecurityPipelineGateItem[] = [
 export const VERIFICATION_SUITES: VerificationSuiteItem[] = [
   {
     target: "angkorgate-core (NestJS 12)",
-    suites: "39 Suites Passed",
-    tests: "304 Unit Tests",
-    scope: "Auth, OIDC Discovery/JWKS, Passkeys, Passwordless, Step-Up, RBAC, API Keys, Setup Mode, Dual-Bot Telegram, plus oxlint & SQLite E2E smoke",
+    suites: "41 Suites Passed",
+    tests: "362 Unit Tests",
+    scope: "Auth, OIDC Discovery/JWKS, Dual-Mode RBAC, Passkeys, Passwordless, Step-Up, API Keys, App Access Assignment, plus oxlint & 152-check SQLite E2E smoke",
   },
   {
     target: "angkorgate-console (Next.js 16)",
-    suites: "37 Suites Passed",
-    tests: "130 Tests",
-    scope: "Runtime config helpers, 5 Login Templates & Customizer Zod schemas, Entra navigation guards, User security tabs, and tsc --noEmit",
+    suites: "35 Suites Passed",
+    tests: "145 Tests",
+    scope: "Runtime config helpers, App/RBAC Zod schemas, 5 Login Templates & Customizer, Entra navigation guards, User security tabs, and tsc --noEmit",
   },
   {
     target: "@angkorgate/* SDKs (5 Packages)",
     suites: "6 Suites Passed",
-    tests: "60 Tests",
-    scope: "Local RS256/PS256/ES256 JWKS verification, PKCE S256 & open-redirect sanitization, alg=none rejection, M2M token cache, RBAC & HMAC webhooks",
+    tests: "62 Tests",
+    scope: "Local RS256/PS256/ES256 JWKS verification, resolveRbacMode & wildcard permissions, PKCE S256 & open-redirect sanitization, M2M token cache & HMAC webhooks",
   },
 ];
 
@@ -964,7 +964,7 @@ export const SDK_TABS: SdkTabItem[] = [
       "PKCE helpers, RBAC checks & HMAC webhook verification",
     ],
     filename: "auth-client.ts",
-    code: `import { AngkorGateClient, hasPermission } from "@angkorgate/sdk";
+    code: `import { AngkorGateClient, hasPermission, hasRole, resolveRbacMode } from "@angkorgate/sdk";
 
 export const angkorgate = new AngkorGateClient({
   baseUrl: process.env.ANGKORGATE_URL ?? "http://localhost:8080",
@@ -976,8 +976,12 @@ export const angkorgate = new AngkorGateClient({
 
 // 1. Verify incoming Bearer JWTs, opaque tokens, or x-api-key headers
 const user = await angkorgate.verifyToken(bearerOrApiKey);
-if (!hasPermission(user, "user:read")) {
-  throw new Error("Missing user:read permission");
+const isAuthorized =
+  resolveRbacMode(user) === "CENTRALIZED"
+    ? hasPermission(user, "clinic:patients:read")
+    : hasRole(user, "DOCTOR");
+if (!isAuthorized) {
+  throw new Error("Insufficient permissions");
 }
 
 // 2. Query Users Open API with x-api-key & sparse ?fields projection
@@ -1225,12 +1229,16 @@ export const ANGKORGATE_FAQS: FaqItem[] = [
     a: "Open your client in Console (/apps/[code]) and turn on Require User Assignment (requireAppAssignment: true), then assign only authorized users in the Users tab (or via /users/[id]?tab=apps, User create/invite appCodes, or SDK client.apps.assignUser / setUserApps). Unassigned accounts are blocked at OIDC login, token-login, OAuth interaction callbacks, and prompt=none silent SSO with 403 APP_ACCESS_DENIED / access_denied.",
   },
   {
+    q: "Can applications choose between App-Local roles and Centralized AngkorGate permissions?",
+    a: "Yes. Starting in v0.6.1, SUPER_ADMIN and DEVELOPER users can select App-Local Roles (APP_LOCAL) or Centralized Permissions (CENTRALIZED) per client in /apps/[code] → Settings. In CENTRALIZED mode, admins define or bulk-seed app:resource:action permissions in /rbac, and AngkorGate automatically emits rbac_mode: \"CENTRALIZED\" plus user permissions in ID tokens, JWT access tokens, and /oidc/me (readable via resolveRbacMode(user) and wildcard hasPermission(user, ...) in @angkorgate/sdk).",
+  },
+  {
     q: "When should I choose SPA / React vs Confidential Web vs M2M Service presets?",
     a: "Choose SPA / React (Confidential Client: OFF, Authorization Code: ON, Enforce PKCE S256: ON) for browser SPAs and client-side <AngkorGateProvider> that cannot protect a client_secret (uses token_endpoint_auth_method: none and /oidc/me for UserInfo); Confidential Web (Confidential Client: ON, Authorization Code: ON, Enforce PKCE S256: ON) for SSR/BFF servers exchanging codes via HTTP Basic auth with client_secret and reading /oidc/me; and M2M Service (Confidential Client: ON, Authorization Code: OFF, Service Accounts M2M: ON, Enforce PKCE S256: OFF) for backend workers calling POST /oidc/token with grant_type=client_credentials. For direct email/password auth against Core, use POST /auth/login rather than OIDC grant_type=password.",
   },
   {
     q: "What automated security testing and DevSecOps checks does AngkorGate run?",
-    a: "Every AngkorGate Jenkins release pipeline executes a 5-tool open-source DevSecOps stack inside isolated Docker containers alongside 494 automated tests across 82 suites (304 Core Jest unit tests, 130 Console tests, 60 tests across all 5 @angkorgate/* SDKs, plus SQLite & live container smoke verification): Gitleaks secret scanning, Semgrep SAST (OWASP Top 10, TypeScript, Node.js, React), Trivy FS/Config dependency & Dockerfile auditing, Trivy Image CVE scanning + CycloneDX SBOM generation (sbom-angkorgate.cdx.json), live Nuclei / OWASP ZAP DAST probing against the booted container, and optional Cosign image digest signing.",
+    a: "Every AngkorGate Jenkins release pipeline executes a 5-tool open-source DevSecOps stack inside isolated Docker containers alongside 569 automated tests across 82 suites (362 Core Jest unit tests, 145 Console tests, 62 tests across all 5 @angkorgate/* SDKs, plus 152-check SQLite & live container smoke verification): Gitleaks secret scanning, Semgrep SAST (OWASP Top 10, TypeScript, Node.js, React), Trivy FS/Config dependency & Dockerfile auditing, Trivy Image CVE scanning + CycloneDX SBOM generation (sbom-angkorgate.cdx.json), live Nuclei / OWASP ZAP DAST probing against the booted container, and optional Cosign image digest signing.",
   },
   {
     q: "What is the difference between M2M client_credentials and Scoped API Keys (ag_live_)?",

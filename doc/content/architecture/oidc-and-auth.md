@@ -58,10 +58,15 @@ Core -> App: "6. 200 OK (JWT tokens)"
 | `profile` | `name`, `preferred_username`, `given_name`, `family_name` | User profile attributes |
 | `email` | `email`, `email_verified` | Primary email address and verification flag |
 | `phone` | `phone`, `phone_verified` | Phone number and verification flag |
-| `roles` | `roles`, `https://angkorgate.com/roles` | Assigned RBAC role codes |
-| `permissions` | `permissions`, `https://angkorgate.com/permissions` | Net effective RBAC permission strings |
+| `roles` | `roles`, `https://angkorgate.com/roles`, `rbac_mode` | Assigned RBAC role codes + active client `rbac_mode` (`APP_LOCAL` \| `CENTRALIZED`) |
+| `permissions` | `permissions`, `https://angkorgate.com/permissions`, `rbac_mode` | Net effective RBAC permission strings (auto-included when `rbacMode === 'CENTRALIZED'`) |
 | `hr:employee` | `employee`, `https://angkorgate.com/employee` | Linked HR employee summary |
 | `offline_access` | *(mints `refresh_token`)* | Long-lived background session renewal |
+
+### Client `rbac_mode` Claim Delivery (`APP_LOCAL` vs `CENTRALIZED`)
+`OidcService` checks each client's configured `rbacMode` (`GET /oidc/clients/:code/rbac-mode`) during ID Token generation, JWT Access Token customization, and `/oidc/me` UserInfo resolution:
+- When **`APP_LOCAL`** (default): emits `rbac_mode: "APP_LOCAL"` alongside requested `roles` / `permissions`.
+- When **`CENTRALIZED`**: automatically attaches `permissions` scope on client save, emits `rbac_mode: "CENTRALIZED"`, and injects `permissions` + `https://angkorgate.com/permissions` into tokens and `/oidc/me` even if the client only requested `openid profile email roles`.
 
 ### Google-Aligned Default Token TTLs
 AngkorGate defaults to Google-aligned token lifetimes—live-configurable in **Settings → Environment** (`/settings/environment`):

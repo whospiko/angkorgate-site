@@ -1,8 +1,8 @@
 {
-  "version": "0.6.0",
-  "sdkVersion": "0.6.0",
-  "dockerTag": "0.6.0",
-  "tag": "v0.6.0",
-  "releaseUrl": "https://github.com/whospiko/angkorgate/releases/tag/v0.6.0",
+  "version": "0.6.1",
+  "sdkVersion": "0.6.1",
+  "dockerTag": "0.6.1",
+  "tag": "v0.6.1",
+  "releaseUrl": "https://github.com/whospiko/angkorgate/releases/tag/v0.6.1",
   "updatedAt": "2026-12-16"
 }

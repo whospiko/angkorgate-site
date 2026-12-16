@@ -6,7 +6,7 @@ order: 1
 
 AngkorGate ships five official TypeScript/JavaScript packages under `packages/`, built with `tsup` as dual ESM + CJS bundles with complete `.d.ts` declarations.
 
-**Current SDK Release:** `v0.6.0`
+**Current SDK Release:** `v0.6.1`
 
 @note{type="tip" title="Register your client before wiring an SDK"}
 Follow [Connect Your App](/guides/connect-your-app/) to create an `SPA / React`, `Confidential Web`, or `M2M Service` client in Console `/apps` and configure Redirect URIs, Web Origins, and Scopes first.
@@ -16,11 +16,11 @@ Follow [Connect Your App](/guides/connect-your-app/) to create an `SPA / React`,
 
 | Package | Version | Target Environment | Key Capabilities |
 | --- | --- | --- | --- |
-| `@angkorgate/sdk` | `0.6.0` | Any JS/TS runtime (Node, Bun, Deno, Edge, Browsers) | **Zero runtime dependencies**. `AngkorGateClient`, local JWKS verification, OIDC PKCE helpers, RBAC helpers, `verifyWebhookSignature` |
-| `@angkorgate/react` | `0.6.0` | React 18 / 19 SPAs | `<AngkorGateProvider>`, `<Protect>`, `<UserButton>`, `<UserProfile>`, `<OidcCallback>`, `useAuth()`, `useAuthFetch()` |
-| `@angkorgate/nextjs` | `0.6.0` | Next.js 14+ App Router | `angkorgateMiddleware()`, `auth()`, `currentUser()`, `requireAuth()`, `withAngkorGateAuth()`, `verifyAngkorGateRequest()`, plus all React exports |
-| `@angkorgate/express` | `0.6.0` | Express 4.18+ / 5.x APIs | `createAngkorGateExpress()`, `angkorgateAuth()`, `requireRole()`, `requirePermission()`, `angkorgateWebhook()` |
-| `@angkorgate/nestjs` | `0.6.0` | NestJS 10+ Services | `AngkorGateModule.forRoot()` / `forRootAsync()`, `AngkorGateService`, Guards & Decorators (`@Public()`, `@Roles()`, `@RequirePermissions()`, `@AngkorGateWebhook()`) |
+| `@angkorgate/sdk` | `0.6.1` | Any JS/TS runtime (Node, Bun, Deno, Edge, Browsers) | **Zero runtime dependencies**. `AngkorGateClient`, local JWKS verification, OIDC PKCE helpers, RBAC helpers, `verifyWebhookSignature` |
+| `@angkorgate/react` | `0.6.1` | React 18 / 19 SPAs | `<AngkorGateProvider>`, `<Protect>`, `<UserButton>`, `<UserProfile>`, `<OidcCallback>`, `useAuth()`, `useAuthFetch()` |
+| `@angkorgate/nextjs` | `0.6.1` | Next.js 14+ App Router | `angkorgateMiddleware()`, `auth()`, `currentUser()`, `requireAuth()`, `withAngkorGateAuth()`, `verifyAngkorGateRequest()`, plus all React exports |
+| `@angkorgate/express` | `0.6.1` | Express 4.18+ / 5.x APIs | `createAngkorGateExpress()`, `angkorgateAuth()`, `requireRole()`, `requirePermission()`, `angkorgateWebhook()` |
+| `@angkorgate/nestjs` | `0.6.1` | NestJS 10+ Services | `AngkorGateModule.forRoot()` / `forRootAsync()`, `AngkorGateService`, Guards & Decorators (`@Public()`, `@Roles()`, `@RequirePermissions()`, `@AngkorGateWebhook()`) |
 
 @note{type="tip" title="Building all packages in the monorepo"}
 From the `angkorgate/` root directory, run `npm run build:packages` to compile all five packages to `dist/`, and `npm run test:packages` to run their test suites.
@@ -290,11 +290,40 @@ export const GET = withAngkorGateAuth<{ id: string }>(
 
 - `client.auth` — Login, MFA, Passkeys, Magic Link / OTP, Step-Up, Sessions, OAuth linking
 - `client.oidc` — `/oidc/sso-session`, `/oidc/interaction/:uid*`, `/admin/oidc/settings`
-- `client.apps` & `client.scopes` — OIDC client apps (`requireAppAssignment`), per-app user assignments (`listUsers`, `setUsers`, `assignUser`, `removeUser`), dual-secret rotation, scopes
-- `client.users` & `client.rbac` — Users Open API (`listUsers`, `getUser`, `createUser`/`inviteUser` with optional `appCodes`, `listApps`/`setApps`, `updateUser`, `deleteUser`, `?fields=` projection, sessions; plus `client.listUserApps`/`setUserApps` and `AngkorGateService.listUserApps`/`setUserApps` in `@angkorgate/nestjs`) and RBAC roles, permissions, `GRANT`/`REVOKE` overrides
+- `client.apps` & `client.scopes` — OIDC client apps (`requireAppAssignment`, `rbacMode`), per-app user assignments (`listUsers`, `setUsers`, `assignUser`, `removeUser`), dual-secret rotation, scopes, plus `client.getClientRbacMode(appCode?)`
+- `client.users` & `client.rbac` — Users Open API (`listUsers`, `getUser`, `createUser`/`inviteUser` with optional `appCodes`, `listApps`/`setApps`, `updateUser`, `deleteUser`, `?fields=` projection, sessions; plus `client.listUserApps`/`setUserApps` and `AngkorGateService.listUserApps`/`setUserApps` in `@angkorgate/nestjs`) and app-scoped RBAC roles, `app:resource:action` permissions (`listPermissions(token, appCode?)`, `createPermissionsBulk()`, `deletePermission()`), and `GRANT`/`REVOKE` overrides
+- `resolveRbacMode(user, fallback?)`, `hasRole()`, `hasPermission()` (supports `*` and `prefix:*` wildcards) — exported from `@angkorgate/sdk` (and re-exported by `@angkorgate/nestjs` / `@angkorgate/express`)
 - `client.apiKeys` & `client.webhooks` — Scoped API keys (`employees`, `users`), webhook deliveries & retries
 - `client.audit` & `client.system` — Audit logs, health, branding, runtime config, cache purge
 - `client.employees` — HR & Workforce directory, schedules, attendance, and leave management (when enabled)
+
+## Dual-Mode RBAC Pattern (`APP_LOCAL` vs `CENTRALIZED`)
+
+If your app wants to switch seamlessly between **Option A — App-Local Roles** (`APP_LOCAL`) and **Option B — Centralized AngkorGate Permissions** (`CENTRALIZED`) controlled per client in Console `/apps/[code]`, inspect `resolveRbacMode(user)`:
+
+```ts {title="src/common/app-rbac.helper.ts"}
+import { ForbiddenException } from "@nestjs/common";
+import { hasAnyRole, hasPermission, resolveRbacMode, type AngkorGateUser } from "@angkorgate/sdk";
+
+export function assertAuthorized(
+  user: AngkorGateUser | undefined,
+  opts: { roles: string[]; permission: string },
+) {
+  if (!user) throw new ForbiddenException("Unauthenticated");
+
+  if (resolveRbacMode(user) === "CENTRALIZED") {
+    if (hasAnyRole(user, ["SUPER_ADMIN"]) || hasPermission(user, opts.permission)) {
+      return true;
+    }
+    throw new ForbiddenException(`Requires centralized permission: ${opts.permission}`);
+  }
+
+  if (hasAnyRole(user, opts.roles)) {
+    return true;
+  }
+  throw new ForbiddenException(`Requires one of roles: ${opts.roles.join(", ")}`);
+}
+```
 
 ## Frequently Asked Questions
 

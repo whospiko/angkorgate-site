@@ -334,7 +334,7 @@ export function ArchitectureDeploymentSection() {
               </p>
               <p>
                 <code className="font-mono text-foreground">start</code> executes
-                39 TypeORM migrations and activates <code className="font-mono text-foreground">/setup</code>{" "}
+                40 TypeORM migrations and activates <code className="font-mono text-foreground">/setup</code>{" "}
                 for Database/Redis testing and Root Admin onboarding (<code className="font-mono">CREATE_DEV_ADMIN=false</code>).
               </p>
             </CardContent>

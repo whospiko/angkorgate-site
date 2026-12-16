@@ -18,7 +18,7 @@ $ docker run --rm --pull always -p 127.0.0.1:8080:8080 ghcr.io/whospiko/angkorga
 # docker build -t angkorgate:latest .
 @end
 
-> Pin to the current release tag for reproducible deployments: `ghcr.io/whospiko/angkorgate:0.6.0` (or keep `--pull always` / Docker Compose `pull_policy: always` with `:latest` so stale local caches never run old builds).
+> Pin to the current release tag for reproducible deployments: `ghcr.io/whospiko/angkorgate:0.6.1` (or keep `--pull always` / Docker Compose `pull_policy: always` with `:latest` so stale local caches never run old builds).
 
 ### Persisting `/data` & Customizing Bootstrap Admin
 
@@ -144,7 +144,7 @@ Open `https://auth.yourdomain.com/setup` (or `http://127.0.0.1:8080/setup` for l
 1. **Database Settings**: Select **PostgreSQL** or **SQLite** (`/data/angkorgate.sqlite`) and click **Test Database Connection**.
 2. **Cache Settings**: Select **In-Memory** or **Redis** and click **Test Redis Connection**.
 3. **General & Application Settings**: Set your **Application Name**, **Server Base URL** (`https://auth.yourdomain.com`), and optional branding. Setting an `https://` Server Base URL automatically enables `COOKIE_SECURE=true` via `AG_COOKIE_SECURE_AUTO` (unless `COOKIE_SECURE` was explicitly set).
-4. **Administrator Account**: Create the permanent root `ADMIN` user. Core runs the 39 TypeORM migrations (for PostgreSQL), writes `/data/config.json` (`0600` with AES-256-GCM `passwordEncrypted`), swaps live into full `AppModule` without restarting the container, and locks `/setup` (`403 Forbidden`).
+4. **Administrator Account**: Create the permanent root `ADMIN` user. Core runs the 40 TypeORM migrations (for PostgreSQL), writes `/data/config.json` (`0600` with AES-256-GCM `passwordEncrypted`), swaps live into full `AppModule` without restarting the container, and locks `/setup` (`403 Forbidden`).
 
 @image{src="/images/console-setup.png" alt="AngkorGate /setup wizard showing Database Settings, Redis Cache Settings, and Test Connection checks" expand}
 

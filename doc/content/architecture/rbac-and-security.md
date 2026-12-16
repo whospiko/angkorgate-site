@@ -42,6 +42,26 @@ Effective Permissions = (Role Permissions ∪ User GRANTs) − User REVOKEs
 - **`allowedDashboardRoles`**: Stored in `system_config` and configurable under **Settings → Content Management** (`/settings/content`). Users without an allowed role are routed cleanly to `/account`.
 - **`sidebarGroupRoles`**: Controls which Console sidebar groups and Portal Hub cards render for each role (`filterNavGroups` in `angkorgate-console/lib/sidebar-visibility.ts`), paired with server-side route guards.
 
+### Dual-Mode Per-App RBAC (`APP_LOCAL` vs `CENTRALIZED`)
+
+Starting in **`v0.6.1`**, `SUPER_ADMIN`, `ADMIN`, and `DEVELOPER` users can choose how each registered client application (`/apps/[code]` → **Settings → RBAC & Permission Strategy**) resolves authorization:
+
+| Mode | Strategy | What AngkorGate Delivers in OIDC Tokens | Best For |
+| --- | --- | --- | --- |
+| **`APP_LOCAL`** *(Default — Option A)* | Application-local role mapping | Emits `roles` (e.g., `CLINIC_ADMIN`, `DOCTOR`, `SHORT_COURSE_STAFF`) and `rbac_mode: "APP_LOCAL"` | Multi-role domain apps that map AngkorGate roles to local module/route rules inside code |
+| **`CENTRALIZED`** *(Option B)* | Centralized AngkorGate permissions | Automatically attaches the `permissions` scope, emits `rbac_mode: "CENTRALIZED"`, and injects `permissions` (`app:resource:action`) even if only `roles` scope was requested | Apps where admins want to check/uncheck feature permissions centrally in AngkorGate `/rbac` |
+
+### App-Scoped Permissions (`app:resource:action`) & App Preset Seed
+To avoid collisions across multiple apps connected to the same AngkorGate instance (for example, Clinic vs ShortCourse both needing `settings:manage` or `reports:read`), permissions support an optional `appCode` and 3-segment `app:resource:action` codes:
+
+- **Permission Formats**: Both platform-level `resource:action` (e.g. `user:read`) and app-scoped `app:resource:action` (e.g. `clinic:patients:read`, `sc:courses:manage`) are accepted by `CreatePermissionDto`, `CreatePermissionSchema`, and `/rbac`.
+- **Console Filter & 1-Click Presets**: In `/rbac` → **Permissions**, filter by **App Scope** (`All`, `Platform Global`, or individual `appCode`), delete obsolete app permissions, or open **Create Permission → App Preset Seed** to bulk-seed recommended permissions (Clinic `clinic:*` / ShortCourse `sc:*`).
+- **REST & SDK Endpoints**:
+  - `GET /rbac/permissions?appCode=<appCode>` (`_global` for platform permissions)
+  - `POST /rbac/permissions/bulk` (idempotent batch seeding)
+  - `DELETE /rbac/permissions/:code`
+  - `GET /oidc/clients/:code/rbac-mode` (public metadata endpoint for downstream apps)
+
 ## Client Applications, User Access & Dual-Secret Rotation
 
 Managed at **Console → Client Applications** (`/apps` and `/apps/[code]`) and `/admin/apps/*`:
@@ -86,4 +106,4 @@ Managed at **Console → Webhooks** (`/webhooks`):
 - **Rate Limiting**: Global `AppThrottlerGuard` (default 60 requests/minute/IP).
 - **Audit Trail**: `AuditInterceptor` and `@Audit` metadata record administrative mutations (client registration, secret rotation, role updates, user lock/unlock, Step-Up reveals) in `audit_logs`, searchable at `/audit`.
 
-@linkcard{title="Security Testing & DevSecOps Verification" href="/architecture/security-and-testing/" description="Inspect AngkorGate's 5-tool DevSecOps pipeline (Gitleaks, Semgrep, Trivy + SBOM, Nuclei/ZAP, Cosign) and 494 automated tests."}
+@linkcard{title="Security Testing & DevSecOps Verification" href="/architecture/security-and-testing/" description="Inspect AngkorGate's 5-tool DevSecOps pipeline (Gitleaks, Semgrep, Trivy + SBOM, Nuclei/ZAP, Cosign) and 569 automated tests."}
