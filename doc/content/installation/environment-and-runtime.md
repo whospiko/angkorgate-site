@@ -58,7 +58,16 @@ AngkorGate splits configuration cleanly into **boot-time `.env` variables** (dat
 When AngkorGate runs in production (`start`) without pre-injected `.env` secrets or database variables, `src/bootstrap/runtime-env.ts` persists state inside `AG_DATA_DIR` (defaults to `/data` inside Docker):
 
 - **`/data/.angkorgate-secrets.env` (`0600`)**: Auto-generated 64-character hex `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `MFA_ENCRYPTION_KEY`. Loaded before `AppModule` initializes; explicit environment variables always override values from this file.
-- **`/data/config.json` (`0600`)**: Written atomically by the `/setup` wizard (`version: 1`, `serverUrl`, `database`, `cache`). Database and Redis passwords are encrypted at rest with **AES-256-GCM** (`passwordEncrypted`) using `MFA_ENCRYPTION_KEY`. Explicit `DB_HOST` / `DB_SQLITE_DATABASE` or `REDIS_HOST` environment variables take precedence on restart.
+- **`/data/config.json` (`0600`)**: Written atomically by the `/setup` wizard (`version: 1`, `serverUrl`, `database`, `cache`, and optional `kubernetesSecret`). Database and Redis passwords (and optional custom K8s API tokens) are encrypted at rest with **AES-256-GCM** using `MFA_ENCRYPTION_KEY`. Explicit `DB_HOST` / `DB_SQLITE_DATABASE` or `REDIS_HOST` environment variables take precedence on restart.
+
+### Linking a Kubernetes Secret (`/setup` & `/settings/environment`)
+
+Instead of hardcoding `DB_*`, `REDIS_*`, or `JWT_*` inside `config.json` or YAML env blocks, both **0. Kubernetes Secret Link** on `/setup` and **Settings → Environment → System** (`/settings/environment`) let administrators link any Kubernetes `Secret` (for example `angkorgate-uat-secrets`):
+
+- **Kubernetes API (`k8s_api`)**: Reads `/api/v1/namespaces/<ns>/secrets/<name>` via Pod ServiceAccount (`Role` granting `verbs: ["get"]` on `secrets` with `resourceNames`). Only link metadata (never Secret values) is stored in `/data/config.json`, and `main.ts` re-hydrates values live on every startup.
+- **Mounted Volume (`mounted_dir`)**: Reads files mounted under `/etc/secrets` (kubelet `..data` symlinks skipped automatically) — zero Kubernetes API RBAC needed.
+- **Pod `envFrom` (`pod_env`)**: Inspects keys already injected via `envFrom[].secretRef`.
+- **Live Sync (`POST /system/kubernetes-secret/sync`)**: Click **Sync Now** in **Settings → Environment → System** after rotating keys with `kubectl` to pull new values immediately without restarting Pods. (Endpoints: `GET /system/kubernetes-secret`, `POST /system/kubernetes-secret/test`, `PUT /system/kubernetes-secret`, `POST /system/kubernetes-secret/sync`.)
 
 ## 43 Live Runtime Config Keys (`/settings/environment`)
 

@@ -63,7 +63,10 @@ const PROD_STEPS = [
       <>
         3. Open <code className="font-mono text-foreground">/setup</code> in your browser to pick{" "}
         <strong className="text-foreground">PostgreSQL/SQLite</strong> &amp;{" "}
-        <strong className="text-foreground">Redis/In-Memory</strong> (with live Test Connection), set Server URL, and create your Root Admin (locks <code className="font-mono text-foreground">/setup</code> with <code className="font-mono text-foreground">403</code>).
+        <strong className="text-foreground">Redis/In-Memory</strong> (optionally linking a{" "}
+        <strong className="text-foreground">Kubernetes Secret</strong> via K8s API RBAC,{" "}
+        <code className="font-mono text-foreground">/etc/secrets</code> volume, or{" "}
+        <code className="font-mono text-foreground">envFrom</code>), set Server URL, and create your Root Admin (locks <code className="font-mono text-foreground">/setup</code> with <code className="font-mono text-foreground">403</code>).
       </>
     ),
   },

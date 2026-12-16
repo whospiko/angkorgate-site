@@ -73,6 +73,10 @@ $ openssl rand -hex 32   # Repeat for JWT_ACCESS_SECRET, JWT_REFRESH_SECRET, MFA
 
 ### Create the Secret (angkorgate-secrets.yaml)
 
+@note{type="tip" title="Link Kubernetes Secrets from /setup without envFrom"}
+If you deploy single-replica `/data` PVC setups via `/setup`, you can keep `Deployment` YAML free of `envFrom` and instead link `angkorgate-secrets` inside **0. Kubernetes Secret Link** on `/setup` (via Pod ServiceAccount RBAC `get`, `/etc/secrets` volumeMount, or `envFrom`), then click **Sync Now** inside **Settings → Environment → System** whenever keys rotate.
+@end
+
 ```yaml {title="angkorgate-secrets.yaml"}
 apiVersion: v1
 kind: Secret

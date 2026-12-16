@@ -163,6 +163,8 @@ docker run -d --name angkorgate-redis --network angkorgate-net \\
 export const DOCKER_PROD_K8S_SNIPPET = `# Option A: Single-Node K3s Zero-Env /setup (replicas: 1 + /data PVC)
 #   - NO DB_*, REDIS_*, JWT_*, OIDC_PRIVATE_KEY, or Migration Job needed!
 #   - Configure PostgreSQL/SQLite & Redis visually at https://auth.yourdomain.com/setup
+#   - Optional: enable "Kubernetes Secret Link" in /setup (or Settings -> Environment -> System)
+#     to pull credentials live from e.g. angkorgate-uat-secrets (K8s API RBAC, /etc/secrets mount, or envFrom)
 #   - Only set proxy/URL envs: AG_PUBLIC_URL, OIDC_ISSUER, TRUST_PROXY=3, COOKIE_SECURE=true
 #
 # Option B: Kubernetes Multi-Replica Pod Env (replicas >= 2, stateless)
@@ -374,9 +376,9 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
     image: "/images/console-setup.png",
     alt: "AngkorGate /setup wizard showing Database Settings (PostgreSQL/SQLite) and Cache Settings (Redis/In-Memory) with live Test Connection verification",
     summary:
-      "Boot production `start` with zero environment variables and configure PostgreSQL or SQLite, Redis or In-Memory cache, Server URL, and your Root Admin in one guided form.",
+      "Boot production `start` with zero environment variables and configure PostgreSQL or SQLite, Redis or In-Memory cache, optional Kubernetes Secret links (K8s API RBAC, /etc/secrets volume, or envFrom), Server URL, and your Root Admin in one guided form.",
     highlights: [
-      "Live Test Connection checks with latency & version badges",
+      "Live Test Connection checks & Kubernetes Secret linking (/setup & Settings)",
       "Persists AES-256-GCM config to /data/config.json (0600)",
       "Zero-downtime live swap & automatic 403 lock post-setup",
     ],

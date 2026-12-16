@@ -412,6 +412,35 @@ spec:
       targetPort: 8080
 ```
 
+In `/setup`, enable **0. Kubernetes Secret Link (Optional)** to pull `DB_PASSWORD`, `REDIS_PASSWORD`, or `JWT_*` directly from a Kubernetes `Secret` (e.g. `angkorgate-uat-secrets`) via **Kubernetes API** (least-privilege `Role` `get` on `resourceNames`), **Mounted Volume** (`/etc/secrets`), or **Pod `envFrom`** — and click **Sync Now** anytime inside **Settings → Environment → System** after rotating keys with `kubectl`:
+
+```yaml {title="angkorgate-uat-secrets-rbac.yaml"}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: angkorgate-uat-secrets-reader
+  namespace: angkorgate-uat
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["angkorgate-uat-secrets"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: angkorgate-uat-secrets-reader-binding
+  namespace: angkorgate-uat
+subjects:
+  - kind: ServiceAccount
+    name: default
+    namespace: angkorgate-uat
+roleRef:
+  kind: Role
+  name: angkorgate-uat-secrets-reader
+  apiGroup: rbac.authorization.k8s.io
+```
+
 [Option B: Multi-Replica Stateless HA (replicas >= 2, Declarative Env)]
 For multi-replica clusters (`replicas >= 2`) without a shared `ReadWriteMany` (`RWX`) `/data` volume, supply database/Redis credentials, `OIDC_PRIVATE_KEY`, and run a dedicated pre-deploy migration `Job` so every pod shares identical state:
 
