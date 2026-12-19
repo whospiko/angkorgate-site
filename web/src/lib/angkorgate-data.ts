@@ -566,7 +566,7 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
     image: "/images/architecture-topology.svg",
     alt: "AngkorGate system topology diagram connecting SDKs and Edge Proxy to Next.js Console, NestJS Core, SQLite/PostgreSQL, and Redis",
     summary:
-      "Zero-config SQLite + in-memory cache out of the box, scaling cleanly to PostgreSQL 16 (43 migrations), Redis 7, and single-origin Nginx + Cloudflare termination.",
+      "Zero-config SQLite + in-memory cache out of the box, scaling cleanly to PostgreSQL 16 (45 migrations), Redis 7, and single-origin Nginx + Cloudflare termination.",
     highlights: [
       "Core NestJS 12 engine on :8080, Console Next.js 16 on :4000",
       "Automatic in-memory LRU fallback when Redis is off",
@@ -634,7 +634,7 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
   },
   {
     capability: "Security & DevSecOps Gates",
-    angkorgate: "5-Tool Pipeline (Gitleaks, Semgrep, Trivy + SBOM, DAST, Cosign) + 582 Tests",
+    angkorgate: "5-Tool Pipeline (Gitleaks, Semgrep, Trivy + SBOM, DAST, Cosign) + 607 Tests",
     keycloak: "Security advisories + external scanners",
     saas: "Managed vendor compliance",
     diy: "Manual ad-hoc audits",
@@ -655,9 +655,9 @@ export const SECURITY_METRICS: SecurityMetricItem[] = [
     detail: "Enforced by Gitleaks (.gitleaks.toml) & Trivy FS/Image strict mode",
   },
   {
-    value: "582",
-    label: "Automated Tests Across 84 Suites",
-    detail: "367 Core Jest + 153 Console tests + 62 across 5 @angkorgate/* SDKs",
+    value: "607",
+    label: "Automated Tests Across 88 Suites",
+    detail: "389 Core Jest + 156 Console tests + 62 across 5 @angkorgate/* SDKs",
   },
   {
     value: "5 Tools",
@@ -730,16 +730,16 @@ export const SECURITY_PIPELINE_GATES: SecurityPipelineGateItem[] = [
 
 export const VERIFICATION_SUITES: VerificationSuiteItem[] = [
   {
-    target: "angkorgate-core (NestJS 12)",
-    suites: "41 Suites Passed",
-    tests: "367 Unit Tests",
-    scope: "Auth, OIDC Discovery/JWKS, Dual-Mode & App-Scoped RBAC + JSON Export/Import, Passkeys, Passwordless, Step-Up, API Keys, App Access Assignment, plus oxlint & 152-check SQLite E2E smoke",
+    target: "apps/core (NestJS 12)",
+    suites: "44 Suites Passed",
+    tests: "389 Unit Tests",
+    scope: "Auth, App-Scoped Self-Registration & Verification, Cute SVG Default Avatars, OIDC Discovery/JWKS, Dual-Mode & App-Scoped RBAC + JSON Export/Import, Passkeys, Passwordless, Step-Up, API Keys, App Access Assignment, plus oxlint & 152-check SQLite E2E smoke",
   },
   {
-    target: "angkorgate-console (Next.js 16)",
-    suites: "37 Suites Passed",
-    tests: "153 Tests",
-    scope: "Runtime config helpers, App/RBAC Zod schemas, RBAC JSON import/export helpers, Users Directory app filtering, 5 Login Templates & Customizer, Entra navigation guards, and tsc --noEmit",
+    target: "apps/console (Next.js 16)",
+    suites: "38 Suites Passed",
+    tests: "156 Tests",
+    scope: "Runtime config helpers, Hosted /register & /verify-email templates, App/RBAC Zod schemas, Per-App Registration & Default Role UI, Users Directory app filtering, 5 Login Templates & Customizer, Entra navigation guards, and tsc --noEmit",
   },
   {
     target: "@angkorgate/* SDKs (5 Packages)",
@@ -793,17 +793,81 @@ export const CONNECT_APP_STEPS: ConnectStepItem[] = [
   },
   {
     step: "03",
-    title: "Wire Env Vars & @angkorgate/* SDK",
-    summary: "Provider, middleware & guards",
+    title: "Configure Self-Registration & Default Roles",
+    summary: "Allow signup, verification & app role auto-assignment",
     detail:
-      "Configure NEXT_PUBLIC_ANGKORGATE_* or ANGKORGATE_* variables and mount the matching framework adapter.",
+      "In /apps/[code] Section 4, choose whether users can self-register via /register?app=<appCode> or OIDC screen_hint=signup, require email verification, and set App Default Roles with automatic global fallback.",
   },
   {
     step: "04",
+    title: "Wire Env Vars & @angkorgate/* SDK",
+    summary: "Provider, middleware & guards",
+    detail:
+      "Configure NEXT_PUBLIC_ANGKORGATE_* or ANGKORGATE_* variables, follow the framework AI Playbook (/ai/*.md), and mount the matching adapter.",
+  },
+  {
+    step: "05",
     title: "Verify via Discovery, JWKS & /oidc/me",
     summary: "RS256 & endpoint health",
     detail:
-      "Check /oidc/.well-known/openid-configuration, /oidc/jwks, and UserInfo at /oidc/me, then test login or M2M client_credentials exchange.",
+      "Check /oidc/.well-known/openid-configuration, /oidc/jwks, and UserInfo at /oidc/me, then test login, signup, or M2M client_credentials exchange.",
+  },
+];
+
+export interface AiAgentPlaybookItem {
+  id: string;
+  title: string;
+  packageName: string;
+  summary: string;
+  markdownPath: string;
+  downloadName: string;
+}
+
+export const AI_AGENT_PLAYBOOKS: AiAgentPlaybookItem[] = [
+  {
+    id: "nextjs",
+    title: "Next.js App Router Playbook",
+    packageName: "@angkorgate/nextjs",
+    summary:
+      "Complete instructions for AI coding agents to wire <AngkorGateProvider>, <OidcCallback />, angkorgateMiddleware(), server auth(), and signup screenHint.",
+    markdownPath: "/ai/nextjs.md",
+    downloadName: "angkorgate-nextjs.md",
+  },
+  {
+    id: "react",
+    title: "React SPA Playbook",
+    packageName: "@angkorgate/react",
+    summary:
+      "PKCE SPA integration prompt covering <AngkorGateProvider>, <OidcCallback />, <Protect>, useAuthFetch(), and registration flows.",
+    markdownPath: "/ai/react.md",
+    downloadName: "angkorgate-react.md",
+  },
+  {
+    id: "express",
+    title: "Express 4/5 API Playbook",
+    packageName: "@angkorgate/express",
+    summary:
+      "Drop-in JWT/JWKS bearer middleware, x-api-key verification, RBAC guards, and HMAC raw-body webhook validation.",
+    markdownPath: "/ai/express.md",
+    downloadName: "angkorgate-express.md",
+  },
+  {
+    id: "nestjs",
+    title: "NestJS API Playbook",
+    packageName: "@angkorgate/nestjs",
+    summary:
+      "Async AngkorGateModule setup, AngkorGateAuthGuard, @Roles/@RequirePermissions guards, and M2M client_credentials.",
+    markdownPath: "/ai/nestjs.md",
+    downloadName: "angkorgate-nestjs.md",
+  },
+  {
+    id: "sdk",
+    title: "Core SDK Playbook",
+    packageName: "@angkorgate/sdk",
+    summary:
+      "Zero-dependency OIDC, PKCE, JWKS verification, register(), RFC 7662 introspection, and Open API helpers.",
+    markdownPath: "/ai/sdk.md",
+    downloadName: "angkorgate-sdk.md",
   },
 ];
 
@@ -1240,7 +1304,7 @@ export const ANGKORGATE_FAQS: FaqItem[] = [
   },
   {
     q: "What automated security testing and DevSecOps checks does AngkorGate run?",
-    a: "Every AngkorGate Jenkins release pipeline executes a 5-tool open-source DevSecOps stack inside isolated Docker containers alongside 582 automated tests across 84 suites (367 Core Jest unit tests, 153 Console tests, 62 tests across all 5 @angkorgate/* SDKs, plus 152-check SQLite & live container smoke verification): Gitleaks secret scanning, Semgrep SAST (OWASP Top 10, TypeScript, Node.js, React), Trivy FS/Config dependency & Dockerfile auditing, Trivy Image CVE scanning + CycloneDX SBOM generation (sbom-angkorgate.cdx.json), live Nuclei / OWASP ZAP DAST probing against the booted container, and optional Cosign image digest signing.",
+    a: "Every AngkorGate Jenkins release pipeline executes a 5-tool open-source DevSecOps stack inside isolated Docker containers alongside 607 automated tests across 88 suites (389 Core Jest unit tests, 156 Console tests, 62 tests across all 5 @angkorgate/* SDKs, plus 152-check SQLite & live container smoke verification): Gitleaks secret scanning, Semgrep SAST (OWASP Top 10, TypeScript, Node.js, React), Trivy FS/Config dependency & Dockerfile auditing, Trivy Image CVE scanning + CycloneDX SBOM generation (sbom-angkorgate.cdx.json), live Nuclei / OWASP ZAP DAST probing against the booted container, and optional Cosign image digest signing. For end-user registration and UX, AngkorGate v0.7.0 also includes app-scoped hosted /register & /verify-email templates, per-app default roles, deterministic cute SVG default profile avatars (/auth/avatars/cute/:seed), and a clean MIT-licensed OSS layout (apps/core, apps/console).",
   },
   {
     q: "What is the difference between M2M client_credentials and Scoped API Keys (ag_live_)?",

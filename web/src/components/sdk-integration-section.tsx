@@ -2,14 +2,14 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Code2, FolderGit2, KeyRound, Layers, Server, Shield } from "lucide-react";
+import { ArrowRight, Bot, Check, Code2, Download, FileText, FolderGit2, KeyRound, Layers, Server, Shield } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CopyButton } from "@/components/copy-button";
 import { SectionShapesSdks } from "@/components/osg-illustrations";
-import { ANGKORGATE_SDK_VERSION, CONNECT_APP_STEPS, SDK_TABS } from "@/lib/angkorgate-data";
+import { AI_AGENT_PLAYBOOKS, ANGKORGATE_SDK_VERSION, CONNECT_APP_STEPS, SDK_TABS } from "@/lib/angkorgate-data";
 
 const FEATURED_PROJECT_CARDS = [
   {
@@ -161,7 +161,7 @@ export function SdkIntegrationSection() {
           })}
         </div>
 
-        {/* 4-Step Connect an External App Strip */}
+        {/* 5-Step Connect an External App Strip */}
         <div
           id="connect-app-steps"
           className="mt-10 rounded-[8px] border border-border bg-[var(--surface-grey)] p-5 sm:p-6"
@@ -169,10 +169,10 @@ export function SdkIntegrationSection() {
           <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h3 className="text-base font-medium tracking-tight text-foreground">
-                Connect an External App in 4 Steps
+                Connect an External App in 5 Steps
               </h3>
               <p className="text-xs text-muted-foreground">
-                Register an OIDC client in Console (<code className="font-mono text-foreground">/apps</code>), pick a flow preset, and wire the matching SDK.
+                Register an OIDC client in Console (<code className="font-mono text-foreground">/apps</code>), configure registration &amp; default roles, and wire the matching SDK.
               </p>
             </div>
             <Link
@@ -183,7 +183,7 @@ export function SdkIntegrationSection() {
               <ArrowRight className="size-3.5" />
             </Link>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {CONNECT_APP_STEPS.map((item) => (
               <div
                 key={item.step}
@@ -203,6 +203,76 @@ export function SdkIntegrationSection() {
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                   {item.detail}
                 </p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* AI Coding Agent Integration Playbooks (.md) */}
+        <div
+          id="ai-agent-playbooks"
+          className="mt-6 scroll-mt-24 rounded-[8px] border border-primary/25 bg-accent/35 p-5 sm:p-6"
+        >
+          <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-primary">
+                <Bot className="size-3.5" />
+                <span>AI-Ready Raw Markdown Playbooks</span>
+              </div>
+              <h3 className="text-base font-medium tracking-tight text-foreground">
+                Drop a Playbook `.md` into Your AI Coding Agent
+              </h3>
+              <p className="text-xs text-muted-foreground">
+                Hand one self-contained Markdown file to Cursor, Claude Code, Copilot, or Antigravity to wire AngkorGate end-to-end without guessing APIs or env vars.
+              </p>
+            </div>
+            <Link
+              href="/llms.txt"
+              className="inline-flex items-center gap-1 font-mono text-xs font-medium text-primary hover:underline"
+            >
+              View /llms.txt index
+              <ArrowRight className="size-3.5" />
+            </Link>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {AI_AGENT_PLAYBOOKS.map((playbook) => (
+              <div
+                key={playbook.id}
+                className="flex flex-col justify-between rounded-[6px] border border-border bg-background p-4"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate font-mono text-[11px] font-medium text-primary">
+                      {playbook.packageName}
+                    </span>
+                    <FileText className="size-3.5 shrink-0 text-muted-foreground" />
+                  </div>
+                  <p className="mt-2 text-sm font-medium text-foreground">
+                    {playbook.title}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                    {playbook.summary}
+                  </p>
+                </div>
+                <div className="mt-4 flex items-center gap-2 border-t border-border/60 pt-3">
+                  <a
+                    href={playbook.markdownPath}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex flex-1 items-center justify-center gap-1 rounded-[4px] border border-border bg-[var(--surface-grey)] px-2.5 py-1.5 font-mono text-[11px] font-medium text-foreground transition-colors hover:bg-accent"
+                  >
+                    Open .md
+                  </a>
+                  <a
+                    href={playbook.markdownPath}
+                    download={playbook.downloadName}
+                    title={`Download ${playbook.downloadName}`}
+                    className="inline-flex items-center justify-center gap-1 rounded-[4px] border border-primary/30 bg-accent px-2.5 py-1.5 font-mono text-[11px] font-medium text-primary transition-colors hover:bg-primary/15"
+                  >
+                    <Download className="size-3" />
+                    Save
+                  </a>
+                </div>
               </div>
             ))}
           </div>

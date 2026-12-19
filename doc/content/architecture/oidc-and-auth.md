@@ -25,7 +25,7 @@ Returns the OpenID Connect Discovery metadata document (issuer, authorization, t
 | **End Session** | `GET` / `POST` | `/oidc/session/end` | RP-Initiated SSO logout |
 
 @note{type="info" title="Automatic RSA Key Generation"}
-If `OIDC_PRIVATE_KEY` and `OIDC_JWKS` are omitted from `.env`, `angkorgate-core` automatically generates a 2048-bit RSA key pair at `angkorgate-core/oidc-keys/private.pem` on first startup.
+If `OIDC_PRIVATE_KEY` and `OIDC_JWKS` are omitted from `.env`, Core automatically generates a 2048-bit RSA key pair at `apps/core/oidc-keys/private.pem` on first startup.
 @end
 
 @note{type="tip" title="Choosing Public SPA vs Confidential Web vs M2M"}

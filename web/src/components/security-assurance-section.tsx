@@ -53,7 +53,7 @@ export function SecurityAssuranceSection() {
           <p className="text-base leading-relaxed text-muted-foreground">
             An identity gateway must prove its integrity transparently. Every
             release build runs a 5-tool open-source DevSecOps gate inside isolated
-            containers alongside 582 automated suite tests, runtime E2E smoke
+            containers alongside 607 automated suite tests, runtime E2E smoke
             probes, CycloneDX SBOM generation, and optional Cosign image signing.
           </p>
         </div>
@@ -179,7 +179,7 @@ export function SecurityAssuranceSection() {
                   variant="outline"
                   className="rounded-[4px] border-[#ceead6] bg-[#e6f4ea] px-2 py-0.5 font-mono text-[11px] font-medium text-[#137333] dark:border-[#255538] dark:bg-[#193b27] dark:text-[#81c995]"
                 >
-                  84 Suites • 582 Tests
+                  88 Suites • 607 Tests
                 </Badge>
               </div>
               <p className="text-sm leading-relaxed text-muted-foreground">

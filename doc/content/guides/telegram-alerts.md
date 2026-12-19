@@ -72,7 +72,7 @@ Both bot tokens (`TELEGRAM_LOGIN_BOT_TOKEN` and `TELEGRAM_AUDIT_BOT_TOKEN`) are 
 
 ## Complete Reference: 11 `TELEGRAM_*` Runtime Keys
 
-All 11 keys live under the `telegram` category in `angkorgate-core/src/system/runtime-config.constants.ts` and can also be pre-seeded via environment variables when no database override is set:
+All 11 keys live under the `telegram` category in `apps/core/src/system/runtime-config.constants.ts` and can also be pre-seeded via environment variables when no database override is set:
 
 | Runtime Key | Console UI Label | Type | Default | Secret | Purpose |
 | --- | --- | --- | --- | --- | --- |

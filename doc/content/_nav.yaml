@@ -40,6 +40,8 @@
       link: /guides/oauth-client-types/
     - label: Official SDKs & Packages
       link: /guides/sdk-packages/
+    - label: AI Agent Integration (.md)
+      link: /guides/ai-agent-integration/
     - label: Account Portal & Passwordless
       link: /guides/auth-and-account-portal/
     - label: REST API, Swagger & Audit

@@ -4,7 +4,7 @@ description: Register an OIDC client in /apps, pick SPA/React, Confidential Web,
 order: 1
 ---
 
-Registering and connecting an external application to **AngkorGate** (`v0.6.1`) takes four steps: create a client application in **Console → Client Applications** (`/apps`), configure Redirect URIs / Web Origins / Scopes / RBAC Strategy, wire your `.env` and `@angkorgate/*` SDK, and verify OIDC Discovery and secret rotation.
+Registering and connecting an external application to **AngkorGate** (`v0.7.0`) takes four steps: create a client application in **Console → Client Applications** (`/apps`), configure Redirect URIs / Web Origins / Scopes / RBAC / Self-Registration, wire your `.env` and `@angkorgate/*` SDK, and verify OIDC Discovery and secret rotation.
 
 @note{type="info" title="Clean default client bootstrap"}
 On a clean boot, AngkorGate seeds **only** the first-party `angkorgate-console` client (`demo-app` is opt-in via `SEED_DEMO_APPS=true`, and `clinic-app` is no longer seeded). Always register a dedicated client in `/apps` for each external frontend or backend service.
@@ -58,10 +58,16 @@ In `/apps/[code]` → **Settings → 3. Capabilities & Flows**, `SUPER_ADMIN` an
 1. **Option A — App-Local Roles (`APP_LOCAL`, default)**: Assign app-specific roles (for example `CLINIC_ADMIN`, `DOCTOR`, `SHORT_COURSE_STAFF`) in `/rbac` and map those roles to routes inside your app.
 2. **Option B — Centralized Permissions (`CENTRALIZED`)**: Open `/rbac?tab=permissions&app=<appCode>`, create or bulk-seed `app:resource:action` permissions (such as `clinic:patients:read`, `sc:courses:manage`), assign them to roles or per-user overrides, and switch the app's RBAC Strategy to **Centralized Permissions**. AngkorGate will inject `rbac_mode: "CENTRALIZED"` and `permissions` directly into OIDC tokens.
 
+### Per-App Self-Registration & Default Roles (`v0.7.0`)
+Control how new users sign up directly into your application inside `/apps/[code]` → **Settings → 4. Self-Registration & Default Role Assignment**:
+1. Toggle **Allow Self-Registration** (`registrationEnabled`), **Require Email Verification** (`emailVerificationRequired`), and **Auto-Enroll in Application** (`autoAssignOnRegister`, which adds new users to `user_app_access` for this app automatically).
+2. Choose **Default Role(s) Assigned on Registration** (`defaultRegisterRoles`) from either app-scoped roles (`roles.app_code = <appCode>`) or global roles (falling back to global `defaultRegisterRoles` / `CUSTOMER` when unset).
+3. Link users straight to `/register?app=<appCode>`, or pass **`screen_hint=signup`** in your OIDC authorization URL (`buildAuthorizationUrl({ ..., screenHint: "signup" })`) to open Hosted Sign-Up for that client.
+
 ### Per-App User Access Assignment (Optional)
 If you host multiple apps on one AngkorGate gateway (for example, `clinic-app` and `shortcourse-app`) and want accounts isolated per application:
 1. Enable **Require User Assignment** (`requireAppAssignment: true`) in `/apps/[code]` → **Settings** (or **Users** tab).
-2. Assign authorized accounts in the **Users** tab (`/apps/[code]?tab=users`), on a user's **Applications** tab (`/users/[id]?tab=apps`), or by passing `appCodes` when creating/inviting users.
+2. Assign authorized accounts in the **Users** tab (`/apps/[code]?tab=users`), on a user's **Applications** tab (`/users/[id]?tab=apps`), or by passing `appCodes` when creating/inviting users (or enable `autoAssignOnRegister` when self-registration should enroll users into that app automatically).
 3. Unassigned users are blocked with `403 APP_ACCESS_DENIED` on login and `access_denied` on `prompt=none` silent SSO.
 @end
 

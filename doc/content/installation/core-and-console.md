@@ -9,8 +9,8 @@ AngkorGate consists of two primary applications configured via `.env` files (aut
 ## Environment Files
 
 @tabs
-[Core (angkorgate-core/.env)]
-```env {title="angkorgate-core/.env.example"}
+[Core (apps/core/.env)]
+```env {title="apps/core/.env.example"}
 # Server & URLs
 NODE_ENV=development
 PORT=8080
@@ -63,8 +63,8 @@ PASSWORDLESS_MAX_OTP_ATTEMPTS=5
 PASSWORDLESS_AUTO_REGISTER=false
 ```
 
-[Console (angkorgate-console/.env)]
-```env {title="angkorgate-console/.env.example"}
+[Console (apps/console/.env)]
+```env {title="apps/console/.env.example"}
 CORE_API_URL=http://localhost:8080
 NEXT_PUBLIC_CORE_API_URL=http://localhost:8080
 NEXT_PUBLIC_CONSOLE_URL=http://localhost:4000
@@ -77,7 +77,7 @@ NEXT_PUBLIC_CONSOLE_URL=http://localhost:4000
 - **`NEXT_PUBLIC_CONSOLE_URL`**: Public base URL of `angkorgate-console` used for post-auth redirects (ideal for custom ports, reverse proxies, or tunnels).
 
 @note{type="important" title="Keep APP_WEB_URL, CONSOLE_URL, and WEBAUTHN_ORIGINS aligned"}
-Whenever you change the Console domain or port, update `APP_WEB_URL`, `CONSOLE_URL`, and `WEBAUTHN_ORIGINS` (plus `WEBAUTHN_RP_ID` for production hostnames) in `angkorgate-core/.env`, and `NEXT_PUBLIC_CONSOLE_URL` in `angkorgate-console/.env`.
+Whenever you change the Console domain or port, update `APP_WEB_URL`, `CONSOLE_URL`, and `WEBAUTHN_ORIGINS` (plus `WEBAUTHN_RP_ID` for production hostnames) in `apps/core/.env`, and `NEXT_PUBLIC_CONSOLE_URL` in `apps/console/.env`.
 @end
 
 ## Database Modes & Migrations
@@ -89,10 +89,10 @@ SQLite requires zero external services:
 2. Start Core with `npm run dev` (or `npm run dev:core`).
 3. `DevBootstrapService` automatically creates tables and seeds roles, permissions, scopes, dev accounts, and sample OIDC clients.
 
-[PostgreSQL / Production Setup (`v0.3.0`)]
+[PostgreSQL / Production Setup (`v0.3.0+`)]
 For production deployments with PostgreSQL 15/16+:
-1. **Zero-Env `/setup` Mode (Recommended for Single-Node Docker)**: Launch `ghcr.io/whospiko/angkorgate:latest start` with `-v angkorgate_data:/data` and open `/setup` in the browser to test PostgreSQL & Redis connectivity, persist `/data/config.json` (`0600`) + `/data/.angkorgate-secrets.env`, and run all 43 TypeORM migrations automatically.
-2. **Manual `.env` + `migration:run` (Source / IaC)**: Set `DB_TYPE=postgres`, `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, and `DB_NAME` in `angkorgate-core/.env`, then run the 43 TypeORM migrations from the `angkorgate/` root:
+1. **Zero-Env `/setup` Mode (Recommended for Single-Node Docker)**: Launch `ghcr.io/whospiko/angkorgate:latest start` with `-v angkorgate_data:/data` and open `/setup` in the browser to test PostgreSQL & Redis connectivity, persist `/data/config.json` (`0600`) + `/data/.angkorgate-secrets.env`, and run all 45 TypeORM migrations automatically.
+2. **Manual `.env` + `migration:run` (Source / IaC)**: Set `DB_TYPE=postgres`, `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, and `DB_NAME` in `apps/core/.env`, then run the 45 TypeORM migrations from the `angkorgate/` root:
 
 @terminal{title="Run PostgreSQL migrations" frame="macos" prompt="$" comment="#"}
 $ npm run migration:run

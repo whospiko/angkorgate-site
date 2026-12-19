@@ -249,6 +249,24 @@ export default function DocsHubPage() {
                     <ExternalLink className="size-3.5" />
                   </a>
                   <a
+                    href={`${MPRESS_DOCS_URL.replace(/\/+$/, "")}/guides/ai-agent-integration/`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-[4px] border border-primary/30 bg-accent px-3 text-xs font-medium text-primary transition-colors hover:bg-primary/15"
+                  >
+                    AI Agent Integration Playbooks (.md)
+                    <ExternalLink className="size-3" />
+                  </a>
+                  <a
+                    href="/ai/nextjs.md"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-[4px] border border-border bg-background px-3 text-xs font-medium text-primary transition-colors hover:bg-accent"
+                  >
+                    Raw Next.js Agent Prompt (/ai/nextjs.md)
+                    <ExternalLink className="size-3" />
+                  </a>
+                  <a
                     href={`${MPRESS_DOCS_URL.replace(/\/+$/, "")}/installation/vps-hosting/`}
                     target="_blank"
                     rel="noreferrer"
@@ -737,6 +755,24 @@ export default function DocsHubPage() {
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <a
+                    href={`${MPRESS_DOCS_URL.replace(/\/+$/, "")}/guides/ai-agent-integration/`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-[4px] border border-primary/30 bg-accent px-3 text-xs font-medium text-primary transition-colors hover:bg-primary/15"
+                  >
+                    AI Agent Integration Playbooks (.md)
+                    <ExternalLink className="size-3" />
+                  </a>
+                  <a
+                    href="/ai/nextjs.md"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-[4px] border border-border bg-background px-3 text-xs font-medium text-primary transition-colors hover:bg-accent"
+                  >
+                    Raw Next.js Agent Prompt (/ai/nextjs.md)
+                    <ExternalLink className="size-3" />
+                  </a>
+                  <a
                     href={`${MPRESS_DOCS_URL.replace(/\/+$/, "")}/installation/vps-hosting/`}
                     target="_blank"
                     rel="noreferrer"
@@ -808,7 +844,7 @@ export default function DocsHubPage() {
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="min-w-0 overflow-hidden rounded-[8px] border border-border bg-background">
                   <div className="flex items-center justify-between border-b border-border bg-[var(--surface-grey)] px-4 py-2 font-mono text-xs text-muted-foreground">
-                    <span>angkorgate-core/.env</span>
+                    <span>apps/core/.env</span>
                     <CopyButton value={CORE_ENV_SNIPPET} label="Copy" />
                   </div>
                   <pre className="overflow-x-auto p-4 font-mono text-xs leading-6">
@@ -817,7 +853,7 @@ export default function DocsHubPage() {
                 </div>
                 <div className="min-w-0 overflow-hidden rounded-[8px] border border-border bg-background">
                   <div className="flex items-center justify-between border-b border-border bg-[var(--surface-grey)] px-4 py-2 font-mono text-xs text-muted-foreground">
-                    <span>angkorgate-console/.env</span>
+                    <span>apps/console/.env</span>
                     <CopyButton value={CONSOLE_ENV_SNIPPET} label="Copy" />
                   </div>
                   <pre className="overflow-x-auto p-4 font-mono text-xs leading-6">

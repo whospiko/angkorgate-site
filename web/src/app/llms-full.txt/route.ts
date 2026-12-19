@@ -126,7 +126,9 @@ Important \`${ANGKORGATE_RELEASE_TAG}\` defaults & capabilities:
 - **5 Switchable Login Page Templates**: \`minimal\`, \`split-editorial\`, \`glass-aurora\`, \`enterprise-bento\`, and \`terminal-cyber\` persisted via \`branding.loginTemplate\` (\`GET/PATCH /system/branding\`). Resolution precedence: \`template\` prop -> \`?template=\` query -> \`branding.loginTemplate\` -> \`NEXT_PUBLIC_LOGIN_TEMPLATE\` -> \`"minimal"\`, plus a \`?preview=1\` floating template & theme switcher pill.
 - **WordPress-Style Drag-and-Drop Login Customizer (\`/settings/content/customizer\`)**: Backed by per-template \`loginCustomization\` JSON on \`SystemConfig\`. Supports live canvas or inspector drag-and-drop block reordering (\`org-badge\`, \`brand-header\`, \`announcement\`, \`credentials-form\`, \`alternative-auth\`, \`oauth-providers\`, \`security-badges\`, \`legal-footer\`), per-template style controls (accent color presets/hex, background mode \`default|aurora|grid|dots|gradient|solid\`, card radius/shadow/width/blur, button style \`solid|gradient|outline\`), copy overrides, split direction & showcase tile ordering, and Desktop/Tablet/Mobile + Light/Dark preview.
 - **Per-App Access, Users Filtering & Dual-Mode RBAC (\`APP_LOCAL\` vs \`CENTRALIZED\`)**: Toggle \`requireAppAssignment\` (\`user_app_access\`) for client login/SSO isolation, filter Console \`/users\` (\`/users?app=...\`) & \`GET /users?appCode=...\` across Global / Unassigned vs assigned apps, isolate both Roles (\`roles.app_code\`) and \`app:resource:action\` Permissions by app, and use Batch Matrix Builder, App Preset Seed, or JSON Import/Export (\`GET /rbac/export\`, \`POST /rbac/import\`) in \`/rbac\`.
-- **Database Migrations**: 43 TypeORM migrations (including \`AddLoginTemplateToSystemConfig\`, \`AddLoginCustomizationToSystemConfig\`, \`AddUserAppAccess\`, \`AddAppRbacModeAndAppPermissions\`, and \`AddAppCodeToRoles\`).
+- **Self-Registration, Verification & Cute Default Avatars**: App-scoped hosted registration (\`/register?app=<appCode>\` & OIDC \`screen_hint=signup\`), email verification (\`/verify-email\`), per-app default roles (\`autoAssignOnRegister\`) with global fallback in Console \`/apps/[code]\` Section 4 & \`/settings/content\`, and deterministic cute SVG default profile avatars (\`/auth/avatars/cute/:seed\`, exposed via \`picture\` OIDC claim).
+- **OSS Monorepo Layout**: Applications live cleanly under \`apps/core\` and \`apps/console\` alongside \`packages/*\`, \`examples/*\`, root \`LICENSE\` (MIT), \`SECURITY.md\`, \`CHANGELOG.md\`, and \`docker-compose.example.yml\`.
+- **Database Migrations**: 45 TypeORM migrations (including \`AddLoginTemplateToSystemConfig\`, \`AddLoginCustomizationToSystemConfig\`, \`AddUserAppAccess\`, \`AddAppRbacModeAndAppPermissions\`, \`AddAppCodeToRoles\`, \`AddAppRegistrationConfig\`, and \`AddUserEmailVerification\`).
 - **Production vs Dev Mode & Kubernetes Secret Linking**: \`start-dev\` boots zero-config SQLite with \`admin@angkorgate.local\` / \`admin1234\`. Production \`start\` boots with zero env vars into \`/setup\` (Database: PostgreSQL 16 or SQLite, Cache: Redis 7 or In-Memory with live Test Connection, optional **Kubernetes Secret Link** via \`k8s_api\` RBAC \`get\`, \`/etc/secrets\` volumeMount, or \`envFrom\` + live **Sync Now** in \`/settings/environment\`, Server URL, Root Admin), auto-persists secrets in \`/data/.angkorgate-secrets.env\` (\`0600\`) and AES-256-GCM config in \`/data/config.json\`, sets \`CREATE_DEV_ADMIN=false\`, auto-detects \`COOKIE_SECURE\` (\`AG_COOKIE_SECURE_AUTO\`), and honors explicit env overrides when supplied.
 
 ---
@@ -237,7 +239,14 @@ ${NESTJS_APP_WIRING_SNIPPET}
 
 ---
 
-## 5. Official TypeScript SDKs (v${ANGKORGATE_SDK_VERSION})
+## 5. Official TypeScript SDKs (v${ANGKORGATE_SDK_VERSION}) & AI Agent Playbooks (\`.md\`)
+
+AI coding agent playbooks (pass raw \`.md\` URL directly to your coding agent):
+- Next.js (\`@angkorgate/nextjs\`): ${siteUrl}/ai/nextjs.md
+- React (\`@angkorgate/react\`): ${siteUrl}/ai/react.md
+- Express (\`@angkorgate/express\`): ${siteUrl}/ai/express.md
+- NestJS (\`@angkorgate/nestjs\`): ${siteUrl}/ai/nestjs.md
+- Core SDK (\`@angkorgate/sdk\`): ${siteUrl}/ai/sdk.md
 
 ${sdksMd}
 

@@ -1,10 +1,10 @@
 ---
 title: Security Testing & DevSecOps
-description: Verify AngkorGate IAM automated security gates, SAST/SCA/DAST scanners, CycloneDX SBOM generation, Cosign image signing, and 582-test verification suites.
+description: Verify AngkorGate IAM automated security gates, SAST/SCA/DAST scanners, CycloneDX SBOM generation, Cosign image signing, and 607-test verification suites.
 order: 4
 ---
 
-**AngkorGate IAM** {badge.success:DevSecOps verified} {badge.info:v0.6.2} runs a transparent, reproducible security verification pipeline before container images are promoted to GitHub Container Registry (`ghcr.io/whospiko/angkorgate`).
+**AngkorGate IAM** {badge.success:DevSecOps verified} {badge.info:v0.7.0} runs a transparent, reproducible security verification pipeline before container images are promoted to GitHub Container Registry (`ghcr.io/whospiko/angkorgate`).
 
 Instead of relying on manual checklists or opaque security claims, every build in [`Jenkinsfile`](https://github.com/whospiko/angkorgate/blob/main/Jenkinsfile) runs isolated Docker scanners alongside full unit, schema, SDK, SQLite smoke, and live container DAST checks.
 
@@ -16,8 +16,8 @@ Instead of relying on manual checklists or opaque security claims, every build i
 | **SAST Code Analysis** | `semgrep/semgrep` | `p/owasp-top-ten`, `p/typescript`, `p/nodejs`, `p/react` across Core, Console, and SDKs (`--error` in strict mode) | `reports/semgrep.sarif` |
 | **SCA & Dockerfile Audit** | `aquasec/trivy` (`trivy fs`) | Audits all 14 `package-lock.json` lockfiles and `Dockerfile` for fixable `HIGH,CRITICAL` CVEs & misconfigs (`--ignore-unfixed`) | `reports/trivy-fs.sarif` |
 | **Container CVEs & SBOM** | `aquasec/trivy` (`trivy image`) | Scans the compiled single-container production image prior to GHCR push and emits a full CycloneDX BOM | `reports/sbom-angkorgate.cdx.json`, `reports/trivy-image.sarif` |
-| **Core Unit & Protocol Tests** | Jest (`angkorgate-core`) | **41 suites / 367 tests**, TypeScript `nest build`, `oxlint --type-aware`, and `npm run smoke:sqlite` (152/152 checks) | Console / CI pass |
-| **Console UI & Schema Tests** | Node test runner (`angkorgate-console`) | **37 suites / 153 tests** covering Zod config/app/RBAC schemas, RBAC JSON bundle helpers, Users Directory scoping, 5 Login Templates & Customizer, and `tsc --noEmit` | Console / CI pass |
+| **Core Unit & Protocol Tests** | Jest (`apps/core`) | **44 suites / 389 tests**, TypeScript `nest build`, `oxlint --type-aware`, and `npm run smoke:sqlite` (152/152 checks) | Console / CI pass |
+| **Console UI & Schema Tests** | Node test runner (`apps/console`) | **38 suites / 156 tests** covering Zod config/app/auth/RBAC schemas, RBAC JSON bundle helpers, Users Directory scoping, 5 Login Templates & Customizer, and `tsc --noEmit` | Console / CI pass |
 | **Official TypeScript SDKs** | Node `tsx --test` (`packages/*`) | **6 suites / 62 tests** across `@angkorgate/sdk`, `react`, `nextjs`, `express`, `nestjs` + `npm pack --dry-run` | Published tarball check |
 | **Live Runtime Smoke & DAST** | `projectdiscovery/nuclei` + `OWASP ZAP` | Boots live `start-dev` container on isolated bridge network; verifies OIDC/JWKS, Swagger, `/login`, then probes live HTTP endpoints | `reports/nuclei-dast.jsonl`, `reports/zap-baseline.json` |
 | **Supply-Chain Image Signing** | `ghcr.io/sigstore/cosign` | Signs pushed GHCR digest when `SIGN_IMAGE_COSIGN=true` and embeds `org.opencontainers.image.revision` OCI labels | `cosign verify` signature |
@@ -32,8 +32,8 @@ Instead of relying on manual checklists or opaque security claims, every build i
            │
            ▼
    [Parallel Test & Build in Clean Node 24 Containers]
-   ├──▶ Core: oxlint, 41 Jest suites (367 tests), nest build, smoke:sqlite (152 checks)
-   ├──▶ Console: Next.js standalone build, tsc --noEmit, 37 suites (153 tests)
+   ├──▶ Core: oxlint, 44 Jest suites (389 tests), nest build, smoke:sqlite (152 checks)
+   ├──▶ Console: Next.js standalone build, tsc --noEmit, 38 suites (156 tests)
    └──▶ SDKs: typecheck, 6 suites (62 tests), tsup build, npm pack --dry-run
            │
            ▼
@@ -97,15 +97,15 @@ Beyond CI scanners, AngkorGate enforces defense-in-depth inside core runtime mod
 Inspect and run the same test suites locally against a fresh clone:
 
 @terminal{title="Verify tests, SQLite smoke, and signed image provenance" frame="macos" prompt="$" comment="#"}
-# 1. Verify Core unit tests (41 suites / 367 tests) & lint
-$ npm --prefix angkorgate-core test && npm --prefix angkorgate-core run lint
+# 1. Verify Core unit tests (44 suites / 389 tests) & lint
+$ npm --prefix apps/core test && npm --prefix apps/core run lint
 
 # 2. Boot SQLite E2E smoke test (setup lock, OIDC discovery, RBAC modes, registration)
 $ DB_TYPE=sqlite DB_SQLITE_DATABASE=:memory: REDIS_ENABLED=false \
-  npm --prefix angkorgate-core run smoke:sqlite
+  npm --prefix apps/core run smoke:sqlite
 
-# 3. Verify Console schemas/UI (37 suites / 153 tests) & all 5 SDKs (62 tests)
-$ npm --prefix angkorgate-console run typecheck && npm --prefix angkorgate-console test
+# 3. Verify Console schemas/UI (38 suites / 156 tests) & all 5 SDKs (62 tests)
+$ npm --prefix apps/console run typecheck && npm --prefix apps/console test
 $ for pkg in sdk react next express nestjs; do npm --prefix "packages/$pkg" test; done
 
 # 4. Verify Cosign signature on signed production releases (when public key is distributed)

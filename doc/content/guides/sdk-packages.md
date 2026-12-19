@@ -8,6 +8,10 @@ AngkorGate ships five official TypeScript/JavaScript packages under `packages/`,
 
 **Current SDK Release:** `v0.7.0`
 
+@note{type="tip" title="AI-Ready Integration Playbooks (.md)"}
+Using Cursor, Claude Code, Codex, Windsurf, or Antigravity? Give your coding agent a single ready-made Markdown spec from [AI Agent Integration Playbooks](/guides/ai-agent-integration/) (including raw `/ai/nextjs.md`, `/ai/react.md`, `/ai/express.md`, `/ai/nestjs.md`, and `/ai/sdk.md`) so it wires middleware, callbacks, signup hints, JWKS, and RBAC automatically.
+@end
+
 @note{type="tip" title="Register your client before wiring an SDK"}
 Follow [Connect Your App](/guides/connect-your-app/) to create an `SPA / React`, `Confidential Web`, or `M2M Service` client in Console `/apps` and configure Redirect URIs, Web Origins, and Scopes first.
 @end
@@ -288,8 +292,8 @@ export const GET = withAngkorGateAuth<{ id: string }>(
 
 `AngkorGateClient` exposes modular namespaces covering every AngkorGate Core module:
 
-- `client.auth` — Login, MFA, Passkeys, Magic Link / OTP, Step-Up, Sessions, OAuth linking
-- `client.oidc` — `/oidc/sso-session`, `/oidc/interaction/:uid*`, `/admin/oidc/settings`
+- `client.auth` — Login, configurable app-scoped `register(RegisterInput)` (`dateOfBirth?`, `appCode?`, `CoreRegisterResponse`), MFA, Passkeys, Magic Link / OTP, Step-Up, Sessions, OAuth linking
+- `client.oidc` & `buildAuthorizationUrl` — Supports `screenHint: "signup"` (`screen_hint=signup`) for Hosted Sign-Up, `/oidc/sso-session`, `/oidc/interaction/:uid*`, `/admin/oidc/settings`
 - `client.apps` & `client.scopes` — OIDC client apps (`requireAppAssignment`, `rbacMode`), per-app user assignments (`listUsers`, `setUsers`, `assignUser`, `removeUser`), dual-secret rotation, scopes, plus `client.getClientRbacMode(appCode?)`
 - `client.users` & `client.rbac` — Users Open API (`listUsers` with optional `appCode` / `_global` filter, hydrated `appCodes`, `getUser`, `createUser`/`inviteUser` with optional `appCodes`, `listApps`/`setApps`, `updateUser`, `deleteUser`, `?fields=` projection, sessions; plus `client.listUserApps`/`setUserApps` and `AngkorGateService.listUserApps`/`setUserApps` in `@angkorgate/nestjs`) and app-scoped RBAC roles (`listRoles(token, appCode?)`, `appCode` on roles), `app:resource:action` permissions (`listPermissions(token, appCode?)`, `createPermissionsBulk()`, `deletePermission()`), portable JSON bundle sync (`exportBundle(token, appCode?)`, `importBundle(token, input)`), and `GRANT`/`REVOKE` overrides
 - `resolveRbacMode(user, fallback?)`, `hasRole()`, `hasPermission()` (supports `*` and `prefix:*` wildcards) — exported from `@angkorgate/sdk` (and re-exported by `@angkorgate/nestjs` / `@angkorgate/express`)

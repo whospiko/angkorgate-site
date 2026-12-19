@@ -40,7 +40,7 @@ Effective Permissions = (Role Permissions ∪ User GRANTs) − User REVOKEs
 
 ### Role-Driven Console Access & Sidebar Visibility
 - **`allowedDashboardRoles`**: Stored in `system_config` and configurable under **Settings → Content Management** (`/settings/content`). Users without an allowed role are routed cleanly to `/account`.
-- **`sidebarGroupRoles`**: Controls which Console sidebar groups and Portal Hub cards render for each role (`filterNavGroups` in `angkorgate-console/lib/sidebar-visibility.ts`), paired with server-side route guards.
+- **`sidebarGroupRoles`**: Controls which Console sidebar groups and Portal Hub cards render for each role (`filterNavGroups` in `apps/console/lib/sidebar-visibility.ts`), paired with server-side route guards.
 
 ### Dual-Mode Per-App RBAC (`APP_LOCAL` vs `CENTRALIZED`)
 
@@ -115,4 +115,4 @@ Managed at **Console → Webhooks** (`/webhooks`):
 - **Rate Limiting**: Global `AppThrottlerGuard` (default 60 requests/minute/IP).
 - **Audit Trail**: `AuditInterceptor` and `@Audit` metadata record administrative mutations (client registration, secret rotation, role updates, user lock/unlock, Step-Up reveals) in `audit_logs`, searchable at `/audit`.
 
-@linkcard{title="Security Testing & DevSecOps Verification" href="/architecture/security-and-testing/" description="Inspect AngkorGate's 5-tool DevSecOps pipeline (Gitleaks, Semgrep, Trivy + SBOM, Nuclei/ZAP, Cosign) and 582 automated tests."}
+@linkcard{title="Security Testing & DevSecOps Verification" href="/architecture/security-and-testing/" description="Inspect AngkorGate's 5-tool DevSecOps pipeline (Gitleaks, Semgrep, Trivy + SBOM, Nuclei/ZAP, Cosign) and 607 automated tests across 88 suites."}

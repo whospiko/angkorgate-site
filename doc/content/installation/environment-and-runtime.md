@@ -9,7 +9,7 @@ AngkorGate splits configuration cleanly into **boot-time `.env` variables** (dat
 ## Boot-Time Environment Variables
 
 @tabs
-[Core (`angkorgate-core/.env`)]
+[Core (`apps/core/.env`)]
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `NODE_ENV` | `development` | Runtime mode (`development` or `production`) |
@@ -42,7 +42,7 @@ AngkorGate splits configuration cleanly into **boot-time `.env` variables** (dat
 | `AG_SKIP_MIGRATIONS` | `false` | Set `true` in Kubernetes `Deployment` pods when running migrations via a separate `Job` |
 | `EMPLOYEE_DOCS_DIR` | `./uploads/employee-documents` | Disk directory for HR document uploads (`/app/angkorgate-core/uploads/employee-documents` in Docker; mount `-v angkorgate_uploads:/app/angkorgate-core/uploads`) |
 
-[Console (`angkorgate-console/.env`)]
+[Console (`apps/console/.env`)]
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `CORE_API_URL` | `http://localhost:8080` | Server-side URL used by Next.js Server Actions & Route Handlers |
