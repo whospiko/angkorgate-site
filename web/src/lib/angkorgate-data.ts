@@ -566,7 +566,7 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
     image: "/images/architecture-topology.svg",
     alt: "AngkorGate system topology diagram connecting SDKs and Edge Proxy to Next.js Console, NestJS Core, SQLite/PostgreSQL, and Redis",
     summary:
-      "Zero-config SQLite + in-memory cache out of the box, scaling cleanly to PostgreSQL 16 (45 migrations), Redis 7, and single-origin Nginx + Cloudflare termination.",
+      "Zero-config SQLite + in-memory cache out of the box, scaling cleanly to PostgreSQL 16 (46 migrations), Redis 7, and single-origin Nginx + Cloudflare termination.",
     highlights: [
       "Core NestJS 12 engine on :8080, Console Next.js 16 on :4000",
       "Automatic in-memory LRU fallback when Redis is off",
@@ -634,7 +634,7 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
   },
   {
     capability: "Security & DevSecOps Gates",
-    angkorgate: "5-Tool Pipeline (Gitleaks, Semgrep, Trivy + SBOM, DAST, Cosign) + 607 Tests",
+    angkorgate: "5-Tool Pipeline (Gitleaks, Semgrep, Trivy + SBOM, DAST, Cosign) + 614 Tests",
     keycloak: "Security advisories + external scanners",
     saas: "Managed vendor compliance",
     diy: "Manual ad-hoc audits",
@@ -655,9 +655,9 @@ export const SECURITY_METRICS: SecurityMetricItem[] = [
     detail: "Enforced by Gitleaks (.gitleaks.toml) & Trivy FS/Image strict mode",
   },
   {
-    value: "607",
-    label: "Automated Tests Across 88 Suites",
-    detail: "389 Core Jest + 156 Console tests + 62 across 5 @angkorgate/* SDKs",
+    value: "614",
+    label: "Automated Tests Across 89 Suites",
+    detail: "393 Core Jest + 159 Console tests + 62 across 5 @angkorgate/* SDKs",
   },
   {
     value: "5 Tools",
@@ -732,14 +732,14 @@ export const VERIFICATION_SUITES: VerificationSuiteItem[] = [
   {
     target: "apps/core (NestJS 12)",
     suites: "44 Suites Passed",
-    tests: "389 Unit Tests",
-    scope: "Auth, App-Scoped Self-Registration & Verification, Cute SVG Default Avatars, OIDC Discovery/JWKS, Dual-Mode & App-Scoped RBAC + JSON Export/Import, Passkeys, Passwordless, Step-Up, API Keys, App Access Assignment, plus oxlint & 152-check SQLite E2E smoke",
+    tests: "393 Unit Tests",
+    scope: "Auth, Per-App HR Scoping (Staff, Depts, Job Titles, Holidays, Policies), App-Scoped Self-Registration & Verification, Cute SVG Default Avatars, OIDC Discovery/JWKS, Dual-Mode & App-Scoped RBAC + JSON Export/Import, Passkeys, Passwordless, Step-Up, API Keys, App Access Assignment, plus oxlint & 152-check SQLite E2E smoke",
   },
   {
     target: "apps/console (Next.js 16)",
-    suites: "38 Suites Passed",
-    tests: "156 Tests",
-    scope: "Runtime config helpers, Hosted /register & /verify-email templates, App/RBAC Zod schemas, Per-App Registration & Default Role UI, Users Directory app filtering, 5 Login Templates & Customizer, Entra navigation guards, and tsc --noEmit",
+    suites: "39 Suites Passed",
+    tests: "159 Tests",
+    scope: "Runtime config helpers, HR App Scoping (/employees, /attendance), Hosted /register & /verify-email templates, App/RBAC Zod schemas, Per-App Registration & Default Role UI, Users Directory app filtering, 5 Login Templates & Customizer, Entra navigation guards, and tsc --noEmit",
   },
   {
     target: "@angkorgate/* SDKs (5 Packages)",
@@ -1304,7 +1304,7 @@ export const ANGKORGATE_FAQS: FaqItem[] = [
   },
   {
     q: "What automated security testing and DevSecOps checks does AngkorGate run?",
-    a: "Every AngkorGate Jenkins release pipeline executes a 5-tool open-source DevSecOps stack inside isolated Docker containers alongside 607 automated tests across 88 suites (389 Core Jest unit tests, 156 Console tests, 62 tests across all 5 @angkorgate/* SDKs, plus 152-check SQLite & live container smoke verification): Gitleaks secret scanning, Semgrep SAST (OWASP Top 10, TypeScript, Node.js, React), Trivy FS/Config dependency & Dockerfile auditing, Trivy Image CVE scanning + CycloneDX SBOM generation (sbom-angkorgate.cdx.json), live Nuclei / OWASP ZAP DAST probing against the booted container, and optional Cosign image digest signing. For end-user registration and UX, AngkorGate v0.7.0 also includes app-scoped hosted /register & /verify-email templates, per-app default roles, deterministic cute SVG default profile avatars (/auth/avatars/cute/:seed), and a clean MIT-licensed OSS layout (apps/core, apps/console).",
+    a: "Every AngkorGate Jenkins release pipeline executes a 5-tool open-source DevSecOps stack inside isolated Docker containers alongside 614 automated tests across 89 suites (393 Core Jest unit tests, 159 Console tests, 62 tests across all 5 @angkorgate/* SDKs, plus 152-check SQLite & live container smoke verification): Gitleaks secret scanning, Semgrep SAST (OWASP Top 10, TypeScript, Node.js, React), Trivy FS/Config dependency & Dockerfile auditing, Trivy Image CVE scanning + CycloneDX SBOM generation (sbom-angkorgate.cdx.json), live Nuclei / OWASP ZAP DAST probing against the booted container, and optional Cosign image digest signing. For end-user registration and multi-app HR governance, AngkorGate v0.7.1 also includes app-scoped HR & Organization workflows (/employees, /attendance, ?appCode=), hosted /register & /verify-email templates, per-app default roles, deterministic cute SVG default profile avatars (/auth/avatars/cute/:seed), and a clean MIT-licensed OSS layout (apps/core, apps/console).",
   },
   {
     q: "What is the difference between M2M client_credentials and Scoped API Keys (ag_live_)?",

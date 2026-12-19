@@ -86,4 +86,5 @@ const users = await ag.listUsers(process.env.ANGKORGATE_API_KEY!, {
 - OIDC Discovery: `GET /.well-known/openid-configuration` (302 -> `/oidc/.well-known/openid-configuration`)
 - UserInfo endpoint: `ALL /oidc/me` (not `/oidc/userinfo`)
 - Avatars: public `GET /auth/avatars/cute/:seed` & `user.picture` OIDC claim (`profile` scope)
+- HR Claim (`hr:employee`): `employee` object includes `id`, `employeeCode`, `appCode`, `employmentStatus`, `employmentType`, `fullName`, `departmentCode`, and `jobTitleCode`; HR list endpoints (`/employees`, `/departments`, `/job-titles`, `/employees/holidays`, `/attendance-policies`, `/leave-requests`) accept `?appCode=<appCode|_global>`
 - Webhooks: validate raw request body against `X-AngkorGate-Signature` via `verifyWebhookSignature(rawBody, sig, secret)`

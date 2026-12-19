@@ -4,7 +4,7 @@ description: Register an OIDC client in /apps, pick SPA/React, Confidential Web,
 order: 1
 ---
 
-Registering and connecting an external application to **AngkorGate** (`v0.7.0`) takes four steps: create a client application in **Console → Client Applications** (`/apps`), configure Redirect URIs / Web Origins / Scopes / RBAC / Self-Registration, wire your `.env` and `@angkorgate/*` SDK, and verify OIDC Discovery and secret rotation.
+Registering and connecting an external application to **AngkorGate** (`v0.7.1`) takes four steps: create a client application in **Console → Client Applications** (`/apps`), configure Redirect URIs / Web Origins / Scopes / RBAC / Self-Registration, wire your `.env` and `@angkorgate/*` SDK, and verify OIDC Discovery and secret rotation.
 
 @note{type="info" title="Clean default client bootstrap"}
 On a clean boot, AngkorGate seeds **only** the first-party `angkorgate-console` client (`demo-app` is opt-in via `SEED_DEMO_APPS=true`, and `clinic-app` is no longer seeded). Always register a dedicated client in `/apps` for each external frontend or backend service.
@@ -51,7 +51,7 @@ Add every browser origin (scheme + host + port, no trailing slash, e.g. `http://
 ### Allowed OIDC Scopes
 Attach the scopes your application is permitted to request:
 - **Standard defaults**: `openid profile email roles offline_access`
-- **Optional scopes**: `permissions` (effective RBAC strings — auto-attached when `rbacMode` is `CENTRALIZED`), `phone`, and `hr:employee` (HR summary claim)
+- **Optional scopes**: `permissions` (effective RBAC strings — auto-attached when `rbacMode` is `CENTRALIZED`), `phone`, and `hr:employee` (HR summary claim including `employeeCode`, `appCode`, `departmentCode`, and `jobTitleCode`)
 
 ### RBAC & Permission Strategy (`APP_LOCAL` vs `CENTRALIZED`)
 In `/apps/[code]` → **Settings → 3. Capabilities & Flows**, `SUPER_ADMIN` and `DEVELOPER` accounts can switch how your application resolves permissions:

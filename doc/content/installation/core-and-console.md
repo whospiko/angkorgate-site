@@ -91,8 +91,8 @@ SQLite requires zero external services:
 
 [PostgreSQL / Production Setup (`v0.3.0+`)]
 For production deployments with PostgreSQL 15/16+:
-1. **Zero-Env `/setup` Mode (Recommended for Single-Node Docker)**: Launch `ghcr.io/whospiko/angkorgate:latest start` with `-v angkorgate_data:/data` and open `/setup` in the browser to test PostgreSQL & Redis connectivity, persist `/data/config.json` (`0600`) + `/data/.angkorgate-secrets.env`, and run all 45 TypeORM migrations automatically.
-2. **Manual `.env` + `migration:run` (Source / IaC)**: Set `DB_TYPE=postgres`, `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, and `DB_NAME` in `apps/core/.env`, then run the 45 TypeORM migrations from the `angkorgate/` root:
+1. **Zero-Env `/setup` Mode (Recommended for Single-Node Docker)**: Launch `ghcr.io/whospiko/angkorgate:latest start` with `-v angkorgate_data:/data` and open `/setup` in the browser to test PostgreSQL & Redis connectivity, persist `/data/config.json` (`0600`) + `/data/.angkorgate-secrets.env`, and run all 46 TypeORM migrations automatically.
+2. **Manual `.env` + `migration:run` (Source / IaC)**: Set `DB_TYPE=postgres`, `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, and `DB_NAME` in `apps/core/.env`, then run the 46 TypeORM migrations from the `angkorgate/` root:
 
 @terminal{title="Run PostgreSQL migrations" frame="macos" prompt="$" comment="#"}
 $ npm run migration:run
@@ -116,5 +116,5 @@ Beyond `.env`, administrators can configure operational settings directly from t
 ### Settings → Content Management (`/settings/content` & `/settings/content/customizer`)
 - **White-Label Branding**: Customize `appName`, `appDescription`, `organizationName`, `logoUrl`, `faviconUrl`, `supportEmail`, `footerText`, and CMS-driven `/terms` and `/privacy` legal pages.
 - **Login Templates & Drag-and-Drop Customizer (`v0.3.0`)**: Switch across 5 login templates (`minimal`, `split-editorial`, `glass-aurora`, `enterprise-bento`, `terminal-cyber`) and customize per-template block order, styles, copy, and showcase tiles at `/settings/content/customizer`.
-- **Pure-IAM vs ERP & HR Mode**: Toggle `enableErpHrModules` (`Enable ERP & HR Modules`) to hide **Directory** and **HR & Workforce** menus for lean SSO/OIDC deployments, or enable them for full workforce management.
+- **Pure-IAM vs ERP & HR Mode**: Toggle `enableErpHrModules` (`Enable ERP & HR Modules`) to hide **Directory** and **HR & Workforce** menus for lean SSO/OIDC deployments, or enable them for full **App-Scoped (`appCode`)** workforce management across Staff Directory, Departments, Job Titles, Holidays, Leaves, and Attendance Policies.
 - **Role Governance**: Manage `allowedDashboardRoles` and `sidebarGroupRoles`.

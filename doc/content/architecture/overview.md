@@ -81,7 +81,7 @@ In `src/main.ts`, Core loads `<dataDir>/.angkorgate-secrets.env` and `<dataDir>/
 
 ### Dual Storage Engine (SQLite + PostgreSQL)
 - **Development (`DB_TYPE=sqlite`)**: Uses `better-sqlite3` (`./dev.sqlite` or `:memory:`, or `/data/angkorgate.sqlite` when selected via `/setup` in single-node mode). `DevBootstrapService` automatically creates tables and seeds roles, permissions, scopes, dev users, and `angkorgate-console` on dev boots.
-- **Production (`DB_TYPE=postgres`)**: Connects via `pg` and enforces schema state through 45 versioned TypeORM migrations (`npm run migration:run` or automated during `/setup` and `entrypoint.sh`).
+- **Production (`DB_TYPE=postgres`)**: Connects via `pg` and enforces schema state through 46 versioned TypeORM migrations (`npm run migration:run` or automated during `/setup` and `entrypoint.sh`).
 
 ### Cache Abstraction with Graceful Fallback
 `CacheService` uses Redis (`ioredis`) when `REDIS_ENABLED=true` and automatically falls back to an in-memory LRU cache when Redis is disabled—preserving refresh token family tracking, ephemeral OAuth tickets (`60s` TTL), and Step-Up windows (`5m` TTL) across both modes.
@@ -95,4 +95,4 @@ In `src/main.ts`, Core loads `<dataDir>/.angkorgate-secrets.env` and `<dataDir>/
 | **Identity & Access** | `/users`, `/rbac`, `/apps`, `/oauth-providers`, `/oidc` | `sidebarGroupRoles` + RBAC permissions |
 | **Developer & API** | `/api-keys`, `/webhooks`, `/docs`, `/api-explorer` | `sidebarGroupRoles` + RBAC permissions |
 | **Operations & Governance** | `/audit`, `/settings/content`, `/settings/content/customizer`, `/settings/environment`, `/settings/dev-inbox`, `/system/health`, `/system/cache` | `sidebarGroupRoles` + RBAC permissions |
-| **HR & Workforce** | `/employees`, `/attendance` | Shown only when `enableErpHrModules` is enabled |
+| **HR & Workforce** | `/employees`, `/attendance` | Per-app `appCode` vs Shared Global scoping; shown only when `enableErpHrModules` is enabled |

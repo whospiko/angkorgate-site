@@ -4,7 +4,7 @@ description: Configure Wi-Fi IP CIDR allowlists, GPS geofences, and client IP de
 order: 4
 ---
 
-When **Enable ERP & HR Modules** (`enableErpHrModules`) is active in **Settings → Content Management**, AngkorGate includes an **Attendance Policy Builder** under `/attendance` supporting multi-session clock-ins, **Wi-Fi / IP CIDR allowlists**, and **GPS geofences** (with an interactive Leaflet map picker).
+When **Enable ERP & HR Modules** (`enableErpHrModules`) is active in **Settings → Content Management**, AngkorGate includes an **Attendance Policy Builder** under `/attendance` supporting **Per-App Client Scoping (`appCode` vs Shared Global)** (`v0.7.1`), multi-session clock-ins, **Wi-Fi / IP CIDR allowlists**, and **GPS geofences** (with an interactive Leaflet map picker). Per-app default policies automatically isolate clinic, hotel, or retail office rules while falling back to the Shared Global default when no app-specific policy is set.
 
 ## Why `127.0.0.1` Can Be Blocked in Local Dev
 

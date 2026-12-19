@@ -51,7 +51,7 @@ AngkorGate is intentionally engineered as a focused, single-tenant IAM gateway. 
 | --- | --- |
 | **Backend Core (`angkorgate-core`)** | NestJS 12, TypeScript, TypeORM, `oidc-provider` v9, `@simplewebauthn/server` v14, Passport.js, `jose`, `bcrypt`, `otplib`, `nodemailer`, `qrcode`, `@nestjs/swagger`, `@nestjs/throttler` |
 | **Frontend Console (`angkorgate-console`)** | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, shadcn / Base UI (`@base-ui/react`), Remixicon, `next-themes`, `zod`, `leaflet` |
-| **Databases** | SQLite (`better-sqlite3`, local dev or single-node `/setup`) / PostgreSQL 15–16+ (`pg` + 45 TypeORM migrations, production) |
+| **Databases** | SQLite (`better-sqlite3`, local dev or single-node `/setup`) / PostgreSQL 15–16+ (`pg` + 46 TypeORM migrations, production) |
 | **Cache & Sessions** | Redis (`ioredis`) with automatic in-memory LRU fallback when `REDIS_ENABLED=false` |
 | **SDK Packaging** | `tsup` (dual ESM + CJS + `.d.ts`), Node `tsx --test`, Web `fetch` & Web Crypto `crypto.subtle` |
 
@@ -66,4 +66,4 @@ AngkorGate is intentionally engineered as a focused, single-tenant IAM gateway. 
 @linkcard{title="5-Minute Quickstart" href="/getting-started/quickstart/" description="Install dependencies, boot Core and Console in SQLite dev mode, and inspect your OIDC Discovery endpoint."}
 @linkcard{title="System Architecture" href="/architecture/overview/" description="Explore the monorepo layout, module boundaries, and request topology."}
 @linkcard{title="AI Agent Integration Playbooks (.md)" href="/guides/ai-agent-integration/" description="Copy or download self-contained Markdown specs for Next.js, React, Express, NestJS, and TypeScript AI coding agents."}
-@linkcard{title="Security Testing & DevSecOps" href="/architecture/security-and-testing/" description="Review the 5-tool DevSecOps pipeline, CycloneDX SBOM, Cosign signing, and 607 verified automated tests."}
+@linkcard{title="Security Testing & DevSecOps" href="/architecture/security-and-testing/" description="Review the 5-tool DevSecOps pipeline, CycloneDX SBOM, Cosign signing, and 614 verified automated tests across 89 suites."}
