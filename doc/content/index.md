@@ -16,7 +16,7 @@ Self-Hosted IAM.
 
 **AngkorGate** is an open-source, multi-tenant Identity & Access Management (IAM) platform built with **NestJS 12**, **Next.js 16**, and **`oidc-provider`**. Ship isolated **Tenant Workspaces**, standards-compliant OIDC 1.0 / OAuth 2.0, WebAuthn Passkeys, TOTP MFA, 5-minute Step-Up Auth, RBAC, scoped API Keys, and HMAC Webhooks with zero-config SQLite dev startup or PostgreSQL + Redis in production.
 
-**Current Release:** [v0.8.1](https://github.com/whospiko/angkorgate/releases/tag/sdk-v0.8.1)
+**Current Release:** [v0.8.2](https://github.com/whospiko/angkorgate/releases/tag/v0.8.2)
 
 @actions
 @button[5-Minute Quickstart](/getting-started/quickstart/){primary}
@@ -46,7 +46,7 @@ Start developing immediately with embedded `better-sqlite3` and automatic dev se
 
 - **Multi-Tenant Workspaces & App Ownership Isolation (`v0.8.0`)**: Isolate client apps, RBAC roles/permissions, users, API keys, webhooks, audit logs, and HR records across independent Workspaces (`/tenants`, `TenantSwitcher`, `X-Tenant-Id`) with `OWNER`/`ADMIN`/`DEVELOPER`/`MEMBER` delegation and workspace self-registration policy controls.
 - **Keycloak-Grade OIDC 1.0 & OAuth 2.0**: RS256 JWKS, PKCE (RFC 7636), Client Credentials (M2M), Introspection (RFC 7662), Revocation (RFC 7009), and 1-click Keycloak JSON import/export.
-- **Microsoft Entra Admin Center Console UI & 5 Login Templates**: Sharp `0px` flat Fluent 2 Console (`#0F6CBD` Entra Blue, `48px` top shell with `⌘K` search, breadcrumb bar, `EntraPageHeader` blades, and **Tenant Overview**), paired with 5 switchable login templates (`minimal`, `split-editorial`, `glass-aurora`, `enterprise-bento`, `terminal-cyber`) and a drag-and-drop studio in `/settings/content/customizer`.
+- **Microsoft Entra Admin Center Console UI & 5 Login Templates (`v0.8.2`)**: Sharp `0px` flat Fluent 2 Console (`#0F6CBD` Entra Blue, `48px` top shell with `⌘K` search, breadcrumb bar, modular vertical rail blades on `/apps/[code]` and `/employees`, unified `/users` directory card with Role & Verification filters, and full-width `/rbac` catalog with `Roles | Permissions` switcher and action filters), paired with 5 switchable login templates (`minimal`, `split-editorial`, `glass-aurora`, `enterprise-bento`, `terminal-cyber`) and a drag-and-drop studio in `/settings/content/customizer`.
 - **Dual-Bot Live Telegram Alerting & Zero-Downtime Ops**: Configure separate **Login & Security** and **System Changes** Telegram bots live in **Settings → Environment & Providers → Telegram Alerts** with AES-256-GCM encryption and per-bot **Send Test Alert** (zero `.env` edits or restarts), alongside dual-secret rotation grace windows (`1h` to `7d`) and live OAuth provider hot-reload.
 
 @button[Read Overview & Highlights](/getting-started/overview/){secondary}

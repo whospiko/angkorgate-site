@@ -8,7 +8,7 @@ AngkorGate combines fine-grained **Role-Based Access Control (RBAC)** with **zer
 
 ## RBAC Model (`src/rbac/`)
 
-@image{src="/images/console-rbac.png" alt="AngkorGate Console Roles and Permissions RBAC management matrix" expand}
+@image{src="/images/console-rbac.png" alt="AngkorGate Console Roles and Permissions full-width RBAC workspace with segmented Roles/Permissions switcher, Target Scope policy bar, permission previews, and unified table card" expand}
 
 ### 8 Default System Roles
 `SeedRbac` provisions eight built-in system roles:
@@ -54,7 +54,7 @@ Starting in **`v0.6.1`**, `SUPER_ADMIN`, `ADMIN`, and `DEVELOPER` users can choo
 ### Per-App Role Scoping, Batch Matrix & JSON Import/Export (`v0.6.2`)
 To keep multi-application environments clearly separated and easy to automate:
 
-- **Per-App Role Scoping (`appCode` on `roles`)**: Both **Roles** and **Permissions** support optional `appCode` isolation. Built-in `isSystem` roles (`SUPER_ADMIN`, `ADMIN`, etc.) are clearly marked **Platform Global**, while app roles (`CLINIC_MANAGER`, `CLINIC_DOCTOR`, etc.) bind to their target app (`GET /rbac/roles?appCode=...`, `_global` for platform roles). Console `/rbac` includes a unified **Target Application** filter bar synced with `?tab=...&app=...`, and Console `/users` (`/users?app=...`) provides the matching **Target Application** filter (`All Users`, `Global / Unassigned`, or individual app) plus a clickable **App Access** column.
+- **Per-App Role Scoping (`appCode` on `roles`)**: Both **Roles** and **Permissions** support optional `appCode` isolation. Built-in `isSystem` roles (`SUPER_ADMIN`, `ADMIN`, etc.) are clearly marked **Platform Global**, while app roles (`CLINIC_MANAGER`, `CLINIC_DOCTOR`, etc.) bind to their target app (`GET /rbac/roles?appCode=...`, `_global` for platform roles). Console `/rbac` includes a full-width **Roles | Permissions** switcher + **Scope** bar synced with `?tab=...&app=...` (plus Action & Resource filters on Permissions), and Console `/users` (`/users?app=...`) provides the matching **Target Application** bar (`All Users`, `Global / Unassigned`, or individual app), **Role** & **Unverified** filters, and a clickable **App Access** column.
 - **Batch Matrix Builder**: In Console `/rbac` → **Create Permission → Batch Matrix**, enter comma/newline-separated resources and toggle standard/custom actions (`read`, `write`, `delete`, `manage`, `export`) to generate `prefix:resource:action` combinations in one shot.
 - **Portable RBAC JSON Import / Export**: Export scoped or global roles & permissions as versioned `version: "1"` JSON bundles (`GET /rbac/export?appCode=...`) and import across dev/staging/prod idempotently (`POST /rbac/import`) via Console **JSON Import / Export** (file upload, paste, dry-run diff preview, scope override options, and built-in `isSystem` role protection) or via `@angkorgate/sdk`.
 
@@ -116,4 +116,4 @@ Managed at **Console → Webhooks** (`/webhooks`):
 - **Audit Trail**: `AuditInterceptor` and `@Audit` metadata record administrative mutations (client registration, secret rotation, role updates, user lock/unlock, Step-Up reveals) in `audit_logs`, searchable at `/audit`.
 
 @linkcard{title="Multi-Tenant Workspaces & Isolation" href="/guides/multi-tenant-workspaces/" description="Isolate apps, roles, permissions, users, API keys, webhooks, and HR records per workspace with OWNER/ADMIN/DEVELOPER/MEMBER delegation."}
-@linkcard{title="Security Testing & DevSecOps Verification" href="/architecture/security-and-testing/" description="Inspect AngkorGate's 5-tool DevSecOps pipeline (Gitleaks, Semgrep, Trivy + SBOM, Nuclei/ZAP, Cosign) and 630 automated tests across 91 suites."}
+@linkcard{title="Security Testing & DevSecOps Verification" href="/architecture/security-and-testing/" description="Inspect AngkorGate's 5-tool DevSecOps pipeline (Gitleaks, Semgrep, Trivy + SBOM, Nuclei/ZAP, Cosign) and 640 automated tests across 94 suites."}

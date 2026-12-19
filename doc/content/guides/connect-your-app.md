@@ -4,7 +4,7 @@ description: Register an OIDC client in /apps, pick SPA/React, Confidential Web,
 order: 1
 ---
 
-Registering and connecting an external application to **AngkorGate** (`v0.8.0`) takes four steps: switch into your target Workspace in **Console → Workspaces** (or stay in **Default Workspace**), create a client application in **Console → Client Applications** (`/apps`), configure Redirect URIs / Web Origins / Scopes / RBAC / Self-Registration, wire your `.env` and `@angkorgate/*` SDK, and verify OIDC Discovery and secret rotation.
+Registering and connecting an external application to **AngkorGate** (`v0.8.2`) takes four steps: switch into your target Workspace in **Console → Workspaces** (or stay in **Default Workspace**), create a client application in **Console → Client Applications** (`/apps`), configure Redirect URIs / Web Origins / Scopes / RBAC / Self-Registration inside the modular `/apps/[code]` vertical rail blades, wire your `.env` and `@angkorgate/*` SDK, and verify OIDC Discovery and secret rotation.
 
 @note{type="info" title="Clean default client bootstrap"}
 On a clean boot, AngkorGate seeds **only** the first-party `angkorgate-console` client (`demo-app` is opt-in via `SEED_DEMO_APPS=true`, and `clinic-app` is no longer seeded). Always register a dedicated client in `/apps` for each external frontend or backend service.
@@ -64,7 +64,7 @@ Control how new users sign up directly into your application inside `/apps/[code
 2. Choose **Default Role(s) Assigned on Registration** (`defaultRegisterRoles`) from either app-scoped roles (`roles.app_code = <appCode>`) or global roles (falling back to global `defaultRegisterRoles` / `CUSTOMER` when unset).
 3. Link users straight to `/register?app=<appCode>`, or pass **`screen_hint=signup`** in your OIDC authorization URL (`buildAuthorizationUrl({ ..., screenHint: "signup" })`) to open Hosted Sign-Up for that client.
 
-@image{src="/images/console-app-detail.png" alt="AngkorGate Console /apps/[code] detail page showing OAuth 2.0 flows, RBAC Strategy, and Section 4 Self-Registration & Default Role Assignment" expand}
+@image{src="/images/console-app-detail.png" alt="AngkorGate Console /apps/[code] modular detail page showing vertical rail navigation (Overview, URLs & CORS, Flows & RBAC, Self-Registration, Danger Zone), Quick App Template presets, and summary cards" expand}
 
 @image{src="/images/register-minimal.png" alt="AngkorGate hosted self-registration page scoped to an OIDC client application" expand}
 

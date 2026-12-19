@@ -420,16 +420,16 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
   {
     id: "app-detail",
     label: "App Detail",
-    title: "Per-App Flows, RBAC Strategy & Self-Registration Policy",
+    title: "Modular Client Blades, RBAC Strategy & Registration Policy",
     route: "/apps/[code]",
     image: "/images/console-app-detail.png",
-    alt: "AngkorGate Client Detail page showing OAuth 2.0 flows, App-Local vs Centralized RBAC Strategy, and Section 4 Self-Registration & Default Role Assignment",
+    alt: "AngkorGate Client Detail page featuring modular Entra vertical rail blades, Quick App Template presets, summary KPIs, and Section 4 Self-Registration",
     summary:
-      "Configure OAuth 2.0 grant toggles, switch between App-Local Roles and Centralized Permissions, and tailor Section 4 Self-Registration, email verification, auto-enrollment, and default registration roles per client.",
+      "Navigate complex client configuration cleanly via focused vertical rail blades (Overview, URLs & CORS, Flows & RBAC, Self-Registration, Danger Zone), 1-click SPA/Confidential/M2M templates, Dual-Mode RBAC strategy cards, and sticky Save bar.",
     highlights: [
-      "1-click APP_LOCAL vs CENTRALIZED OIDC RBAC Strategy cards",
+      "Entra vertical rail breaking settings into scannable sub-panels",
+      "1-click Quick App Template & APP_LOCAL vs CENTRALIZED strategy cards",
       "Section 4 Self-Registration, Auto-Enroll & Default Role Assignment",
-      "Live Sign-Up Open status badge & + Create App Role shortcut",
     ],
     docsPath: "/guides/connect-your-app",
     docsLabel: "Read App Connection Guide",
@@ -452,31 +452,31 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
   {
     id: "users",
     label: "User Management",
-    title: "User Directory, Roles, App Access & Permission Overrides",
+    title: "User Directory, Role Filters, App Access & Permission Overrides",
     route: "/users & /users/[id]",
     image: "/images/console-users.png",
-    alt: "AngkorGate User Management directory listing users with cute default SVG avatars, Target Application bar, assigned roles, and quick access controls",
+    alt: "AngkorGate User Management unified directory card showing cute default SVG avatars, Target Application bar, status/verification badges, Role filter, and quick access controls",
     summary:
-      "Create, invite, suspend, and audit users with Global vs per-app filtering (/users?app=...), cute default SVG avatars, clickable App Access column, dynamic role assignment, per-user GRANT/REVOKE overrides, MFA/passkeys, and session revocation.",
+      "Filter and manage directory users inside a unified table card with Global vs per-app scope filtering (/users?app=...), Unverified & Role filters, cute default SVG avatars, inline Active/Verified status badges, clickable App Access pills, and per-user GRANT/REVOKE overrides.",
     highlights: [
+      "Unified search, Active/Inactive/Unverified tabs & Role dropdown",
       "Target Application bar for Global / Unassigned or per-app filtering",
-      "Per-user GRANT and REVOKE overrides without role sprawl",
       "Cute kawaii SVG default avatars, MFA inspection & session kill",
     ],
   },
   {
     id: "employees",
     label: "HR & Staff",
-    title: "App-Scoped Staff Directory, Org & Attendance Portal",
+    title: "Grouped Organization Hub, Roster & Attendance Portal",
     route: "/employees",
     image: "/images/console-employees.png",
-    alt: "AngkorGate HR Portal Organization and Staff directory showing HrAppScopeBar Target Application filter, staff KPIs, and CSV import/export",
+    alt: "AngkorGate HR Portal Organization and Staff directory showing grouped vertical rail (People, Time Off, Structure) and compact HrAppScopeBar filter",
     summary:
-      "Organize staff profiles, departments, job titles, public holidays, leave requests, and IP/GPS attendance policies per Tenant Workspace and per client application via HrAppScopeBar—or hide HR modules via enableErpHrModules.",
+      "Navigate Staff Directory, Team Roster, Org Chart, Leave Queue, Public Holidays, Departments, and Job Titles via a grouped vertical rail synced to ?tab= URLs, scoped per Tenant Workspace and client app via HrAppScopeBar.",
     highlights: [
-      "HrAppScopeBar filtering All Apps, Shared / Global & app-scoped staff",
-      "Automatic user_app_access enrollment & OIDC hr:employee claims",
-      "CSV import/export, Org Chart, Leave Queue & Attendance Policies",
+      "Grouped vertical rail (People, Time Off, Structure) with ?tab= URL sync",
+      "Compact HrAppScopeBar filtering Shared / Global & app-scoped staff",
+      "CSV import/export, Leave Quotas & Attendance Policy cross-links",
     ],
     docsPath: "/guides/api-and-audit",
     docsLabel: "Explore HR & Open APIs",
@@ -484,16 +484,16 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
   {
     id: "rbac",
     label: "RBAC Matrix",
-    title: "App-Scoped Roles, Batch Permissions & JSON Sync",
+    title: "Full-Width Roles Catalog, Scope Switcher & Permission Filters",
     route: "/rbac",
     image: "/images/console-rbac.png",
-    alt: "AngkorGate Roles and Permissions RBAC view showing Platform Global vs app-scoped roles, Batch Matrix permissions, and user overrides",
+    alt: "AngkorGate Roles and Permissions full-width workspace with segmented Roles/Permissions switcher, Target Scope policy bar, permission preview tags, and unified table card",
     summary:
-      "Isolate roles and app:resource:action permissions per application vs Platform Global defaults, generate permissions in batch, import/export portable RBAC JSON bundles, and apply per-user GRANT/REVOKE overrides.",
+      "Switch cleanly between Roles and Permissions across Platform Global vs app-specific scopes in a full-width unified card—featuring inline granted-permission previews, Action/Resource filters, Batch Matrix Builder, portable JSON Import/Export, and User Overrides Explorer.",
     highlights: [
-      "Target Application bar separating Platform Global vs app-scoped roles",
-      "Batch Matrix Builder + 1-click Clinic/ShortCourse Presets",
-      "Portable JSON Import/Export (/rbac/export & /rbac/import) with dry-run preview",
+      "Segmented Roles | Permissions switcher & Target Scope policy bar",
+      "Preview granted-permission tags & Action (READ/WRITE/DELETE) filters",
+      "Portable JSON Import/Export (/rbac/export & /rbac/import) + Batch Matrix",
     ],
   },
   {
@@ -711,7 +711,7 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
   },
   {
     capability: "Security & DevSecOps Gates",
-    angkorgate: "5-Tool Pipeline (Gitleaks, Semgrep, Trivy + SBOM, DAST, Cosign) + 630 Tests",
+    angkorgate: "5-Tool Pipeline (Gitleaks, Semgrep, Trivy + SBOM, DAST, Cosign) + 640 Tests",
     keycloak: "Security advisories + external scanners",
     saas: "Managed vendor compliance",
     diy: "Manual ad-hoc audits",
@@ -732,9 +732,9 @@ export const SECURITY_METRICS: SecurityMetricItem[] = [
     detail: "Enforced by Gitleaks (.gitleaks.toml) & Trivy FS/Image strict mode",
   },
   {
-    value: "630",
-    label: "Automated Tests Across 91 Suites",
-    detail: "401 Core Jest + 166 Console tests + 63 across 5 @angkorgate/* SDKs",
+    value: "640",
+    label: "Automated Tests Across 94 Suites",
+    detail: "401 Core Jest + 176 Console tests + 63 across 5 @angkorgate/* SDKs",
   },
   {
     value: "5 Tools",
@@ -814,9 +814,9 @@ export const VERIFICATION_SUITES: VerificationSuiteItem[] = [
   },
   {
     target: "apps/console (Next.js 16)",
-    suites: "40 Suites Passed",
-    tests: "166 Tests",
-    scope: "Workspaces (/tenants) & TenantSwitcher, Platform-Admin Route Guards, Dynamic RBAC Role Options, HR App Scoping (/employees, /attendance), Hosted /register & /verify-email templates, 5 Login Templates & Customizer, and tsc --noEmit",
+    suites: "43 Suites Passed",
+    tests: "176 Tests",
+    scope: "Workspaces (/tenants) & TenantSwitcher, Platform-Admin Route Guards, Modular /apps/[code], Grouped /employees, /users & /rbac Helpers, HR App Scoping, Hosted /register & /verify-email templates, 5 Login Templates & Customizer, and tsc --noEmit",
   },
   {
     target: "@angkorgate/* SDKs (5 Packages)",
@@ -1381,7 +1381,7 @@ export const ANGKORGATE_FAQS: FaqItem[] = [
   },
   {
     q: "What automated security testing and DevSecOps checks does AngkorGate run?",
-    a: "Every AngkorGate Jenkins release pipeline executes a 5-tool open-source DevSecOps stack inside isolated Docker containers alongside 630 automated tests across 91 suites (401 Core Jest unit tests, 166 Console tests, 63 tests across all 5 @angkorgate/* SDKs, plus 152-check SQLite & live container smoke verification): Gitleaks secret scanning, Semgrep SAST (OWASP Top 10, TypeScript, Node.js, React), Trivy FS/Config dependency & Dockerfile auditing, Trivy Image CVE scanning + CycloneDX SBOM generation (sbom-angkorgate.cdx.json), live Nuclei / OWASP ZAP DAST probing against the booted container, and optional Cosign image digest signing. Since v0.8.0, AngkorGate also includes Multi-Tenant Workspaces (/tenants & TenantSwitcher), strict tenant user isolation, workspace-level registration controls, SDK client.tenants & forTenant() scoping, app-scoped HR & Organization workflows (/employees, /attendance, ?appCode=), hosted /register & /verify-email templates, deterministic cute SVG default avatars, and a clean MIT-licensed OSS layout (apps/core, apps/console).",
+    a: "Every AngkorGate Jenkins release pipeline executes a 5-tool open-source DevSecOps stack inside isolated Docker containers alongside 640 automated tests across 94 suites (401 Core Jest unit tests, 176 Console tests, 63 tests across all 5 @angkorgate/* SDKs, plus 152-check SQLite & live container smoke verification): Gitleaks secret scanning, Semgrep SAST (OWASP Top 10, TypeScript, Node.js, React), Trivy FS/Config dependency & Dockerfile auditing, Trivy Image CVE scanning + CycloneDX SBOM generation (sbom-angkorgate.cdx.json), live Nuclei / OWASP ZAP DAST probing against the booted container, and optional Cosign image digest signing. Since v0.8.0–v0.8.2, AngkorGate includes Multi-Tenant Workspaces (/tenants & TenantSwitcher), strict tenant user isolation, workspace-level registration controls, SDK client.tenants & forTenant() scoping, redesigned modular /apps/[code], grouped /employees, unified /users, and full-width /rbac Console workspaces, hosted /register & /verify-email templates, deterministic cute SVG default avatars, and a clean MIT-licensed OSS layout (apps/core, apps/console).",
   },
   {
     q: "What is the difference between M2M client_credentials and Scoped API Keys (ag_live_)?",
