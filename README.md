@@ -1,6 +1,6 @@
 # AngkorGate Site
 
-Showcase website and technical documentation portal for **AngkorGate IAM** — an open-source, self-hosted, single-tenant Identity & Access Management (IAM) and Federated Identity Broker platform ([`whospiko/angkorgate`](https://github.com/whospiko/angkorgate)).
+Showcase website and technical documentation portal for **AngkorGate IAM** — an open-source, self-hosted, multi-tenant Identity & Access Management (IAM) and Federated Identity Broker platform ([`whospiko/angkorgate`](https://github.com/whospiko/angkorgate)).
 
 ## Repository Structure
 

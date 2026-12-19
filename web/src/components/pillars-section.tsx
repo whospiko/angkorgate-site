@@ -21,9 +21,9 @@ const PILLARS = [
   },
   {
     title: "Govern",
-    subtitle: "Step-Up, RBAC & Live Alerts",
+    subtitle: "Multi-Tenant, RBAC & Live Alerts",
     description:
-      "Guard 43 AES-256-GCM settings behind 5-minute Step-Up Sudo, stream Login & System Change alerts to Dual-Bot Telegram channels live, and enforce 8 roles and scoped API keys.",
+      "Isolate apps, users, roles, keys, and HR per Tenant Workspace (/tenants), guard 43 AES-256-GCM settings behind 5-min Step-Up Sudo, and stream Dual-Bot Telegram alerts.",
     icon: PillarIconGreen,
   },
 ];

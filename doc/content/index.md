@@ -14,9 +14,9 @@ Every Identity.
 Self-Hosted IAM.
 @end
 
-**AngkorGate** is an open-source, single-tenant Identity & Access Management (IAM) platform built with **NestJS 12**, **Next.js 16**, and **`oidc-provider`**. Ship standards-compliant OIDC 1.0 / OAuth 2.0, WebAuthn Passkeys, TOTP MFA, 5-minute Step-Up Auth, RBAC, scoped API Keys, and HMAC Webhooks with zero-config SQLite dev startup or PostgreSQL + Redis in production.
+**AngkorGate** is an open-source, multi-tenant Identity & Access Management (IAM) platform built with **NestJS 12**, **Next.js 16**, and **`oidc-provider`**. Ship isolated **Tenant Workspaces**, standards-compliant OIDC 1.0 / OAuth 2.0, WebAuthn Passkeys, TOTP MFA, 5-minute Step-Up Auth, RBAC, scoped API Keys, and HMAC Webhooks with zero-config SQLite dev startup or PostgreSQL + Redis in production.
 
-**Current Release:** [v0.7.1](https://github.com/whospiko/angkorgate/releases/tag/v0.7.1)
+**Current Release:** [v0.8.0](https://github.com/whospiko/angkorgate/releases/tag/v0.8.0)
 
 @actions
 @button[5-Minute Quickstart](/getting-started/quickstart/){primary}
@@ -44,6 +44,7 @@ $ npm run setup && npm run dev
 
 Start developing immediately with embedded `better-sqlite3` and automatic dev seeding—no Docker or external database required—or boot production with **zero environment variables** (`start`) and configure PostgreSQL, SQLite, Redis, Server URL, and your root admin right inside the `/setup` web wizard.
 
+- **Multi-Tenant Workspaces & App Ownership Isolation (`v0.8.0`)**: Isolate client apps, RBAC roles/permissions, users, API keys, webhooks, audit logs, and HR records across independent Workspaces (`/tenants`, `TenantSwitcher`, `X-Tenant-Id`) with `OWNER`/`ADMIN`/`DEVELOPER`/`MEMBER` delegation and workspace self-registration policy controls.
 - **Keycloak-Grade OIDC 1.0 & OAuth 2.0**: RS256 JWKS, PKCE (RFC 7636), Client Credentials (M2M), Introspection (RFC 7662), Revocation (RFC 7009), and 1-click Keycloak JSON import/export.
 - **Microsoft Entra Admin Center Console UI & 5 Login Templates**: Sharp `0px` flat Fluent 2 Console (`#0F6CBD` Entra Blue, `48px` top shell with `⌘K` search, breadcrumb bar, `EntraPageHeader` blades, and **Tenant Overview**), paired with 5 switchable login templates (`minimal`, `split-editorial`, `glass-aurora`, `enterprise-bento`, `terminal-cyber`) and a drag-and-drop studio in `/settings/content/customizer`.
 - **Dual-Bot Live Telegram Alerting & Zero-Downtime Ops**: Configure separate **Login & Security** and **System Changes** Telegram bots live in **Settings → Environment & Providers → Telegram Alerts** with AES-256-GCM encryption and per-bot **Send Test Alert** (zero `.env` edits or restarts), alongside dual-secret rotation grace windows (`1h` to `7d`) and live OAuth provider hot-reload.
@@ -138,7 +139,7 @@ Register an external app in `/apps` and pick the right flow in our [Client Types
 ## Frequently Asked Questions
 
 ### What is AngkorGate IAM?
-AngkorGate is an open-source, self-hosted, single-tenant Identity & Access Management (IAM) platform built on NestJS 12, Next.js 16, and `oidc-provider` v9 with standards-compliant OIDC 1.0 / OAuth 2.0, RBAC, and official TypeScript SDKs.
+AngkorGate is an open-source, self-hosted, multi-tenant Identity & Access Management (IAM) platform built on NestJS 12, Next.js 16, and `oidc-provider` v9 with isolated Tenant Workspaces (`/tenants`), standards-compliant OIDC 1.0 / OAuth 2.0, RBAC, and official TypeScript SDKs.
 
 ### Does AngkorGate require Docker or PostgreSQL for local development?
 No. Local development runs out of the box with embedded SQLite (`better-sqlite3`) and an in-memory cache via `npm run setup && npm run dev`, or in a single container using `docker run ... start-dev`, and promotes to PostgreSQL 16 and Redis 7 in production (`start`).

@@ -115,4 +115,5 @@ Managed at **Console → Webhooks** (`/webhooks`):
 - **Rate Limiting**: Global `AppThrottlerGuard` (default 60 requests/minute/IP).
 - **Audit Trail**: `AuditInterceptor` and `@Audit` metadata record administrative mutations (client registration, secret rotation, role updates, user lock/unlock, Step-Up reveals) in `audit_logs`, searchable at `/audit`.
 
-@linkcard{title="Security Testing & DevSecOps Verification" href="/architecture/security-and-testing/" description="Inspect AngkorGate's 5-tool DevSecOps pipeline (Gitleaks, Semgrep, Trivy + SBOM, Nuclei/ZAP, Cosign) and 614 automated tests across 89 suites."}
+@linkcard{title="Multi-Tenant Workspaces & Isolation" href="/guides/multi-tenant-workspaces/" description="Isolate apps, roles, permissions, users, API keys, webhooks, and HR records per workspace with OWNER/ADMIN/DEVELOPER/MEMBER delegation."}
+@linkcard{title="Security Testing & DevSecOps Verification" href="/architecture/security-and-testing/" description="Inspect AngkorGate's 5-tool DevSecOps pipeline (Gitleaks, Semgrep, Trivy + SBOM, Nuclei/ZAP, Cosign) and 629 automated tests across 91 suites."}

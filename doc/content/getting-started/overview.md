@@ -1,17 +1,17 @@
 ---
 title: Overview & Highlights
-description: Learn what AngkorGate IAM is, how its single-tenant NestJS and Next.js architecture works, and when to choose it over Keycloak or Auth0.
+description: Learn what AngkorGate IAM is, how its multi-tenant NestJS and Next.js workspace architecture works, and when to choose it over Keycloak or Auth0.
 order: 1
 ---
 
 ![AngkorGate Brand Mark](/images/angkorgate-logo.jpeg)
 
-**AngkorGate** {badge.success:self-hosted} {badge.info:single-tenant} is an open-source (`MIT License`), self-hosted Identity & Access Management (IAM) and OIDC 1.0 / OAuth 2.0 platform (`https://github.com/whospiko/angkorgate.git`, authored by Heng Kakada). Built with a **NestJS 12 Core Engine** (`apps/core`), a **Next.js 16 Admin Console & `/account` Portal** (`apps/console`), and five official TypeScript SDK packages (`@angkorgate/sdk`, `@angkorgate/react`, `@angkorgate/nextjs`, `@angkorgate/express`, `@angkorgate/nestjs`), AngkorGate provides a single-container TypeScript alternative to heavy Java IAM servers and hosted SaaS auth.
+**AngkorGate** {badge.success:self-hosted} {badge.info:multi-tenant} is an open-source (`MIT License`), self-hosted Identity & Access Management (IAM) and OIDC 1.0 / OAuth 2.0 platform (`https://github.com/whospiko/angkorgate.git`, authored by Heng Kakada). Built with a **NestJS 12 Core Engine** (`apps/core`), a **Next.js 16 Admin Console & `/account` Portal** (`apps/console`), and five official TypeScript SDK packages (`@angkorgate/sdk`, `@angkorgate/react`, `@angkorgate/nextjs`, `@angkorgate/express`, `@angkorgate/nestjs`), AngkorGate provides a single-container TypeScript alternative to heavy Java IAM servers and hosted SaaS auth.
 
 @image{src="/images/console-dashboard.png" alt="AngkorGate Admin Center dashboard showing portal workspaces and live metrics" expand}
 
-@note{type="info" title="Single-Tenant by Design"}
-AngkorGate is intentionally engineered as a focused, single-tenant IAM gateway. Multi-tenancy is explicitly out of scope so every deployment stays lean, predictable, and easy to self-host.
+@note{type="info" title="Multi-Tenant Workspaces Included (v0.8.0+)"}
+AngkorGate supports isolated **Tenant Workspaces** (`/tenants` & `TenantSwitcher`) so independent teams or external friend projects can manage their own apps, users, RBAC roles/permissions, API keys, webhooks, audit logs, and HR records with `OWNER` / `ADMIN` / `DEVELOPER` / `MEMBER` delegation—without seeing platform admins or sibling workspaces. See [Multi-Tenant Workspaces & Isolation](/guides/multi-tenant-workspaces/).
 @end
 
 ## Why Developers Choose AngkorGate
@@ -42,6 +42,7 @@ AngkorGate is intentionally engineered as a focused, single-tenant IAM gateway. 
 | Dual-Bot live Telegram login & audit alerts | ✓ | ✗ |
 | Entra-inspired sharp flat Console UI | ✓ | ✗ |
 | 5 login templates & drag-and-drop customizer | ✓ | ✗ |
+| Multi-tenant Workspaces & delegated ownership | ✓ | ~ |
 | Optional white-label CMS & ERP/HR toggle | ✓ | ✗ |
 @end
 
@@ -51,19 +52,19 @@ AngkorGate is intentionally engineered as a focused, single-tenant IAM gateway. 
 | --- | --- |
 | **Backend Core (`angkorgate-core`)** | NestJS 12, TypeScript, TypeORM, `oidc-provider` v9, `@simplewebauthn/server` v14, Passport.js, `jose`, `bcrypt`, `otplib`, `nodemailer`, `qrcode`, `@nestjs/swagger`, `@nestjs/throttler` |
 | **Frontend Console (`angkorgate-console`)** | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, shadcn / Base UI (`@base-ui/react`), Remixicon, `next-themes`, `zod`, `leaflet` |
-| **Databases** | SQLite (`better-sqlite3`, local dev or single-node `/setup`) / PostgreSQL 15–16+ (`pg` + 46 TypeORM migrations, production) |
+| **Databases** | SQLite (`better-sqlite3`, local dev or single-node `/setup`) / PostgreSQL 15–16+ (`pg` + 47 TypeORM migrations, production) |
 | **Cache & Sessions** | Redis (`ioredis`) with automatic in-memory LRU fallback when `REDIS_ENABLED=false` |
 | **SDK Packaging** | `tsup` (dual ESM + CJS + `.d.ts`), Node `tsx --test`, Web `fetch` & Web Crypto `crypto.subtle` |
 
 ## When to Choose AngkorGate vs Keycloak or Auth0
 
 - **Choose AngkorGate over Keycloak** when you want a TypeScript/Node.js IAM stack with zero-config SQLite local startup (`start-dev`), lower memory footprint than JVM realms, built-in `@angkorgate/*` framework adapters, and 1-click Keycloak client JSON import/export for migration.
-- **Choose AngkorGate over Auth0 / Clerk** when you need full data residency and self-hosting (`ghcr.io/whospiko/angkorgate:latest` on Docker or Kubernetes), zero per-MAU SaaS pricing, predictable single-tenant governance, and direct control over RS256 JWKS signing keys.
-- **Choose Keycloak instead** if your organization strictly requires multi-tenant realm isolation, SAML 2.0 / Kerberos federation out of the box, or an existing JVM extension ecosystem.
+- **Choose AngkorGate over Auth0 / Clerk** when you need full data residency and self-hosting (`ghcr.io/whospiko/angkorgate:latest` on Docker or Kubernetes), zero per-MAU SaaS pricing, isolated Multi-Tenant Workspaces, and direct control over RS256 JWKS signing keys.
+- **Choose Keycloak instead** if your organization strictly requires SAML 2.0 / Kerberos federation out of the box or an existing JVM extension ecosystem.
 
 ## Next Steps
 
 @linkcard{title="5-Minute Quickstart" href="/getting-started/quickstart/" description="Install dependencies, boot Core and Console in SQLite dev mode, and inspect your OIDC Discovery endpoint."}
-@linkcard{title="System Architecture" href="/architecture/overview/" description="Explore the monorepo layout, module boundaries, and request topology."}
+@linkcard{title="Multi-Tenant Workspaces & Isolation" href="/guides/multi-tenant-workspaces/" description="Create isolated workspaces for teams or partner apps, delegate OWNER/DEVELOPER access, and control workspace signup policy."}
 @linkcard{title="AI Agent Integration Playbooks (.md)" href="/guides/ai-agent-integration/" description="Copy or download self-contained Markdown specs for Next.js, React, Express, NestJS, and TypeScript AI coding agents."}
-@linkcard{title="Security Testing & DevSecOps" href="/architecture/security-and-testing/" description="Review the 5-tool DevSecOps pipeline, CycloneDX SBOM, Cosign signing, and 614 verified automated tests across 89 suites."}
+@linkcard{title="Security Testing & DevSecOps" href="/architecture/security-and-testing/" description="Review the 5-tool DevSecOps pipeline, CycloneDX SBOM, Cosign signing, and 629 verified automated tests across 91 suites."}

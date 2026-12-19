@@ -33,7 +33,7 @@ const siteUrl = getSiteUrl();
 
 const ROOT_TITLE = "AngkorGate IAM — One Gateway. Every Identity.";
 const ROOT_DESCRIPTION =
-  "Open-source, self-hostable single-tenant Identity & Access Management (IAM) platform built with NestJS 12 and Next.js 16. OIDC 1.0, OAuth 2.0, PKCE, WebAuthn Passkeys, RBAC, Step-Up Auth, Scoped API Keys, and official TypeScript SDKs.";
+  "Open-source, self-hostable multi-tenant Identity & Access Management (IAM) platform built with NestJS 12 and Next.js 16. Isolated Tenant Workspaces, OIDC 1.0, OAuth 2.0, PKCE, WebAuthn Passkeys, RBAC, Step-Up Auth, Scoped API Keys, and official TypeScript SDKs.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

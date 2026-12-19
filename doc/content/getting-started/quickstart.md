@@ -81,7 +81,7 @@ Open `http://127.0.0.1:8080/setup` (or `https://auth.yourdomain.com/setup` behin
 
 ### Automatic live switch (zero restart)
 
-When you submit `/setup`, Core runs all 46 TypeORM migrations (for PostgreSQL), writes `/data/config.json` (`0600`, with DB and Redis passwords encrypted via **AES-256-GCM**), switches in-process from `SetupAppModule` to the full `AppModule`, locks `/setup` (`403 Forbidden`), and redirects straight to `/dashboard?welcome=1`.
+When you submit `/setup`, Core runs all 47 TypeORM migrations (for PostgreSQL), writes `/data/config.json` (`0600`, with DB and Redis passwords encrypted via **AES-256-GCM**), switches in-process from `SetupAppModule` to the full `AppModule`, locks `/setup` (`403 Forbidden`), and redirects straight to `/dashboard?welcome=1`.
 @end
 
 [Local Source (`npm run dev`)]

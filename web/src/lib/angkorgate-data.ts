@@ -300,16 +300,18 @@ export const FEATURE_HIGHLIGHTS: FeatureItem[] = [
   },
   {
     id: "entra-ui",
-    badge: "Entra Admin Center UI",
-    title: "Sharp-Flat Console UX/UI Architecture",
+    badge: "Multi-Tenant & Entra UI",
+    title: "Multi-Tenant Workspaces & Entra UI",
     description:
-      "Redesigned after Microsoft Entra Admin Center with crisp 0px sharp flat geometry, #0F6CBD Entra Blue palette, unified admin portal hierarchy, and stacked accessible forms across Users, Apps, RBAC, OIDC Discovery, Content Customizer, and Settings.",
+      "Isolate apps, users, roles, API keys, webhooks, and HR records per Tenant Workspace (/tenants & TenantSwitcher) inside a crisp 0px Entra Admin Center Console UI with platform-admin route boundaries.",
     bullets: [
-      "48px sticky Entra shell, breadcrumb bar & 2px active rail",
-      "EntraPageHeader blades with crisp 1px hairlines (shadow-none)",
-      "Accessible stacked forms across all 18 console views",
+      "OWNER/ADMIN/DEVELOPER/MEMBER workspace delegation (X-Tenant-Id)",
+      "Strict tenant user isolation & workspace-level registration switch",
+      "48px Entra shell, stacked forms & role-filtered navigation",
     ],
     accent: "indigo",
+    docsPath: "/guides/multi-tenant-workspaces",
+    docsLabel: "Multi-Tenant Workspaces Guide",
   },
   {
     id: "rbac",
@@ -561,12 +563,12 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
   {
     id: "topology",
     label: "Architecture",
-    title: "Single-Tenant Gateway & Storage Topology",
+    title: "Multi-Tenant Gateway & Storage Topology",
     route: "Core :8080 • Console :4000",
     image: "/images/architecture-topology.svg",
     alt: "AngkorGate system topology diagram connecting SDKs and Edge Proxy to Next.js Console, NestJS Core, SQLite/PostgreSQL, and Redis",
     summary:
-      "Zero-config SQLite + in-memory cache out of the box, scaling cleanly to PostgreSQL 16 (46 migrations), Redis 7, and single-origin Nginx + Cloudflare termination.",
+      "Zero-config SQLite + in-memory cache out of the box, scaling cleanly to PostgreSQL 16 (47 migrations with Multi-Tenant Workspaces), Redis 7, and single-origin Nginx + Cloudflare termination.",
     highlights: [
       "Core NestJS 12 engine on :8080, Console Next.js 16 on :4000",
       "Automatic in-memory LRU fallback when Redis is off",
@@ -633,8 +635,15 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
     diy: "Hand-coded login pages",
   },
   {
+    capability: "Multi-Tenant Workspaces",
+    angkorgate: "Native /tenants & TenantSwitcher (zero cross-tenant leakage)",
+    keycloak: "Heavy Realms (complex cross-realm wiring)",
+    saas: "Enterprise / B2B plan add-ons",
+    diy: "Manual tenant_id scoping everywhere",
+  },
+  {
     capability: "Security & DevSecOps Gates",
-    angkorgate: "5-Tool Pipeline (Gitleaks, Semgrep, Trivy + SBOM, DAST, Cosign) + 614 Tests",
+    angkorgate: "5-Tool Pipeline (Gitleaks, Semgrep, Trivy + SBOM, DAST, Cosign) + 629 Tests",
     keycloak: "Security advisories + external scanners",
     saas: "Managed vendor compliance",
     diy: "Manual ad-hoc audits",
@@ -655,9 +664,9 @@ export const SECURITY_METRICS: SecurityMetricItem[] = [
     detail: "Enforced by Gitleaks (.gitleaks.toml) & Trivy FS/Image strict mode",
   },
   {
-    value: "614",
-    label: "Automated Tests Across 89 Suites",
-    detail: "393 Core Jest + 159 Console tests + 62 across 5 @angkorgate/* SDKs",
+    value: "629",
+    label: "Automated Tests Across 91 Suites",
+    detail: "401 Core Jest + 166 Console tests + 62 across 5 @angkorgate/* SDKs",
   },
   {
     value: "5 Tools",
@@ -731,15 +740,15 @@ export const SECURITY_PIPELINE_GATES: SecurityPipelineGateItem[] = [
 export const VERIFICATION_SUITES: VerificationSuiteItem[] = [
   {
     target: "apps/core (NestJS 12)",
-    suites: "44 Suites Passed",
-    tests: "393 Unit Tests",
-    scope: "Auth, Per-App HR Scoping (Staff, Depts, Job Titles, Holidays, Policies), App-Scoped Self-Registration & Verification, Cute SVG Default Avatars, OIDC Discovery/JWKS, Dual-Mode & App-Scoped RBAC + JSON Export/Import, Passkeys, Passwordless, Step-Up, API Keys, App Access Assignment, plus oxlint & 152-check SQLite E2E smoke",
+    suites: "45 Suites Passed",
+    tests: "401 Unit Tests",
+    scope: "Multi-Tenant Workspaces & User Isolation, Workspace Self-Registration Policy, Auth, Per-App HR Scoping, Cute SVG Avatars, OIDC Discovery/JWKS, Dual-Mode RBAC + JSON Export/Import, Passkeys, Step-Up, API Keys, plus oxlint & 152-check SQLite E2E smoke",
   },
   {
     target: "apps/console (Next.js 16)",
-    suites: "39 Suites Passed",
-    tests: "159 Tests",
-    scope: "Runtime config helpers, HR App Scoping (/employees, /attendance), Hosted /register & /verify-email templates, App/RBAC Zod schemas, Per-App Registration & Default Role UI, Users Directory app filtering, 5 Login Templates & Customizer, Entra navigation guards, and tsc --noEmit",
+    suites: "40 Suites Passed",
+    tests: "166 Tests",
+    scope: "Workspaces (/tenants) & TenantSwitcher, Platform-Admin Route Guards, Dynamic RBAC Role Options, HR App Scoping (/employees, /attendance), Hosted /register & /verify-email templates, 5 Login Templates & Customizer, and tsc --noEmit",
   },
   {
     target: "@angkorgate/* SDKs (5 Packages)",
@@ -1264,7 +1273,7 @@ export const API_ENVELOPE_SAMPLE = `{
 export const ANGKORGATE_FAQS: FaqItem[] = [
   {
     q: "What is AngkorGate IAM, and how does it compare to Keycloak or Auth0?",
-    a: "AngkorGate is an open-source, self-hosted single-tenant IAM platform built on NestJS 12 (:8080) and Next.js 16 (:4000). Unlike Keycloak's JVM footprint or Auth0's per-MAU SaaS pricing, it starts in seconds with zero-config SQLite, RS256 OIDC 1.0, PKCE, RBAC, 5-minute Step-Up Sudo, and Scoped API Keys with zero MAU fees.",
+    a: "AngkorGate is an open-source, self-hosted multi-tenant IAM platform built on NestJS 12 (:8080) and Next.js 16 (:4000). Unlike Keycloak's JVM footprint or Auth0's per-MAU SaaS pricing, it starts in seconds with zero-config SQLite, isolated Tenant Workspaces (/tenants), RS256 OIDC 1.0, PKCE, RBAC, 5-minute Step-Up Sudo, and Scoped API Keys with zero MAU fees.",
   },
   {
     q: "Can I start with zero-config SQLite and scale to PostgreSQL and Redis in production?",
@@ -1304,7 +1313,7 @@ export const ANGKORGATE_FAQS: FaqItem[] = [
   },
   {
     q: "What automated security testing and DevSecOps checks does AngkorGate run?",
-    a: "Every AngkorGate Jenkins release pipeline executes a 5-tool open-source DevSecOps stack inside isolated Docker containers alongside 614 automated tests across 89 suites (393 Core Jest unit tests, 159 Console tests, 62 tests across all 5 @angkorgate/* SDKs, plus 152-check SQLite & live container smoke verification): Gitleaks secret scanning, Semgrep SAST (OWASP Top 10, TypeScript, Node.js, React), Trivy FS/Config dependency & Dockerfile auditing, Trivy Image CVE scanning + CycloneDX SBOM generation (sbom-angkorgate.cdx.json), live Nuclei / OWASP ZAP DAST probing against the booted container, and optional Cosign image digest signing. For end-user registration and multi-app HR governance, AngkorGate v0.7.1 also includes app-scoped HR & Organization workflows (/employees, /attendance, ?appCode=), hosted /register & /verify-email templates, per-app default roles, deterministic cute SVG default profile avatars (/auth/avatars/cute/:seed), and a clean MIT-licensed OSS layout (apps/core, apps/console).",
+    a: "Every AngkorGate Jenkins release pipeline executes a 5-tool open-source DevSecOps stack inside isolated Docker containers alongside 629 automated tests across 91 suites (401 Core Jest unit tests, 166 Console tests, 62 tests across all 5 @angkorgate/* SDKs, plus 152-check SQLite & live container smoke verification): Gitleaks secret scanning, Semgrep SAST (OWASP Top 10, TypeScript, Node.js, React), Trivy FS/Config dependency & Dockerfile auditing, Trivy Image CVE scanning + CycloneDX SBOM generation (sbom-angkorgate.cdx.json), live Nuclei / OWASP ZAP DAST probing against the booted container, and optional Cosign image digest signing. Since v0.8.0, AngkorGate also includes Multi-Tenant Workspaces (/tenants & TenantSwitcher), strict tenant user isolation, workspace-level registration controls, app-scoped HR & Organization workflows (/employees, /attendance, ?appCode=), hosted /register & /verify-email templates, deterministic cute SVG default avatars, and a clean MIT-licensed OSS layout (apps/core, apps/console).",
   },
   {
     q: "What is the difference between M2M client_credentials and Scoped API Keys (ag_live_)?",

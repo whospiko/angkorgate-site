@@ -17,7 +17,7 @@ export function SiteFooter() {
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl space-y-2">
               <p className="font-mono text-xs font-medium text-[#007b83] dark:text-[#24c1e0]">
-                SELF-HOSTED • SINGLE-TENANT • ZERO-CONFIG SQLITE DEV
+                SELF-HOSTED • MULTI-TENANT • ZERO-CONFIG SQLITE DEV
               </p>
               <h2 className="text-2xl font-normal tracking-tight text-foreground sm:text-3xl">
                 Boot your own OIDC &amp; Passkey gateway in 60 seconds.

@@ -36,6 +36,8 @@
   items:
     - label: Connect Your App
       link: /guides/connect-your-app/
+    - label: Multi-Tenant Workspaces & Isolation
+      link: /guides/multi-tenant-workspaces/
     - label: Client Types & OAuth 2.0 Flows
       link: /guides/oauth-client-types/
     - label: Official SDKs & Packages

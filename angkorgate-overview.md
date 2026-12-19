@@ -1,7 +1,7 @@
 # AngkorGate IAM — Complete Codebase Overview & Technical Reference
 
 > **"One Gateway. Every Identity."**
-> An open-source, self-hostable, single-tenant Identity & Access Management (IAM) platform built with **NestJS 12**, **TypeORM**, **`oidc-provider`**, **Next.js 16**, and **Tailwind CSS v4** — engineered to provide Keycloak-grade OIDC/OAuth 2.0, WebAuthn Passkeys, Step-Up Auth, RBAC, API Keys, Webhooks, and optional Workforce/CRM modules with zero-config local startup.
+> An open-source, self-hostable, multi-tenant Identity & Access Management (IAM) platform built with **NestJS 12**, **TypeORM**, **`oidc-provider`**, **Next.js 16**, and **Tailwind CSS v4** — engineered to provide Keycloak-grade OIDC/OAuth 2.0, Multi-Tenant Workspaces, WebAuthn Passkeys, Step-Up Auth, RBAC, API Keys, Webhooks, and optional Workforce/CRM modules with zero-config local startup.
 
 ---
 
@@ -10,9 +10,9 @@
 AngkorGate is a self-hosted **Identity & Access Management (IAM)** and **Federated Identity Broker** platform designed as a clean, developer-friendly alternative to heavy enterprise IAM suites.
 
 ### Scope, Repository & Design Philosophy
-- **Repository**: `https://github.com/whospiko/angkorgate.git` (Author: `Heng Kakada`, root workspace `v0.6.2`, Core `v0.6.2`, SDK packages `v0.6.2`; `MIT License (planned)`, external contributions currently closed per `Readme.md`).
-- **Verified DevSecOps & Test Assurance**: Automated Jenkins pipeline (`Jenkinsfile`) runs a 5-tool open-source DevSecOps stack (**Gitleaks**, **Semgrep SAST**, **Trivy FS/Config + Image CVEs & CycloneDX SBOM**, **Nuclei / OWASP ZAP DAST**, and **Cosign** digest signing) alongside **582 tests across 84 suites** (`367` Core Jest + `153` Console + `62` across 5 `@angkorgate/*` SDKs), `smoke:sqlite` (`152` checks), and live single-container boot smoke checks.
-- **Single-Tenant by Design**: AngkorGate is intentionally built as a focused, single-tenant IAM gateway (multi-tenancy is explicitly listed as a non-feature in `Readme.md`).
+- **Repository**: `https://github.com/whospiko/angkorgate.git` (Author: `Heng Kakada`, root workspace `v0.8.0`, Core `v0.8.0`, SDK packages `v0.8.0`; `MIT License`, external contributions currently closed per `README.md`).
+- **Verified DevSecOps & Test Assurance**: Automated Jenkins pipeline (`Jenkinsfile`) runs a 5-tool open-source DevSecOps stack (**Gitleaks**, **Semgrep SAST**, **Trivy FS/Config + Image CVEs & CycloneDX SBOM**, **Nuclei / OWASP ZAP DAST**, and **Cosign** digest signing) alongside **629 automated tests across 91 suites** (`401` Core Jest + `166` Console + `62` across 5 `@angkorgate/*` SDKs), `smoke:sqlite` (`152` checks), and live single-container boot smoke checks.
+- **Multi-Tenant Workspaces & App Ownership Isolation (`v0.8.0+`)**: Organizes applications, RBAC roles/permissions, users, API keys, webhooks, audit logs, and optional HR/ERP records into isolated workspaces (`tenants` & `tenant_members` with `OWNER`/`ADMIN`/`DEVELOPER`/`MEMBER` collaborator roles, `X-Tenant-Id` / `angkorgate_tenant` switcher, and workspace-level registration controls) while letting platform admins manage all workspaces globally.
 - **Zero-Config Local Dev + Production Scale**: Uses `better-sqlite3` (`./dev.sqlite` or `:memory:`) for instant local boot without Docker or PostgreSQL, and TypeORM migrations with PostgreSQL (`pg`) + Redis (`ioredis`) for production.
 - **Modular Monorepo Layout**:
 
@@ -34,7 +34,7 @@ angkorgate/
 │   │   ├── cache/                # Redis (ioredis) with automatic in-memory LRU fallback
 │   │   ├── common/               # Filters, TransformInterceptor, RequestIdMiddleware, AppThrottlerGuard, DB helpers
 │   │   ├── config/               # Environment & database configuration loader
-│   │   ├── database/             # TypeORM data-source & 43 incremental migrations (incl. AddUserAppAccess, AddAppRbacModeAndAppPermissions, AddAppCodeToRoles)
+│   │   ├── database/             # TypeORM data-source & 47 incremental migrations (incl. AddUserAppAccess, AddAppRbacModeAndAppPermissions, AddAppCodeToRoles, AddMultiTenantAndAppOwnership)
 │   │   ├── employees/            # Optional HR/Workforce: staff, org chart, departments, schedules, attendance, leaves, docs, position schemas
 │   │   ├── notifications/        # Mail (console/SMTP), SMS (console/Twilio/webhook), and DevOutbox capture
 │   │   ├── oauth/                # Inbound Social Identity Brokering (Google, GitHub, Discord, Microsoft, Telegram, Apple)

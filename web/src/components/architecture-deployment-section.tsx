@@ -97,8 +97,8 @@ const PROD_STEPS = [
 
 const FAQS = [
   {
-    q: "Is AngkorGate multi-tenant?",
-    a: "No. AngkorGate is intentionally designed as a focused, single-tenant IAM gateway. Multi-tenancy is explicitly listed as a non-feature so your roles, OIDC scopes, branding CMS, and security policies remain clean and predictable.",
+    q: "Does AngkorGate support multi-tenant workspaces?",
+    a: "Yes. Starting in v0.8.0, AngkorGate includes Multi-Tenant Workspaces (/tenants & TenantSwitcher) so independent teams or friend projects can manage their own isolated applications, RBAC roles/permissions, users, API keys, webhooks, audit logs, and HR records — with OWNER/ADMIN/DEVELOPER/MEMBER workspace roles, workspace self-registration policy controls, and zero cross-tenant or platform-admin leakage.",
   },
   {
     q: "What is the difference between Docker start-dev and production start?",
