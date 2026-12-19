@@ -6,6 +6,8 @@ order: 2
 
 **AngkorGate** (`v0.8.0+`) supports **Multi-Tenant Workspaces**, allowing platform operators to host independent teams, staging/production environments, or external partner projects on a single AngkorGate instance without cross-tenant data exposure.
 
+@image{src="/images/console-tenants.png" alt="AngkorGate Console Workspaces and tenants page showing the All Workspaces TenantSwitcher and Default Workspace controls" expand}
+
 ## How Tenant Workspaces Work
 
 Every isolated workspace is backed by the `tenants` and `tenant_members` schema (`1700000045000-AddMultiTenantAndAppOwnership.ts`):

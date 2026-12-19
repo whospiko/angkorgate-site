@@ -64,6 +64,10 @@ Control how new users sign up directly into your application inside `/apps/[code
 2. Choose **Default Role(s) Assigned on Registration** (`defaultRegisterRoles`) from either app-scoped roles (`roles.app_code = <appCode>`) or global roles (falling back to global `defaultRegisterRoles` / `CUSTOMER` when unset).
 3. Link users straight to `/register?app=<appCode>`, or pass **`screen_hint=signup`** in your OIDC authorization URL (`buildAuthorizationUrl({ ..., screenHint: "signup" })`) to open Hosted Sign-Up for that client.
 
+@image{src="/images/console-app-detail.png" alt="AngkorGate Console /apps/[code] detail page showing OAuth 2.0 flows, RBAC Strategy, and Section 4 Self-Registration & Default Role Assignment" expand}
+
+@image{src="/images/register-minimal.png" alt="AngkorGate hosted self-registration page scoped to an OIDC client application" expand}
+
 ### Per-App User Access Assignment (Optional)
 If you host multiple apps on one AngkorGate gateway (for example, `clinic-app` and `shortcourse-app`) and want accounts isolated per application:
 1. Enable **Require User Assignment** (`requireAppAssignment: true`) in `/apps/[code]` → **Settings** (or **Users** tab).

@@ -361,14 +361,31 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
     title: "Entra-Inspired Unified Portal Hub & Operations",
     route: "/dashboard",
     image: "/images/console-dashboard.png",
-    alt: "AngkorGate Microsoft Entra Admin Center-inspired Console dashboard with #0F6CBD Entra Blue accents, 0px sharp flat cards, breadcrumb bar, and Portal Hub",
+    alt: "AngkorGate Microsoft Entra Admin Center-inspired Console dashboard with #0F6CBD Entra Blue accents, 0px sharp flat cards, TenantSwitcher, and cute admin avatar",
     summary:
-      "Redesigned after Microsoft Entra Admin Center with 0px sharp flat geometry, #0F6CBD Entra Blue accents, 48px sticky shell, breadcrumb bar, 2px active rail, EntraPageHeader blades, and five role-filtered portals with Cmd+K search.",
+      "Redesigned after Microsoft Entra Admin Center with 0px sharp flat geometry, #0F6CBD Entra Blue accents, 48px sticky shell with TenantSwitcher, breadcrumb bar, 2px active rail, EntraPageHeader blades, and five role-filtered portals with Cmd+K search.",
     highlights: [
       "0px sharp flat Fluent 2 Neutral Slate + #0F6CBD Entra Blue palette",
-      "Unified portal hierarchy & 2px left active sidebar rail",
+      "Unified portal hierarchy, TenantSwitcher & cute SVG default avatars",
       "Cmd+K command launcher across users, apps & quick actions",
     ],
+  },
+  {
+    id: "tenants",
+    label: "Workspaces",
+    title: "Multi-Tenant Workspaces & Delegated Ownership",
+    route: "/tenants",
+    image: "/images/console-tenants.png",
+    alt: "AngkorGate Console Workspaces and tenants page showing All Workspaces TenantSwitcher, Default Workspace, role badges, and New Workspace action",
+    summary:
+      "Create isolated Tenant Workspaces for independent teams, staging environments, or external projects—scoping client apps, RBAC roles, users, API keys, webhooks, audit logs, and HR records without cross-tenant leakage.",
+    highlights: [
+      "OWNER, ADMIN, DEVELOPER & MEMBER workspace delegation (X-Tenant-Id)",
+      "Workspace-level Allow App Self-Registration & active kill switches",
+      "Instant TenantSwitcher bar (All Workspaces or focused tenant)",
+    ],
+    docsPath: "/guides/multi-tenant-workspaces",
+    docsLabel: "Read Multi-Tenant Workspaces Guide",
   },
   {
     id: "setup",
@@ -389,7 +406,7 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
     id: "apps",
     label: "OIDC Clients",
     title: "Client Application Registry, User Access & Dual-Secret Rotation",
-    route: "/apps & /apps/[code]",
+    route: "/apps",
     image: "/images/console-apps.png",
     alt: "AngkorGate Client Applications page listing Public SPA and Confidential OIDC clients with PKCE, M2M, and Assigned Only badges",
     summary:
@@ -399,6 +416,23 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
       "Per-app Require User Assignment toggle to restrict sign-in & silent SSO per client",
       "Expiring secondary secrets (1h–7d grace periods)",
     ],
+  },
+  {
+    id: "app-detail",
+    label: "App Detail",
+    title: "Per-App Flows, RBAC Strategy & Self-Registration Policy",
+    route: "/apps/[code]",
+    image: "/images/console-app-detail.png",
+    alt: "AngkorGate Client Detail page showing OAuth 2.0 flows, App-Local vs Centralized RBAC Strategy, and Section 4 Self-Registration & Default Role Assignment",
+    summary:
+      "Configure OAuth 2.0 grant toggles, switch between App-Local Roles and Centralized Permissions, and tailor Section 4 Self-Registration, email verification, auto-enrollment, and default registration roles per client.",
+    highlights: [
+      "1-click APP_LOCAL vs CENTRALIZED OIDC RBAC Strategy cards",
+      "Section 4 Self-Registration, Auto-Enroll & Default Role Assignment",
+      "Live Sign-Up Open status badge & + Create App Role shortcut",
+    ],
+    docsPath: "/guides/connect-your-app",
+    docsLabel: "Read App Connection Guide",
   },
   {
     id: "oidc-discovery",
@@ -421,14 +455,31 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
     title: "User Directory, Roles, App Access & Permission Overrides",
     route: "/users & /users/[id]",
     image: "/images/console-users.png",
-    alt: "AngkorGate User Management directory listing users, assigned roles, verification status, and quick access controls",
+    alt: "AngkorGate User Management directory listing users with cute default SVG avatars, Target Application bar, assigned roles, and quick access controls",
     summary:
-      "Create, invite, suspend, and audit users with Global vs per-app filtering (/users?app=...), clickable App Access column, multi-role assignment, per-user GRANT/REVOKE overrides, MFA/passkeys, and session revocation.",
+      "Create, invite, suspend, and audit users with Global vs per-app filtering (/users?app=...), cute default SVG avatars, clickable App Access column, dynamic role assignment, per-user GRANT/REVOKE overrides, MFA/passkeys, and session revocation.",
     highlights: [
-      "Filter by Global / Unassigned or target app & pre-select on Create/Invite",
+      "Target Application bar for Global / Unassigned or per-app filtering",
       "Per-user GRANT and REVOKE overrides without role sprawl",
-      "Instant password resets, MFA inspection & session kill",
+      "Cute kawaii SVG default avatars, MFA inspection & session kill",
     ],
+  },
+  {
+    id: "employees",
+    label: "HR & Staff",
+    title: "App-Scoped Staff Directory, Org & Attendance Portal",
+    route: "/employees",
+    image: "/images/console-employees.png",
+    alt: "AngkorGate HR Portal Organization and Staff directory showing HrAppScopeBar Target Application filter, staff KPIs, and CSV import/export",
+    summary:
+      "Organize staff profiles, departments, job titles, public holidays, leave requests, and IP/GPS attendance policies per Tenant Workspace and per client application via HrAppScopeBar—or hide HR modules via enableErpHrModules.",
+    highlights: [
+      "HrAppScopeBar filtering All Apps, Shared / Global & app-scoped staff",
+      "Automatic user_app_access enrollment & OIDC hr:employee claims",
+      "CSV import/export, Org Chart, Leave Queue & Attendance Policies",
+    ],
+    docsPath: "/guides/api-and-audit",
+    docsLabel: "Explore HR & Open APIs",
   },
   {
     id: "rbac",
@@ -559,6 +610,23 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
         alt: "AngkorGate Enterprise Bento customized via Drag-and-Drop Login Customizer with amber outline button and security badges",
       },
     ],
+  },
+  {
+    id: "register",
+    label: "Self-Sign-Up",
+    title: "App-Scoped Hosted Self-Registration & Enrollment",
+    route: "/register?app=angkorgate-console",
+    image: "/images/register-minimal.png",
+    alt: "AngkorGate hosted self-registration page scoped to AngkorGate Admin Console showing application enrollment notice and password rules",
+    summary:
+      "Onboard users directly into a client application via /register?app=<appCode> or OIDC screen_hint=signup, enforcing workspace and per-app signup policies, password complexity, email verification, and default role assignment.",
+    highlights: [
+      "Application-scoped enrollment badge & auto-assign to user_app_access",
+      "Respects both workspace allowSelfRegistration & per-app policy",
+      "Supports Minimal, Split, Aurora, Bento & Command Dev login themes",
+    ],
+    docsPath: "/guides/auth-and-account-portal",
+    docsLabel: "Hosted Sign-Up & Auth Guide",
   },
   {
     id: "topology",

@@ -112,6 +112,23 @@ Manage OIDC clients, RBAC role matrices, scoped API keys, HMAC webhooks, social 
 @end
 
 @section{variant=story}
+@columns{variant=story}
+@column{variant=story-visual}
+@image{src="/images/console-tenants.png" alt="AngkorGate Console Workspaces and tenants page with TenantSwitcher" expand}
+@end
+
+@column{variant=story-copy}
+## Multi-Tenant Workspaces & App-Scoped Control
+
+Isolate client applications, RBAC roles and permissions, users, API keys, webhooks, audit logs, and HR staff records inside independent **Tenant Workspaces** (`/tenants` & `TenantSwitcher`), delegate `OWNER` / `ADMIN` / `DEVELOPER` / `MEMBER` access, and manage per-app OAuth flows and **Self-Registration** policies from `/apps/[code]`.
+
+@button[Explore Multi-Tenant Workspaces](/guides/multi-tenant-workspaces/){secondary}
+@button[Connect Your App](/guides/connect-your-app/){secondary}
+@end
+@end
+@end
+
+@section{variant=story}
 ## Explore the documentation
 
 @cards{cols="2"}

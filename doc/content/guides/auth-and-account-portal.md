@@ -95,6 +95,8 @@ Inside `/account`, users can:
 
 AngkorGate provides hosted self-registration (`/register`) and email verification (`/verify-email`) supporting both global workspace sign-ups and **application-scoped onboarding**:
 
+@image{src="/images/register-minimal.png" alt="AngkorGate hosted self-registration page scoped to AngkorGate Admin Console with application enrollment notice" expand}
+
 - **Hosted Sign-Up UI (`/register` & `/login`)**: When self-registration is enabled globally or for an OIDC client, `/login` renders a **Create an account** link preserving active `?interaction=` and `?app=` parameters. External apps can also initiate OIDC sign-up directly by passing **`screen_hint=signup`** (or `prompt=create`) to `/oidc/auth`, or link directly to `/register?app=<appCode>`.
 - **Per-App Policy & Role Assignment**: In **Console → Apps → `/apps/[code]` → Settings → 4. Self-Registration & Default Role Assignment**, administrators configure per-client:
   - **Allow Self-Registration** (`registrationEnabled`)

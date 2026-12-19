@@ -14,6 +14,8 @@ order: 1
 AngkorGate supports isolated **Tenant Workspaces** (`/tenants` & `TenantSwitcher`) so independent teams or external friend projects can manage their own apps, users, RBAC roles/permissions, API keys, webhooks, audit logs, and HR records with `OWNER` / `ADMIN` / `DEVELOPER` / `MEMBER` delegation—without seeing platform admins or sibling workspaces. See [Multi-Tenant Workspaces & Isolation](/guides/multi-tenant-workspaces/).
 @end
 
+@image{src="/images/console-tenants.png" alt="AngkorGate Console Workspaces and tenants screen with TenantSwitcher and workspace role delegation" expand}
+
 ## Why Developers Choose AngkorGate
 
 - **Instant Local Startup & Zero-Env Production `/setup`**: `angkorgate-core` supports `better-sqlite3` out of the box—running `npm run setup && npm run dev` bootstraps the schema, 8 system roles, 17 permissions, 8 OIDC scopes, the first-party `angkorgate-console` client, and verified dev accounts without Docker or PostgreSQL (`demo-app` is opt-in via `SEED_DEMO_APPS=true`). In production (`start`), Core's **Setup Mode** (`src/setup/`) boots with zero environment variables into `/setup` to test & persist PostgreSQL/SQLite and Redis settings, generate `/data` secrets, and hot-swap live with no container restart.
