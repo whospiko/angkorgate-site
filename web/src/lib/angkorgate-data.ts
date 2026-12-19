@@ -643,7 +643,7 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
   },
   {
     capability: "Security & DevSecOps Gates",
-    angkorgate: "5-Tool Pipeline (Gitleaks, Semgrep, Trivy + SBOM, DAST, Cosign) + 629 Tests",
+    angkorgate: "5-Tool Pipeline (Gitleaks, Semgrep, Trivy + SBOM, DAST, Cosign) + 630 Tests",
     keycloak: "Security advisories + external scanners",
     saas: "Managed vendor compliance",
     diy: "Manual ad-hoc audits",
@@ -664,9 +664,9 @@ export const SECURITY_METRICS: SecurityMetricItem[] = [
     detail: "Enforced by Gitleaks (.gitleaks.toml) & Trivy FS/Image strict mode",
   },
   {
-    value: "629",
+    value: "630",
     label: "Automated Tests Across 91 Suites",
-    detail: "401 Core Jest + 166 Console tests + 62 across 5 @angkorgate/* SDKs",
+    detail: "401 Core Jest + 166 Console tests + 63 across 5 @angkorgate/* SDKs",
   },
   {
     value: "5 Tools",
@@ -753,8 +753,8 @@ export const VERIFICATION_SUITES: VerificationSuiteItem[] = [
   {
     target: "@angkorgate/* SDKs (5 Packages)",
     suites: "6 Suites Passed",
-    tests: "62 Tests",
-    scope: "Local RS256/PS256/ES256 JWKS verification, resolveRbacMode & wildcard permissions, PKCE S256 & open-redirect sanitization, M2M token cache & HMAC webhooks",
+    tests: "63 Tests",
+    scope: "Multi-tenant client.tenants & forTenant() (X-Tenant-Id / X-Tenant-Slug), local RS256/PS256/ES256 JWKS verification, resolveRbacMode & wildcard permissions, PKCE S256 & open-redirect sanitization, M2M token cache & HMAC webhooks",
   },
 ];
 
@@ -1032,11 +1032,11 @@ export const SDK_TABS: SdkTabItem[] = [
     framework: "Core TypeScript SDK",
     installCmd: "npm install @angkorgate/sdk",
     tagline:
-      "Zero runtime dependencies. Works on Node.js, Bun, Deno, Edge runtimes, and browsers using Web fetch & crypto.subtle.",
+      "Zero runtime dependencies. Works on Node.js, Bun, Deno, Edge runtimes, and browsers using Web fetch & crypto.subtle — now with client.tenants & forTenant() workspace scoping.",
     highlights: [
+      "Multi-tenant forTenant(), X-Tenant-Id/Slug & client.tenants APIs",
       "Local RS*/PS*/ES* JWKS verification + 30s token cache",
-      "M2M client_credentials, RFC 7662 Introspection & Revocation",
-      "PKCE helpers, RBAC checks & HMAC webhook verification",
+      "M2M client_credentials, PKCE helpers, RBAC checks & webhooks",
     ],
     filename: "auth-client.ts",
     code: `import { AngkorGateClient, hasPermission, hasRole, resolveRbacMode } from "@angkorgate/sdk";
@@ -1313,7 +1313,7 @@ export const ANGKORGATE_FAQS: FaqItem[] = [
   },
   {
     q: "What automated security testing and DevSecOps checks does AngkorGate run?",
-    a: "Every AngkorGate Jenkins release pipeline executes a 5-tool open-source DevSecOps stack inside isolated Docker containers alongside 629 automated tests across 91 suites (401 Core Jest unit tests, 166 Console tests, 62 tests across all 5 @angkorgate/* SDKs, plus 152-check SQLite & live container smoke verification): Gitleaks secret scanning, Semgrep SAST (OWASP Top 10, TypeScript, Node.js, React), Trivy FS/Config dependency & Dockerfile auditing, Trivy Image CVE scanning + CycloneDX SBOM generation (sbom-angkorgate.cdx.json), live Nuclei / OWASP ZAP DAST probing against the booted container, and optional Cosign image digest signing. Since v0.8.0, AngkorGate also includes Multi-Tenant Workspaces (/tenants & TenantSwitcher), strict tenant user isolation, workspace-level registration controls, app-scoped HR & Organization workflows (/employees, /attendance, ?appCode=), hosted /register & /verify-email templates, deterministic cute SVG default avatars, and a clean MIT-licensed OSS layout (apps/core, apps/console).",
+    a: "Every AngkorGate Jenkins release pipeline executes a 5-tool open-source DevSecOps stack inside isolated Docker containers alongside 630 automated tests across 91 suites (401 Core Jest unit tests, 166 Console tests, 63 tests across all 5 @angkorgate/* SDKs, plus 152-check SQLite & live container smoke verification): Gitleaks secret scanning, Semgrep SAST (OWASP Top 10, TypeScript, Node.js, React), Trivy FS/Config dependency & Dockerfile auditing, Trivy Image CVE scanning + CycloneDX SBOM generation (sbom-angkorgate.cdx.json), live Nuclei / OWASP ZAP DAST probing against the booted container, and optional Cosign image digest signing. Since v0.8.0, AngkorGate also includes Multi-Tenant Workspaces (/tenants & TenantSwitcher), strict tenant user isolation, workspace-level registration controls, SDK client.tenants & forTenant() scoping, app-scoped HR & Organization workflows (/employees, /attendance, ?appCode=), hosted /register & /verify-email templates, deterministic cute SVG default avatars, and a clean MIT-licensed OSS layout (apps/core, apps/console).",
   },
   {
     q: "What is the difference between M2M client_credentials and Scoped API Keys (ag_live_)?",

@@ -67,7 +67,27 @@ const { url, transaction } = await buildAuthorizationUrl({
 });
 ```
 
-### 4. M2M `client_credentials` & Users/RBAC Management
+### 4. Multi-Tenant Workspaces (`v0.8.0+`)
+
+```ts
+const tenantScoped = new AngkorGateClient({
+  baseUrl: "http://localhost:8080",
+  tenantSlug: "sokha-labs", // or tenantId: "<uuid>" -> sends X-Tenant-Slug / X-Tenant-Id
+  useJwks: true,
+});
+
+// Or derive a workspace-scoped client from an existing instance:
+const sokhaClient = ag.forTenant("sokha-labs");
+
+// Manage workspaces & collaborators:
+const workspaces = await ag.tenants.list(adminToken);
+await ag.tenants.addMember(adminToken, "sokha-labs", {
+  email: "dev@sokha.com",
+  role: "DEVELOPER",
+});
+```
+
+### 5. M2M `client_credentials` & Users/RBAC Management
 
 ```ts
 const tokenSet = await ag.getClientCredentialsToken({ scope: "openid roles" });
@@ -85,6 +105,8 @@ const users = await ag.listUsers(process.env.ANGKORGATE_API_KEY!, {
 ## Important Endpoint Notes
 - OIDC Discovery: `GET /.well-known/openid-configuration` (302 -> `/oidc/.well-known/openid-configuration`)
 - UserInfo endpoint: `ALL /oidc/me` (not `/oidc/userinfo`)
+- Multi-Tenant Headers: `X-Tenant-Id` (UUID) or `X-Tenant-Slug` (slug), plus `GET/POST /tenants`, `PATCH/DELETE /tenants/:idOrSlug`, and `/tenants/:idOrSlug/members`
+- Auth Methods Policy Check: `ag.system.getAuthMethods("my-portal-app")` (`GET /system/auth-methods?app=...`)
 - Avatars: public `GET /auth/avatars/cute/:seed` & `user.picture` OIDC claim (`profile` scope)
 - HR Claim (`hr:employee`): `employee` object includes `id`, `employeeCode`, `appCode`, `employmentStatus`, `employmentType`, `fullName`, `departmentCode`, and `jobTitleCode`; HR list endpoints (`/employees`, `/departments`, `/job-titles`, `/employees/holidays`, `/attendance-policies`, `/leave-requests`) accept `?appCode=<appCode|_global>`
 - Webhooks: validate raw request body against `X-AngkorGate-Signature` via `verifyWebhookSignature(rawBody, sig, secret)`

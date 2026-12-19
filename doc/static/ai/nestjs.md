@@ -118,6 +118,9 @@ And in `src/main.ts`, ensure `rawBody: true` is passed if `@AngkorGateWebhook()`
 const app = await NestFactory.create(AppModule, { rawBody: true });
 ```
 
+### Multi-Tenant Scoping (`v0.8.0+`)
+- Pass `tenantId` or `tenantSlug` inside `AngkorGateModule.forRootAsync(...)`, or call `this.angkorGate.forTenant("sokha-labs")` and `this.angkorGate.tenants` to scope REST calls and manage workspaces (`X-Tenant-Id` / `X-Tenant-Slug`).
+
 ---
 
 ## Verification Checklist

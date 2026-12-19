@@ -20,7 +20,7 @@ Follow [Connect Your App](/guides/connect-your-app/) to create an `SPA / React`,
 
 | Package | Version | Target Environment | Key Capabilities |
 | --- | --- | --- | --- |
-| `@angkorgate/sdk` | `0.8.1` | Any JS/TS runtime (Node, Bun, Deno, Edge, Browsers) | **Zero runtime dependencies**. `AngkorGateClient`, local JWKS verification, OIDC PKCE helpers, RBAC helpers, `verifyWebhookSignature` |
+| `@angkorgate/sdk` | `0.8.1` | Any JS/TS runtime (Node, Bun, Deno, Edge, Browsers) | **Zero runtime dependencies**. `AngkorGateClient`, `tenants` & `forTenant()` multi-tenant scoping, local JWKS verification, OIDC PKCE helpers, RBAC helpers, `verifyWebhookSignature` |
 | `@angkorgate/react` | `0.8.1` | React 18 / 19 SPAs | `<AngkorGateProvider>`, `<Protect>`, `<UserButton>`, `<UserProfile>`, `<OidcCallback>`, `useAuth()`, `useAuthFetch()` |
 | `@angkorgate/nextjs` | `0.8.1` | Next.js 14+ App Router | `angkorgateMiddleware()`, `auth()`, `currentUser()`, `requireAuth()`, `withAngkorGateAuth()`, `verifyAngkorGateRequest()`, plus all React exports |
 | `@angkorgate/express` | `0.8.1` | Express 4.18+ / 5.x APIs | `createAngkorGateExpress()`, `angkorgateAuth()`, `requireRole()`, `requirePermission()`, `angkorgateWebhook()` |
@@ -49,7 +49,12 @@ const client = new AngkorGateClient({
   clientSecret: process.env.ANGKORGATE_CLIENT_SECRET,
   useJwks: true,
   issuer: "http://localhost:8080/oidc",
+  tenantSlug: "sokha-labs", // optional X-Tenant-Slug (or tenantId for X-Tenant-Id)
 });
+
+// Or derive a workspace-scoped client dynamically:
+const wsClient = client.forTenant("sokha-labs");
+const workspaces = await client.tenants.list(adminToken);
 
 // Verify a Bearer JWT or ag_live_ / ag_test_ API key
 const user = await client.verifyToken(token);

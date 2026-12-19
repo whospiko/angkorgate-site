@@ -1,6 +1,6 @@
 ---
 title: Security Testing & DevSecOps
-description: Verify AngkorGate IAM automated security gates, SAST/SCA/DAST scanners, CycloneDX SBOM generation, Cosign image signing, and 629-test verification suites across 91 suites.
+description: Verify AngkorGate IAM automated security gates, SAST/SCA/DAST scanners, CycloneDX SBOM generation, Cosign image signing, and 630-test verification suites across 91 suites.
 order: 4
 ---
 
@@ -18,7 +18,7 @@ Instead of relying on manual checklists or opaque security claims, every build i
 | **Container CVEs & SBOM** | `aquasec/trivy` (`trivy image`) | Scans the compiled single-container production image prior to GHCR push and emits a full CycloneDX BOM | `reports/sbom-angkorgate.cdx.json`, `reports/trivy-image.sarif` |
 | **Core Unit & Protocol Tests** | Jest (`apps/core`) | **45 suites / 401 tests**, TypeScript `nest build`, `oxlint --type-aware`, and `npm run smoke:sqlite` (152/152 checks) | Console / CI pass |
 | **Console UI & Schema Tests** | Node test runner (`apps/console`) | **40 suites / 166 tests** covering Workspaces/TenantSwitcher, Platform-Admin Route Guards, Dynamic RBAC Roles, Zod config/app/auth/RBAC/HR schemas, HR app scoping UI, 5 Login Templates & Customizer, and `tsc --noEmit` | Console / CI pass |
-| **Official TypeScript SDKs** | Node `tsx --test` (`packages/*`) | **6 suites / 62 tests** across `@angkorgate/sdk`, `react`, `nextjs`, `express`, `nestjs` + `npm pack --dry-run` | Published tarball check |
+| **Official TypeScript SDKs** | Node `tsx --test` (`packages/*`) | **6 suites / 63 tests** across `@angkorgate/sdk`, `react`, `nextjs`, `express`, `nestjs` + `npm pack --dry-run` | Published tarball check |
 | **Live Runtime Smoke & DAST** | `projectdiscovery/nuclei` + `OWASP ZAP` | Boots live `start-dev` container on isolated bridge network; verifies OIDC/JWKS, Swagger, `/login`, then probes live HTTP endpoints | `reports/nuclei-dast.jsonl`, `reports/zap-baseline.json` |
 | **Supply-Chain Image Signing** | `ghcr.io/sigstore/cosign` | Signs pushed GHCR digest when `SIGN_IMAGE_COSIGN=true` and embeds `org.opencontainers.image.revision` OCI labels | `cosign verify` signature |
 
@@ -34,7 +34,7 @@ Instead of relying on manual checklists or opaque security claims, every build i
    [Parallel Test & Build in Clean Node 24 Containers]
    ├──▶ Core: oxlint, 45 Jest suites (401 tests), nest build, smoke:sqlite (152 checks)
    ├──▶ Console: Next.js standalone build, tsc --noEmit, 40 suites (166 tests)
-   └──▶ SDKs: typecheck, 6 suites (62 tests), tsup build, npm pack --dry-run
+   └──▶ SDKs: typecheck, 6 suites (63 tests), tsup build, npm pack --dry-run
            │
            ▼
    [Production Single-Container Build]
@@ -104,7 +104,7 @@ $ npm --prefix apps/core test && npm --prefix apps/core run lint
 $ DB_TYPE=sqlite DB_SQLITE_DATABASE=:memory: REDIS_ENABLED=false \
   npm --prefix apps/core run smoke:sqlite
 
-# 3. Verify Console schemas/UI (40 suites / 166 tests) & all 5 SDKs (62 tests)
+# 3. Verify Console schemas/UI (40 suites / 166 tests) & all 5 SDKs (63 tests)
 $ npm --prefix apps/console run typecheck && npm --prefix apps/console test
 $ for pkg in sdk react next express nestjs; do npm --prefix "packages/$pkg" test; done
 

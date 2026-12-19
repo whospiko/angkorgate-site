@@ -57,6 +57,7 @@ If an app has **Allow Self-Registration** ON in `/apps/[code]` but `POST /auth/r
 
 - **Console Header (`TenantSwitcher`)**: Updates the `angkorgate_tenant` cookie (`All Workspaces` for platform admins, or a specific workspace ID for focused work).
 - **Direct API Calls**: Pass `X-Tenant-Id: <tenant-uuid>` or `X-Tenant-Slug: <slug>` on REST requests to `/apps`, `/users`, `/rbac`, `/api-keys`, `/webhooks`, `/audit-logs`, `/tenants`, or `/employees/*`.
+- **TypeScript SDK (`@angkorgate/sdk`, `@angkorgate/nestjs`)**: Configure `tenantId` / `tenantSlug` on `AngkorGateClient`, call `client.forTenant("sokha-labs")` to scope requests dynamically, and manage workspaces/collaborators via `client.tenants` (`list`, `create`, `update`, `delete`, `listMembers`, `addMember`, `updateMemberRole`, `removeMember`).
 
 @api{method="GET" path="/tenants"}
 Lists workspaces accessible to the authenticated actor along with `memberRole`, `appCount`, and `memberCount`.
