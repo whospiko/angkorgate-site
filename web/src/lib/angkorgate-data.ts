@@ -499,16 +499,16 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
   {
     id: "api-keys",
     label: "API Keys",
-    title: "Scoped Machine Keys & PII Field Projections",
+    title: "Granular API Keys & PII Field Projections",
     route: "/api-keys",
     image: "/images/console-api-keys.png",
     alt: "AngkorGate API Keys and Integrations page showing SHA-256 hashed ag_live_ key, method policies, and field projections",
     summary:
-      "Generate ag_live_ or ag_test_ keys for Employees & Users Open APIs with strict HTTP method matrices, field-level PII redaction, per-key rate limits, and live handshake metrics.",
+      "Build ag_live_ or ag_test_ keys in dedicated /api-keys/new & /api-keys/[id]/edit flows for Employees & Users Open APIs with HTTP method matrices, granular allowedEndpoints group filters, View APIs endpoint explorer, and PII field redaction.",
     highlights: [
       "SHA-256 hashed at rest with one-time secret display",
-      "Per-resource GET/POST/PATCH/DELETE method matrix (employees, users)",
-      "Granular field projections & ?fields= intersection",
+      "Granular allowedEndpoints group selection (e.g. Staff Directory without Attendance Policies)",
+      "Live /admin/api-keys/resources catalog & ?fields= PII redaction",
     ],
   },
   {
@@ -636,7 +636,7 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
     image: "/images/architecture-topology.svg",
     alt: "AngkorGate system topology diagram connecting SDKs and Edge Proxy to Next.js Console, NestJS Core, SQLite/PostgreSQL, and Redis",
     summary:
-      "Zero-config SQLite + in-memory cache out of the box, scaling cleanly to PostgreSQL 16 (47 migrations with Multi-Tenant Workspaces), Redis 7, and single-origin Nginx + Cloudflare termination.",
+      "Zero-config SQLite + in-memory cache out of the box, scaling cleanly to PostgreSQL 16 (48 migrations with Multi-Tenant Workspaces & Granular API Keys), Redis 7, and single-origin Nginx + Cloudflare termination.",
     highlights: [
       "Core NestJS 12 engine on :8080, Console Next.js 16 on :4000",
       "Automatic in-memory LRU fallback when Redis is off",
@@ -711,7 +711,7 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
   },
   {
     capability: "Security & DevSecOps Gates",
-    angkorgate: "5-Tool Pipeline (Gitleaks, Semgrep, Trivy + SBOM, DAST, Cosign) + 640 Tests",
+    angkorgate: "5-Tool Pipeline (Gitleaks, Semgrep, Trivy + SBOM, DAST, Cosign) + 652 Tests",
     keycloak: "Security advisories + external scanners",
     saas: "Managed vendor compliance",
     diy: "Manual ad-hoc audits",
@@ -732,9 +732,9 @@ export const SECURITY_METRICS: SecurityMetricItem[] = [
     detail: "Enforced by Gitleaks (.gitleaks.toml) & Trivy FS/Image strict mode",
   },
   {
-    value: "640",
-    label: "Automated Tests Across 94 Suites",
-    detail: "401 Core Jest + 176 Console tests + 63 across 5 @angkorgate/* SDKs",
+    value: "652",
+    label: "Automated Tests Across 96 Suites",
+    detail: "411 Core Jest + 178 Console tests + 63 across 5 @angkorgate/* SDKs",
   },
   {
     value: "5 Tools",
@@ -808,14 +808,14 @@ export const SECURITY_PIPELINE_GATES: SecurityPipelineGateItem[] = [
 export const VERIFICATION_SUITES: VerificationSuiteItem[] = [
   {
     target: "apps/core (NestJS 12)",
-    suites: "45 Suites Passed",
-    tests: "401 Unit Tests",
-    scope: "Multi-Tenant Workspaces & User Isolation, Workspace Self-Registration Policy, Auth, Per-App HR Scoping, Cute SVG Avatars, OIDC Discovery/JWKS, Dual-Mode RBAC + JSON Export/Import, Passkeys, Step-Up, API Keys, plus oxlint & 152-check SQLite E2E smoke",
+    suites: "47 Suites Passed",
+    tests: "411 Unit Tests",
+    scope: "Multi-Tenant Workspaces & User Isolation, Workspace Self-Registration Policy, Auth, Employees Open API Parity, Granular API Key allowedEndpoints, Per-App HR Scoping, Cute SVG Avatars, OIDC Discovery/JWKS, Dual-Mode RBAC + JSON Export/Import, Passkeys, Step-Up, plus oxlint & 162-check SQLite E2E smoke",
   },
   {
     target: "apps/console (Next.js 16)",
     suites: "43 Suites Passed",
-    tests: "176 Tests",
+    tests: "178 Tests",
     scope: "Workspaces (/tenants) & TenantSwitcher, Platform-Admin Route Guards, Modular /apps/[code], Grouped /employees, /users & /rbac Helpers, HR App Scoping, Hosted /register & /verify-email templates, 5 Login Templates & Customizer, and tsc --noEmit",
   },
   {
@@ -1127,11 +1127,15 @@ if (!isAuthorized) {
   throw new Error("Insufficient permissions");
 }
 
-// 2. Query Users Open API with x-api-key & sparse ?fields projection
+// 2. Query Users & Employees Open API with x-api-key & sparse ?fields projection
 const directory = await angkorgate.listUsers(process.env.ANGKORGATE_API_KEY!, {
   page: 1,
   limit: 20,
   fields: ["id", "email", "fullName", "roles", "isActive"],
+});
+const staff = await angkorgate.employees.list(process.env.ANGKORGATE_API_KEY!, {
+  appCode: "my-hr-app",
+  fields: ["id", "employeeCode", "fullName", "employmentType"],
 });
 
 // 3. Acquire an M2M service token via client_credentials (M2M Service preset)
@@ -1381,10 +1385,10 @@ export const ANGKORGATE_FAQS: FaqItem[] = [
   },
   {
     q: "What automated security testing and DevSecOps checks does AngkorGate run?",
-    a: "Every AngkorGate Jenkins release pipeline executes a 5-tool open-source DevSecOps stack inside isolated Docker containers alongside 640 automated tests across 94 suites (401 Core Jest unit tests, 176 Console tests, 63 tests across all 5 @angkorgate/* SDKs, plus 152-check SQLite & live container smoke verification): Gitleaks secret scanning, Semgrep SAST (OWASP Top 10, TypeScript, Node.js, React), Trivy FS/Config dependency & Dockerfile auditing, Trivy Image CVE scanning + CycloneDX SBOM generation (sbom-angkorgate.cdx.json), live Nuclei / OWASP ZAP DAST probing against the booted container, and optional Cosign image digest signing. Since v0.8.0–v0.8.2, AngkorGate includes Multi-Tenant Workspaces (/tenants & TenantSwitcher), strict tenant user isolation, workspace-level registration controls, SDK client.tenants & forTenant() scoping, redesigned modular /apps/[code], grouped /employees, unified /users, and full-width /rbac Console workspaces, hosted /register & /verify-email templates, deterministic cute SVG default avatars, and a clean MIT-licensed OSS layout (apps/core, apps/console).",
+    a: "Every AngkorGate Jenkins release pipeline executes a 5-tool open-source DevSecOps stack inside isolated Docker containers alongside 652 automated tests across 96 suites (411 Core Jest unit tests, 178 Console tests, 63 tests across all 5 @angkorgate/* SDKs, plus 162-check SQLite & live container smoke verification): Gitleaks secret scanning, Semgrep SAST (OWASP Top 10, TypeScript, Node.js, React), Trivy FS/Config dependency & Dockerfile auditing, Trivy Image CVE scanning + CycloneDX SBOM generation (sbom-angkorgate.cdx.json), live Nuclei / OWASP ZAP DAST probing against the booted container, and optional Cosign image digest signing. Since v0.8.0–v0.8.2, AngkorGate includes Multi-Tenant Workspaces (/tenants & TenantSwitcher), strict tenant user isolation, workspace-level registration controls, SDK client.tenants & forTenant() scoping, Employees Open API parity across all 12 HR controllers, granular API key allowedEndpoints filtering in dedicated /api-keys/new & /api-keys/[id]/edit flows, redesigned modular /apps/[code], grouped /employees, unified /users, and full-width /rbac Console workspaces, hosted /register & /verify-email templates, deterministic cute SVG default avatars, and a clean MIT-licensed OSS layout (apps/core, apps/console).",
   },
   {
     q: "What is the difference between M2M client_credentials and Scoped API Keys (ag_live_)?",
-    a: "M2M client_credentials exchanges a clientId and clientSecret at /oidc/token for short-lived RS256 OAuth JWTs verified locally by microservices via /oidc/jwks (useJwks: true). Scoped API Keys (x-api-key: ag_live_... or ag_test_...) are SHA-256 hashed machine keys created in /api-keys for direct Core Users & Employees Open API access with per-resource HTTP method matrices and PII field redaction.",
+    a: "M2M client_credentials exchanges a clientId and clientSecret at /oidc/token for short-lived RS256 OAuth JWTs verified locally by microservices via /oidc/jwks (useJwks: true). Scoped API Keys (x-api-key: ag_live_... or ag_test_...) are SHA-256 hashed machine keys built in dedicated /api-keys/new & /api-keys/[id]/edit flows for direct Core Users & Employees Open API access with per-resource HTTP method matrices, granular allowedEndpoints route group filters, and PII field redaction.",
   },
 ];

@@ -63,7 +63,7 @@ export class AppModule {}
 ## Step 3: Guard Controllers & Consume Open APIs / Webhooks
 
 ```ts
-import { Body, Controller, Get, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, UseGuards } from "@nestjs/common";
 import {
   AngkorGateAuthGuard,
   AngkorGatePermissionsGuard,
@@ -102,6 +102,23 @@ export class ApiController {
       limit: 20,
       fields: ["id", "email", "fullName", "avatarUrl", "roles", "isActive"],
     });
+  }
+
+  @Get("employees")
+  @Roles("ADMIN", "HR")
+  @RequirePermissions("employee:read")
+  listEmployees() {
+    return this.angkorGate.listEmployees({
+      appCode: "my-hr-app",
+      employmentType: "FULL_TIME",
+      fields: ["id", "employeeCode", "fullName", "appCode", "employmentType"],
+    });
+  }
+
+  @Get("employees/:code")
+  @RequirePermissions("employee:read")
+  getEmployeeByCode(@Param("code") code: string) {
+    return this.angkorGate.getEmployeeByCode(code, ["id", "employeeCode", "fullName", "status"]);
   }
 
   @Post("webhooks/angkorgate")

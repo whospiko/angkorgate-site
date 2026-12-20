@@ -687,7 +687,7 @@ export default function DocsHubPage() {
                       <strong className="text-foreground">M2M <code className="font-mono text-foreground">client_credentials</code>:</strong> Issues short-lived OAuth JWTs (<code className="font-mono text-foreground">Authorization: Bearer ...</code>) verified locally by microservices via <code className="font-mono text-foreground">/oidc/jwks</code> (<code className="font-mono text-foreground">useJwks: true</code>).
                     </p>
                     <p>
-                      <strong className="text-foreground">Scoped API Keys (<code className="font-mono text-foreground">x-api-key: ag_live_...</code>):</strong> Machine keys created in <code className="font-mono text-foreground">/api-keys</code> for direct Core Users &amp; Employees Open API access with HTTP method policies and PII field redaction.
+                      <strong className="text-foreground">Scoped API Keys (<code className="font-mono text-foreground">x-api-key: ag_live_...</code>):</strong> Machine keys built in dedicated <code className="font-mono text-foreground">/api-keys/new</code> &amp; <code className="font-mono text-foreground">/api-keys/[id]/edit</code> flows for direct Core Users &amp; Employees Open API access with HTTP method matrices, granular <code className="font-mono text-foreground">allowedEndpoints</code> group filters, and PII field redaction.
                     </p>
                   </CardContent>
                 </Card>
