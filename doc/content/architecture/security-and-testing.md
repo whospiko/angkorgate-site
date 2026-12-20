@@ -1,6 +1,6 @@
 ---
 title: Security Testing & DevSecOps
-description: Verify AngkorGate IAM automated security gates, SAST/SCA/DAST scanners, CycloneDX SBOM generation, Cosign image signing, and 640-test verification suites across 94 suites.
+description: Verify AngkorGate IAM automated security gates, SAST/SCA/DAST scanners, CycloneDX SBOM generation, Cosign image signing, and 652-test verification suites across 96 suites.
 order: 4
 ---
 
@@ -16,8 +16,8 @@ Instead of relying on manual checklists or opaque security claims, every build i
 | **SAST Code Analysis** | `semgrep/semgrep` | `p/owasp-top-ten`, `p/typescript`, `p/nodejs`, `p/react` across Core, Console, and SDKs (`--error` in strict mode) | `reports/semgrep.sarif` |
 | **SCA & Dockerfile Audit** | `aquasec/trivy` (`trivy fs`) | Audits all 14 `package-lock.json` lockfiles and `Dockerfile` for fixable `HIGH,CRITICAL` CVEs & misconfigs (`--ignore-unfixed`) | `reports/trivy-fs.sarif` |
 | **Container CVEs & SBOM** | `aquasec/trivy` (`trivy image`) | Scans the compiled single-container production image prior to GHCR push and emits a full CycloneDX BOM | `reports/sbom-angkorgate.cdx.json`, `reports/trivy-image.sarif` |
-| **Core Unit & Protocol Tests** | Jest (`apps/core`) | **45 suites / 401 tests**, TypeScript `nest build`, `oxlint --type-aware`, and `npm run smoke:sqlite` (152/152 checks) | Console / CI pass |
-| **Console UI & Schema Tests** | Node test runner (`apps/console`) | **43 suites / 176 tests** covering Workspaces/TenantSwitcher, Platform-Admin Route Guards, Modular `/apps/[code]` & Grouped `/employees` Navigation, `/users` & `/rbac` Helpers, Dynamic RBAC Roles, Zod config/app/auth/RBAC/HR schemas, HR app scoping UI, 5 Login Templates & Customizer, and `tsc --noEmit` | Console / CI pass |
+| **Core Unit & Protocol Tests** | Jest (`apps/core`) | **47 suites / 411 tests** (incl. Employees Open API, granular `allowedEndpoints`, & API key catalog), TypeScript `nest build`, `oxlint --type-aware`, and `npm run smoke:sqlite` (162/162 checks) | Console / CI pass |
+| **Console UI & Schema Tests** | Node test runner (`apps/console`) | **43 suites / 178 tests** covering Workspaces/TenantSwitcher, Platform-Admin Route Guards, Modular `/apps/[code]` & Grouped `/employees` Navigation, `/users` & `/rbac` Helpers, Granular API Keys Builder & `View APIs` Explorer, Dynamic RBAC Roles, Zod config/app/auth/RBAC/HR schemas, HR app scoping UI, 5 Login Templates & Customizer, and `tsc --noEmit` | Console / CI pass |
 | **Official TypeScript SDKs** | Node `tsx --test` (`packages/*`) | **6 suites / 63 tests** across `@angkorgate/sdk`, `react`, `nextjs`, `express`, `nestjs` + `npm pack --dry-run` | Published tarball check |
 | **Live Runtime Smoke & DAST** | `projectdiscovery/nuclei` + `OWASP ZAP` | Boots live `start-dev` container on isolated bridge network; verifies OIDC/JWKS, Swagger, `/login`, then probes live HTTP endpoints | `reports/nuclei-dast.jsonl`, `reports/zap-baseline.json` |
 | **Supply-Chain Image Signing** | `ghcr.io/sigstore/cosign` | Signs pushed GHCR digest when `SIGN_IMAGE_COSIGN=true` and embeds `org.opencontainers.image.revision` OCI labels | `cosign verify` signature |
@@ -32,8 +32,8 @@ Instead of relying on manual checklists or opaque security claims, every build i
            │
            ▼
    [Parallel Test & Build in Clean Node 24 Containers]
-   ├──▶ Core: oxlint, 45 Jest suites (401 tests), nest build, smoke:sqlite (152 checks)
-   ├──▶ Console: Next.js standalone build, tsc --noEmit, 43 suites (176 tests)
+   ├──▶ Core: oxlint, 47 Jest suites (411 tests), nest build, smoke:sqlite (162 checks)
+   ├──▶ Console: Next.js standalone build, tsc --noEmit, 43 suites (178 tests)
    └──▶ SDKs: typecheck, 6 suites (63 tests), tsup build, npm pack --dry-run
            │
            ▼
@@ -97,14 +97,14 @@ Beyond CI scanners, AngkorGate enforces defense-in-depth inside core runtime mod
 Inspect and run the same test suites locally against a fresh clone:
 
 @terminal{title="Verify tests, SQLite smoke, and signed image provenance" frame="macos" prompt="$" comment="#"}
-# 1. Verify Core unit tests (45 suites / 401 tests) & lint
+# 1. Verify Core unit tests (47 suites / 411 tests) & lint
 $ npm --prefix apps/core test && npm --prefix apps/core run lint
 
-# 2. Boot SQLite E2E smoke test (setup lock, OIDC discovery, RBAC modes, registration)
+# 2. Boot SQLite E2E smoke test (setup lock, OIDC discovery, RBAC modes, registration, Employees Open API, allowedEndpoints)
 $ DB_TYPE=sqlite DB_SQLITE_DATABASE=:memory: REDIS_ENABLED=false \
   npm --prefix apps/core run smoke:sqlite
 
-# 3. Verify Console schemas/UI (43 suites / 176 tests) & all 5 SDKs (63 tests)
+# 3. Verify Console schemas/UI (43 suites / 178 tests) & all 5 SDKs (63 tests)
 $ npm --prefix apps/console run typecheck && npm --prefix apps/console test
 $ for pkg in sdk react next express nestjs; do npm --prefix "packages/$pkg" test; done
 

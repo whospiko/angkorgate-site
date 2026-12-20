@@ -11,7 +11,7 @@ AngkorGate is a self-hosted **Identity & Access Management (IAM)** and **Federat
 
 ### Scope, Repository & Design Philosophy
 - **Repository**: `https://github.com/whospiko/angkorgate.git` (Author: `Heng Kakada`, root workspace `v0.8.2`, Core `v0.8.2`, Console `v0.8.2`, SDK packages `v0.8.2`; `MIT License`, external contributions currently closed per `README.md`).
-- **Verified DevSecOps & Test Assurance**: Automated Jenkins pipeline (`Jenkinsfile`) runs a 5-tool open-source DevSecOps stack (**Gitleaks**, **Semgrep SAST**, **Trivy FS/Config + Image CVEs & CycloneDX SBOM**, **Nuclei / OWASP ZAP DAST**, and **Cosign** digest signing) alongside **640 automated tests across 94 suites** (`401` Core Jest + `176` Console + `63` across 5 `@angkorgate/*` SDKs), `smoke:sqlite` (`152` checks), and live single-container boot smoke checks.
+- **Verified DevSecOps & Test Assurance**: Automated Jenkins pipeline (`Jenkinsfile`) runs a 5-tool open-source DevSecOps stack (**Gitleaks**, **Semgrep SAST**, **Trivy FS/Config + Image CVEs & CycloneDX SBOM**, **Nuclei / OWASP ZAP DAST**, and **Cosign** digest signing) alongside **652 automated tests across 96 suites** (`411` Core Jest + `178` Console + `63` across 5 `@angkorgate/*` SDKs), `smoke:sqlite` (`162` checks), and live single-container boot smoke checks.
 - **Multi-Tenant Workspaces & App Ownership Isolation (`v0.8.0+`)**: Organizes applications, RBAC roles/permissions, users, API keys, webhooks, audit logs, and optional HR/ERP records into isolated workspaces (`tenants` & `tenant_members` with `OWNER`/`ADMIN`/`DEVELOPER`/`MEMBER` collaborator roles, `X-Tenant-Id` / `angkorgate_tenant` switcher, and workspace-level registration controls) while letting platform admins manage all workspaces globally.
 - **Zero-Config Local Dev + Production Scale**: Uses `better-sqlite3` (`./dev.sqlite` or `:memory:`) for instant local boot without Docker or PostgreSQL, and TypeORM migrations with PostgreSQL (`pg`) + Redis (`ioredis`) for production.
 - **Modular Monorepo Layout**:
@@ -26,7 +26,7 @@ angkorgate/
 │   └── nginx.conf.template       # Single-origin :8080 reverse proxy routing Core (:8081) & Console (:4000)
 ├── angkorgate-core/              # NestJS 12 IAM Engine (Port 8080 local / 8081 in container)
 │   ├── src/
-│   │   ├── api-keys/             # Scoped machine API keys (ag_live_ / ag_test_, PII field projections, rate limits)
+│   │   ├── api-keys/             # Scoped machine API keys (ag_live_ / ag_test_, granular allowedEndpoints, PII field projections, rate limits)
 │   │   ├── apps/                 # OIDC/OAuth 2.0 client application registry & dual-secret rotation
 │   │   ├── audit/                # Immutable audit trail interceptor & query endpoints
 │   │   ├── auth/                 # Local auth, refresh rotation + reuse detection, MFA, Passkeys, Passwordless, Step-Up, Sessions
@@ -34,7 +34,7 @@ angkorgate/
 │   │   ├── cache/                # Redis (ioredis) with automatic in-memory LRU fallback
 │   │   ├── common/               # Filters, TransformInterceptor, RequestIdMiddleware, AppThrottlerGuard, DB helpers
 │   │   ├── config/               # Environment & database configuration loader
-│   │   ├── database/             # TypeORM data-source & 47 incremental migrations (incl. AddUserAppAccess, AddAppRbacModeAndAppPermissions, AddAppCodeToRoles, AddMultiTenantAndAppOwnership)
+│   │   ├── database/             # TypeORM data-source & 48 incremental migrations (incl. AddUserAppAccess, AddAppRbacModeAndAppPermissions, AddAppCodeToRoles, AddMultiTenantAndAppOwnership, AddApiKeyAllowedEndpoints)
 │   │   ├── employees/            # Optional HR/Workforce: staff, org chart, departments, schedules, attendance, leaves, docs, position schemas
 │   │   ├── notifications/        # Mail (console/SMTP), SMS (console/Twilio/webhook), and DevOutbox capture
 │   │   ├── oauth/                # Inbound Social Identity Brokering (Google, GitHub, Discord, Microsoft, Telegram, Apple)

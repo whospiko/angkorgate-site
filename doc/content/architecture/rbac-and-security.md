@@ -83,12 +83,13 @@ Managed at **Console → Client Applications** (`/apps` and `/apps/[code]`) and 
 
 ## Scoped API Keys & PII Projections (`src/api-keys/`)
 
-For machine-to-machine data sharing and automated integrations, **Console → API Keys** (`/api-keys`) issues scoped API keys:
+For machine-to-machine data sharing and automated integrations, **Console → API Keys** (`/api-keys`, `/api-keys/new`, `/api-keys/[id]/edit`) issues scoped API keys:
 
 - **Key Format**: `ag_live_<64-hex>` or `ag_test_<64-hex>` (stored as SHA-256 hashes; plaintext secret shown once on creation).
-- **Resource & Method Matrix**: Restrict keys to specific Open API resources (`employees`, `users`) and HTTP methods (`GET`, `POST`, `PATCH`, `DELETE`).
-- **Field-Level PII Projections**: Withhold sensitive attributes per API key (e.g., `dateOfBirth`, `phone`, `nationalId`, `address` on `employees`; `email`, `phone` on `users`) and support sparse `?fields=...` queries intersected with the key's allowlist.
-- **Rate Limits & Expiry**: Configure per-key rate limits, expiration timestamps, and instant revocation.
+- **Resource & Method Matrix**: Restrict keys to specific Open API resources (`employees`, `users`) and HTTP methods (`GET`, `POST`, `PATCH`, `PUT` on `employees`, `DELETE`).
+- **Granular Endpoint Allowlists (`allowedEndpoints`)**: Narrow keys from full resource access down to exact route patterns (e.g. permitting **Staff Directory** `/employees*` while blocking `/attendance-policies*`), discovered dynamically via `GET /admin/api-keys/resources` and enforced via specificity-ranked `matchExposedResourceEndpoint()`.
+- **Field-Level PII Projections**: Withhold sensitive attributes per API key (e.g., `dateOfBirth`, `phone`, `nationalId`, `address`, `userId`, `appCode`, `employmentType`, `managerId`, `terminationDate`, leave quotas, `positions`, `schedules` on `employees`; `email`, `phone` on `users`) and support sparse `?fields=...` queries intersected with the key's allowlist.
+- **Rate Limits, Tenant Scoping & Expiry**: Configure per-key rate limits, workspace/`appCode` isolation via `TenantScopeService`, expiration timestamps, and instant revocation.
 
 @note{type="tip" title="Verifying API keys in your services"}
 `@angkorgate/sdk`, `@angkorgate/express`, and `@angkorgate/nestjs` verify both `Authorization: Bearer <jwt>` and `x-api-key: ag_live_...` headers through the same middleware and guards.
@@ -116,4 +117,4 @@ Managed at **Console → Webhooks** (`/webhooks`):
 - **Audit Trail**: `AuditInterceptor` and `@Audit` metadata record administrative mutations (client registration, secret rotation, role updates, user lock/unlock, Step-Up reveals) in `audit_logs`, searchable at `/audit`.
 
 @linkcard{title="Multi-Tenant Workspaces & Isolation" href="/guides/multi-tenant-workspaces/" description="Isolate apps, roles, permissions, users, API keys, webhooks, and HR records per workspace with OWNER/ADMIN/DEVELOPER/MEMBER delegation."}
-@linkcard{title="Security Testing & DevSecOps Verification" href="/architecture/security-and-testing/" description="Inspect AngkorGate's 5-tool DevSecOps pipeline (Gitleaks, Semgrep, Trivy + SBOM, Nuclei/ZAP, Cosign) and 640 automated tests across 94 suites."}
+@linkcard{title="Security Testing & DevSecOps Verification" href="/architecture/security-and-testing/" description="Inspect AngkorGate's 5-tool DevSecOps pipeline (Gitleaks, Semgrep, Trivy + SBOM, Nuclei/ZAP, Cosign) and 652 automated tests across 96 suites."}

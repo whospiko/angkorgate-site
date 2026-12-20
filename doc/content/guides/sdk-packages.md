@@ -226,7 +226,18 @@ export class DirectoryController {
   @Get("employees")
   @RequirePermissions("employee:read")
   listEmployees() {
-    return this.angkorGate.listEmployees({ status: "ACTIVE" });
+    return this.angkorGate.listEmployees({
+      appCode: "my-hr-app",
+      employmentType: "FULL_TIME",
+      status: "ACTIVE",
+      fields: ["id", "employeeCode", "fullName", "appCode", "employmentType"],
+    });
+  }
+
+  @Get("employees/code/:code")
+  @RequirePermissions("employee:read")
+  getEmployeeByCode(@Param("code") code: string) {
+    return this.angkorGate.getEmployeeByCode(code, ["id", "employeeCode", "fullName", "status"]);
   }
 
   @Post("webhooks")
@@ -302,9 +313,9 @@ export const GET = withAngkorGateAuth<{ id: string }>(
 - `client.apps` & `client.scopes` — OIDC client apps (`requireAppAssignment`, `rbacMode`), per-app user assignments (`listUsers`, `setUsers`, `assignUser`, `removeUser`), dual-secret rotation, scopes, plus `client.getClientRbacMode(appCode?)`
 - `client.users` & `client.rbac` — Users Open API (`listUsers` with optional `appCode` / `_global` filter, hydrated `appCodes`, `getUser`, `createUser`/`inviteUser` with optional `appCodes`, `listApps`/`setApps`, `updateUser`, `deleteUser`, `?fields=` projection, sessions; plus `client.listUserApps`/`setUserApps` and `AngkorGateService.listUserApps`/`setUserApps` in `@angkorgate/nestjs`) and app-scoped RBAC roles (`listRoles(token, appCode?)`, `appCode` on roles), `app:resource:action` permissions (`listPermissions(token, appCode?)`, `createPermissionsBulk()`, `deletePermission()`), portable JSON bundle sync (`exportBundle(token, appCode?)`, `importBundle(token, input)`), and `GRANT`/`REVOKE` overrides
 - `resolveRbacMode(user, fallback?)`, `hasRole()`, `hasPermission()` (supports `*` and `prefix:*` wildcards) — exported from `@angkorgate/sdk` (and re-exported by `@angkorgate/nestjs` / `@angkorgate/express`)
-- `client.apiKeys` & `client.webhooks` — Scoped API keys (`employees`, `users`), webhook deliveries & retries
+- `client.apiKeys` & `client.webhooks` — Scoped API keys (`employees`, `users`), live `getResources()` endpoint catalog discovery, granular `allowedEndpoints` / `ResourceEndpointMeta` policy support, and webhook deliveries & retries
 - `client.audit` & `client.system` — Audit logs, health, branding, runtime config, cache purge
-- `client.employees` — HR & Workforce directory, schedules, attendance, and leave management (when enabled)
+- `client.employees` — Full Employees Open API & HR Workforce wrapper (`list`, `get`, `getByCode`, `getByUserId`, `getDirectReports`, `getOrgChart`, `create`, `update`, `remove`, `exportCsv`, `importBulk`, plus departments, job titles, positions, schedules, attendance policies/logs, and leave requests with `?appCode=`, `?employmentType=`, and `?fields=` projection; mirrored on `AngkorGateService` in `@angkorgate/nestjs`)
 
 ## Dual-Mode RBAC Pattern (`APP_LOCAL` vs `CENTRALIZED`)
 

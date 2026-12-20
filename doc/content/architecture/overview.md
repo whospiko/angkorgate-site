@@ -20,7 +20,7 @@ angkorgate/
   apps/
     core/  NestJS 12 IAM Engine (port 8080)
       src/
-        api-keys/  Scoped API keys (ag_live_ / ag_test_) & PII field projections
+        api-keys/  Scoped API keys (ag_live_ / ag_test_), granular allowedEndpoints, & PII field projections
         apps/  OIDC/OAuth 2.0 client registry, user_app_access isolation & dual-secret rotation
         audit/  Immutable audit trail interceptor & query endpoints
         auth/  Local auth, configurable self-registration, cute SVG avatars, MFA, Passkeys, Passwordless, Step-Up, Sessions
@@ -28,7 +28,7 @@ angkorgate/
         cache/  Redis (ioredis) with automatic in-memory LRU fallback
         common/  Filters, TransformInterceptor, RequestIdMiddleware, AppThrottlerGuard, cute-avatar generator
         config/  Environment & database configuration loader
-        database/  TypeORM data-source & 47 incremental migrations (incl. AddMultiTenantAndAppOwnership)
+        database/  TypeORM data-source & 48 incremental migrations (incl. AddMultiTenantAndAppOwnership & AddApiKeyAllowedEndpoints)
         employees/  Optional HR/Workforce module (staff, org chart, attendance, leaves, schemas)
         notifications/  Mail (console/SMTP), SMS (console/Twilio/webhook), DevOutbox
         oauth/  Social Identity Brokering (Google, GitHub, Discord, Microsoft, Telegram, Apple)
@@ -42,7 +42,7 @@ angkorgate/
         webhooks/  HMAC-SHA256 lifecycle webhooks with delivery logs & retries
       test/  Unit tests, PostgreSQL e2e suite, SQLite & Postgres smoke tests
     console/  Next.js 16 App Router Console & /account Portal (port 4000)
-      app/  App Router routes (/login, /register, /verify-email, /setup, /dashboard, /account, /apps, /apps/[code], /users/[id], /rbac, etc.)
+      app/  App Router routes (/login, /register, /verify-email, /setup, /dashboard, /account, /apps, /apps/[code], /api-keys/new, /api-keys/[id]/edit, /users/[id], /rbac, etc.)
       components/  shadcn / Base UI primitives, AppSidebar, PortalHub, BrandLogo, UserAvatar, SecretDisplayField
       features/  Feature-sliced UI modules + Server Actions
       lib/  API client, portal definitions, sidebar visibility, env helpers
@@ -82,7 +82,7 @@ In `src/main.ts`, Core loads `<dataDir>/.angkorgate-secrets.env` and `<dataDir>/
 
 ### Dual Storage Engine (SQLite + PostgreSQL)
 - **Development (`DB_TYPE=sqlite`)**: Uses `better-sqlite3` (`./dev.sqlite` or `:memory:`, or `/data/angkorgate.sqlite` when selected via `/setup` in single-node mode). `DevBootstrapService` automatically creates tables and seeds roles, permissions, scopes, dev users, and `angkorgate-console` on dev boots.
-- **Production (`DB_TYPE=postgres`)**: Connects via `pg` and enforces schema state through 47 versioned TypeORM migrations (`npm run migration:run` or automated during `/setup` and `entrypoint.sh`).
+- **Production (`DB_TYPE=postgres`)**: Connects via `pg` and enforces schema state through 48 versioned TypeORM migrations (`npm run migration:run` or automated during `/setup` and `entrypoint.sh`).
 
 ### Cache Abstraction with Graceful Fallback
 `CacheService` uses Redis (`ioredis`) when `REDIS_ENABLED=true` and automatically falls back to an in-memory LRU cache when Redis is disabled—preserving refresh token family tracking, ephemeral OAuth tickets (`60s` TTL), and Step-Up windows (`5m` TTL) across both modes.

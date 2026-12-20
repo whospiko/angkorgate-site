@@ -438,7 +438,7 @@ Api -> Worker: "5. Verify JWT locally -> 200 OK"
 ```
 
 @note{type="info" title="M2M OIDC tokens vs Scoped API Keys"}
-Use **`M2M Service` (`client_credentials`)** when you want short-lived RS256 OAuth JWTs validated offline against `/oidc/jwks`. Use **Scoped API Keys (`x-api-key: ag_live_...`)** from **Console → API Keys** (`/api-keys`) when you want long-lived machine keys restricted to specific HTTP methods, Open API resources (`employees`, `users`), rate limits, and field-level PII redaction.
+Use **`M2M Service` (`client_credentials`)** when you want short-lived RS256 OAuth JWTs validated offline against `/oidc/jwks`. Use **Scoped API Keys (`x-api-key: ag_live_...`)** configured in dedicated Console builders (`/api-keys/new`, `/api-keys/[id]/edit`) when you want long-lived machine keys restricted to specific HTTP methods, Open API resources (`employees`, `users`), granular `allowedEndpoints` route groups, rate limits, and field-level PII redaction.
 @end
 
 ### Working Examples
