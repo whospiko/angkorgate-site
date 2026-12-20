@@ -11,7 +11,7 @@ site:
   logoLight: brand/angkorgate-logo-light.svg
   logoDark: brand/angkorgate-logo-dark.svg
   logoWidth: 146px
-  favicon: brand/angkorgate-favicon.svg
+  favicon: brand/angkorgate-icon.png
   socialImage: images/console-dashboard.png
   headerLinks:
     - label: Showcase

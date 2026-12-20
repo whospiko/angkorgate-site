@@ -82,10 +82,6 @@ export const metadata: Metadata = {
       "Open-source, self-hosted Identity & Access Management built with NestJS 12 & Next.js 16.",
     images: [OG_IMAGE_PATH],
   },
-  icons: {
-    icon: "/favicon.ico",
-    apple: "/images/angkorgate-logo.jpeg",
-  },
 };
 
 const ROOT_JSON_LD = {
