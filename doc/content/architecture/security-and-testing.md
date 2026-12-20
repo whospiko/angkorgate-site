@@ -4,7 +4,7 @@ description: Verify AngkorGate IAM automated security gates, SAST/SCA/DAST scann
 order: 4
 ---
 
-**AngkorGate IAM** {badge.success:DevSecOps verified} {badge.info:v0.8.2} runs a transparent, reproducible security verification pipeline before container images are promoted to GitHub Container Registry (`ghcr.io/whospiko/angkorgate`).
+**AngkorGate IAM** {badge.success:DevSecOps verified} {badge.info:v0.8.3} runs a transparent, reproducible security verification pipeline before container images are promoted to GitHub Container Registry (`ghcr.io/whospiko/angkorgate`).
 
 Instead of relying on manual checklists or opaque security claims, every build in [`Jenkinsfile`](https://github.com/whospiko/angkorgate/blob/main/Jenkinsfile) runs isolated Docker scanners alongside full unit, schema, SDK, SQLite smoke, and live container DAST checks.
 

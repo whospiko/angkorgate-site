@@ -4,7 +4,7 @@ description: Ready-to-use Markdown playbooks so developers can hand Next.js, Rea
 order: 3
 ---
 
-In the AI coding era, developers should not have to piece together OIDC settings, middleware matchers, PKCE callbacks, and RBAC guards manually. Hand any single **`.md` Playbook** below directly to **Claude Code**, **Cursor**, **Codex**, **Windsurf**, or **Antigravity**, and let the agent wire AngkorGate (`v0.8.2`) cleanly into your project.
+In the AI coding era, developers should not have to piece together OIDC settings, middleware matchers, PKCE callbacks, and RBAC guards manually. Hand any single **`.md` Playbook** below directly to **Claude Code**, **Cursor**, **Codex**, **Windsurf**, or **Antigravity**, and let the agent wire AngkorGate (`v0.8.3`) cleanly into your project.
 
 @note{type="tip" title="One-Sentence Prompt for Any AI Coding Agent"}
 Save the `.md` file into your repository (or reference its raw URL) and run:

@@ -4,7 +4,7 @@ description: Register an OIDC client in /apps, pick SPA/React, Confidential Web,
 order: 1
 ---
 
-Registering and connecting an external application to **AngkorGate** (`v0.8.2`) takes four steps: switch into your target Workspace in **Console → Workspaces** (or stay in **Default Workspace**), create a client application in **Console → Client Applications** (`/apps`), configure Redirect URIs / Web Origins / Scopes / RBAC / Self-Registration inside the modular `/apps/[code]` vertical rail blades, wire your `.env` and `@angkorgate/*` SDK, and verify OIDC Discovery and secret rotation.
+Registering and connecting an external application to **AngkorGate** (`v0.8.3`) takes four steps: switch into your target Workspace in **Console → Workspaces** (or stay in **Default Workspace**), create a client application in **Console → Client Applications** (`/apps`), configure Redirect URIs / Web Origins / Scopes / RBAC / Self-Registration inside the modular `/apps/[code]` vertical rail blades, wire your `.env` and `@angkorgate/*` SDK, and verify OIDC Discovery and secret rotation.
 
 @note{type="info" title="Clean default client bootstrap"}
 On a clean boot, AngkorGate seeds **only** the first-party `angkorgate-console` client (`demo-app` is opt-in via `SEED_DEMO_APPS=true`, and `clinic-app` is no longer seeded). Always register a dedicated client in `/apps` for each external frontend or backend service.
