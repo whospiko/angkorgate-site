@@ -43,7 +43,7 @@ export function HeroSection() {
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#ceead6] bg-[#e6f4ea] px-3 py-1 font-mono text-xs font-medium text-[#137333] transition-colors hover:bg-[#ceead6]/70 dark:border-[#255538] dark:bg-[#193b27] dark:text-[#81c995] dark:hover:bg-[#255538]/70"
               >
                 <span className="size-1.5 rounded-full bg-[#34a853]" />
-                <span>Multi-Tenant • 5-Tool DevSecOps • 652 Tests</span>
+                <span>Multi-Tenant • 5-Tool DevSecOps • 675 Tests</span>
               </Link>
             </div>
 
@@ -56,14 +56,14 @@ export function HeroSection() {
                   One Gateway. Every Identity.
                 </strong>{" "}
                 An open-source, self-hostable Identity &amp; Access Management
-                platform inspired by Cambodia — now supporting{" "}
+                platform inspired by Cambodia — pairing{" "}
                 <strong className="font-medium text-foreground">
-                  Multi-Tenant Workspaces &amp; App Isolation
-                </strong>
-                , paired with a Microsoft Entra Admin Center-inspired Console
-                UI, Live Dual-Bot Telegram Alerting, OIDC 1.0, OAuth 2.0,
-                WebAuthn Passkeys, 5-minute Step-Up Auth, 5 customizable Login
-                Templates, and RBAC.
+                  Multi-Tenant Workspaces, RBAC Copy/Duplicate &amp; Scoped Open APIs
+                </strong>{" "}
+                with a Microsoft Entra Admin Center Console UI, Google
+                Account-style <code className="font-mono text-sm">/account</code>{" "}
+                portal, Live Dual-Bot Telegram Alerting, OIDC 1.0, Passkeys,
+                SSRF-hardened Step-Up Sudo, and 5 Login Templates.
               </p>
             </div>
 

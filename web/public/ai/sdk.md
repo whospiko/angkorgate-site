@@ -87,7 +87,7 @@ await ag.tenants.addMember(adminToken, "sokha-labs", {
 });
 ```
 
-### 5. M2M `client_credentials` & Users/Employees Open API
+### 5. M2M `client_credentials` & Users / Employees / RBAC Open API
 
 ```ts
 const tokenSet = await ag.getClientCredentialsToken({ scope: "openid roles" });
@@ -110,7 +110,12 @@ const oneStaff = await ag.employees.getByCode(
   "EMP-001",
   ["id", "employeeCode", "fullName", "status"],
 );
-const catalog = await ag.apiKeys.getResources(adminToken); // Discover endpoint catalog for allowedEndpoints
+
+// RBAC Open API (`v0.8.6+`, via x-api-key with `roles` / `permissions` enabled)
+const appRoles = await ag.rbac.listRoles(process.env.ANGKORGATE_API_KEY!, "my-portal-app");
+const appPerms = await ag.rbac.listPermissions(process.env.ANGKORGATE_API_KEY!, "my-portal-app");
+
+const catalog = await ag.apiKeys.getResources(adminToken); // Discover employees, users, roles & permissions endpoints
 ```
 
 ---

@@ -24,7 +24,7 @@ import {
 
 const HOME_TITLE = "AngkorGate IAM — One Gateway. Every Identity.";
 const HOME_DESCRIPTION =
-  "Self-hosted multi-tenant Identity & Access Management (IAM) gateway backed by a 5-tool DevSecOps pipeline (Gitleaks, Semgrep SAST, Trivy + CycloneDX SBOM, Nuclei/ZAP DAST, Cosign) and 652 automated tests — pairing Multi-Tenant Workspaces & App Ownership Isolation with a Microsoft Entra Admin Center-inspired Console UI, Live Dual-Bot Telegram Alerting, OIDC 1.0, OAuth 2.0, PKCE, App-Scoped Self-Registration & Default Roles, Per-App HR & Organization Scoping, Employees Open API Parity, Granular API Keys, Cute SVG Default Avatars, Dual-Mode RBAC, 5-minute Step-Up Auth, 5 customizable Login Templates, and multi-tenant TypeScript SDKs.";
+  "Self-hosted multi-tenant Identity & Access Management (IAM) gateway backed by a 5-tool DevSecOps pipeline (Gitleaks, Semgrep SAST, Trivy + CycloneDX SBOM, Nuclei/ZAP DAST, Cosign) and 675 automated tests — pairing Multi-Tenant Workspaces, RBAC Copy/Duplicate & Scoped Open APIs (Users, Employees, Roles, Permissions), Google Account-style /account portal, SSRF-hardened 5-minute Step-Up Sudo, Live Dual-Bot Telegram Alerting, OIDC 1.0, OAuth 2.0, PKCE, App-Scoped Self-Registration, 5 Login Templates, and multi-tenant TypeScript SDKs.";
 
 export const metadata: Metadata = {
   title: HOME_TITLE,

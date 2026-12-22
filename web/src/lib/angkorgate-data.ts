@@ -273,13 +273,13 @@ export const FEATURE_HIGHLIGHTS: FeatureItem[] = [
   {
     id: "step-up",
     badge: "5-Min Step-Up Sudo",
-    title: "Masked Secrets & Zero-Downtime Rotation",
+    title: "Step-Up Sudo, Runtime Hardening & SSRF Protection",
     description:
-      "Client secrets, OAuth credentials, Telegram bot tokens, and 43 AES-256-GCM runtime configs stay masked (••••••••) behind an audited 5-minute Step-Up window supporting Passkey, Password, TOTP, or Email OTP.",
+      "Client secrets, OAuth credentials, Telegram bot tokens, and 43 AES-256-GCM runtime configs stay masked behind an audited 5-minute Step-Up window protecting runtime config saves, K8s Secret syncs, cache purges, and outbound webhook/mail tests.",
     bullets: [
-      "Dual-Secret Rotation with 1h, 12h, 24h, or 7d grace windows",
-      "Dynamic OAuth & runtime hot-reload without restarting Core",
-      "Entra-style Environment UI, live TTL pills & Maintenance Mode",
+      "Step-Up Sudo + @Throttle enforcement across runtime config, K8s sync & test endpoints",
+      "Shared SSRF / DNS-rebinding guards blocking cloud metadata & private link-local hosts",
+      "Sanitized before/after audit diffs ([REDACTED]), dual-secret rotation & fail-closed prod crypto",
     ],
     accent: "amber",
   },
@@ -315,40 +315,40 @@ export const FEATURE_HIGHLIGHTS: FeatureItem[] = [
   },
   {
     id: "rbac",
-    badge: "Dual-Mode RBAC",
-    title: "App-Scoped Roles, Centralized Permissions & JSON Sync",
+    badge: "Dual-Mode RBAC & Clone",
+    title: "App-Scoped Roles, Copy / Duplicate Workflows & JSON Sync",
     description:
-      "Ships with 8 Platform Global system roles, 17 permissions, per-app role & permission scoping (appCode), Batch Matrix Builder, portable RBAC JSON import/export, GRANT/REVOKE overrides, and APP_LOCAL vs CENTRALIZED OIDC modes.",
+      "Ships with 8 system roles, 17 default permissions, per-app role & permission scoping, Copy / Clone permission workflows from any app or role, 1-click Duplicate Roles & Permissions, Batch Matrix Builder, portable JSON import/export, and GRANT/REVOKE overrides.",
     bullets: [
-      "Per-app RBAC mode selector in /apps/[code] & /oidc/clients/:code/rbac-mode",
-      "Platform Global vs App-Scoped roles & permissions + Batch Matrix Builder",
+      "Copy / Clone permissions across apps & roles + 1-click Duplicate Role with resource:action remapping",
+      "Per-app RBAC mode (APP_LOCAL vs CENTRALIZED) + Merge/Replace permissions from existing roles",
       "Portable RBAC JSON Import / Export (/rbac/export, /rbac/import) & @angkorgate/sdk",
     ],
     accent: "violet",
   },
   {
     id: "apikeys",
-    badge: "API Keys & Webhooks",
-    title: "Scoped Machine Keys & HMAC Events",
+    badge: "Open API Keys & Webhooks",
+    title: "Scoped Machine Keys Across Users, HR & RBAC",
     description:
-      "Issue SHA-256 hashed ag_live_ and ag_test_ keys with per-resource HTTP method matrices, field-level PII projections, rate limits, and HMAC-SHA256 signed lifecycle webhooks.",
+      "Issue SHA-256 hashed ag_live_ and ag_test_ keys across 4 Open API resources (employees, users, roles, permissions) with HTTP method matrices, granular allowedEndpoints filtering, field-level PII projections, rate limits, and HMAC-SHA256 webhooks.",
     bullets: [
-      "Withhold PII fields like phone, nationalId, or email per key",
-      "9 signed events (employee.*, leave.*, attendance.*)",
-      "Delivery history, test pings & one-click retries",
+      "Full Open API coverage for Employees (76 endpoints), Users (17), Roles (10) & Permissions (10)",
+      "Withhold PII fields via key policy & ?fields= sparse projection without breaking bundle envelopes",
+      "9 signed lifecycle events, delivery history, test pings & one-click retries",
     ],
     accent: "sky",
   },
   {
     id: "social-cms",
-    badge: "6 Providers & Login Studio",
-    title: "Social Hub, 5 Login Templates & Customizer",
+    badge: "Account Portal & Login Studio",
+    title: "Google Account-Style /account Portal, 6 OAuth & 5 Themes",
     description:
-      "Broker Google, GitHub, Discord, Microsoft Entra ID, Telegram, and Apple into standard OIDC tokens. Switch across 5 Login Page Templates and tailor blocks, styles, and copy in a WordPress-style Drag-and-Drop Customizer.",
+      "Users manage their profile, cute avatars, verified emails, TOTP 2FA, WebAuthn Passkeys, active sessions, and 6 linked social OAuth providers inside a responsive Google Account-style /account portal alongside 5 Login Templates and a Drag-and-Drop Customizer.",
     bullets: [
+      "Two-column Fluent 2 /account shell with ⌘K interactive search, Home overview & grouped setting rows",
       "5 Login Templates (minimal, split-editorial, glass-aurora, enterprise-bento, terminal-cyber)",
-      "Drag-and-drop block reordering, per-template styles & ?preview=1 switcher pill",
-      "Toggle enableErpHrModules for pure-IAM mode + Cmd+K & /account portal",
+      "Drag-and-drop Login Customizer, ?preview=1 switcher pill & enableErpHrModules toggle",
     ],
     accent: "rose",
   },
@@ -484,31 +484,31 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
   {
     id: "rbac",
     label: "RBAC Matrix",
-    title: "Full-Width Roles Catalog, Scope Switcher & Permission Filters",
+    title: "Roles & Permissions with Duplicate, Copy & Scope Isolation",
     route: "/rbac",
     image: "/images/console-rbac.png",
     alt: "AngkorGate Roles and Permissions full-width workspace with segmented Roles/Permissions switcher, Target Scope policy bar, permission preview tags, and unified table card",
     summary:
-      "Switch cleanly between Roles and Permissions across Platform Global vs app-specific scopes in a full-width unified card—featuring inline granted-permission previews, Action/Resource filters, Batch Matrix Builder, portable JSON Import/Export, and User Overrides Explorer.",
+      "Switch cleanly between Roles and Permissions across Platform Global vs app-specific scopes in a full-width card—now featuring 1-click Copy Code, Duplicate Role/Permission, Copy / Clone permission matrix from any app or role, Batch Matrix Builder, and JSON Import/Export.",
     highlights: [
-      "Segmented Roles | Permissions switcher & Target Scope policy bar",
-      "Preview granted-permission tags & Action (READ/WRITE/DELETE) filters",
-      "Portable JSON Import/Export (/rbac/export & /rbac/import) + Batch Matrix",
+      "Duplicate Role/Permission & Copy/Clone across apps with automatic resource:action remapping",
+      "Merge or Replace permissions from another role + Copy Codes in Role Permissions",
+      "Action/Resource filters, Batch Matrix Builder & portable JSON Import/Export",
     ],
   },
   {
     id: "api-keys",
     label: "API Keys",
-    title: "Granular API Keys & PII Field Projections",
+    title: "Granular API Keys (Employees, Users, Roles & Permissions)",
     route: "/api-keys",
     image: "/images/console-api-keys.png",
     alt: "AngkorGate API Keys and Integrations page showing SHA-256 hashed ag_live_ key, method policies, and field projections",
     summary:
-      "Build ag_live_ or ag_test_ keys in dedicated /api-keys/new & /api-keys/[id]/edit flows for Employees & Users Open APIs with HTTP method matrices, granular allowedEndpoints group filters, View APIs endpoint explorer, and PII field redaction.",
+      "Build ag_live_ or ag_test_ keys in dedicated /api-keys/new & /api-keys/[id]/edit flows across Employees (76 endpoints), Users (17), Roles (10), and Permissions (10) Open APIs with HTTP method matrices, allowedEndpoints filters, and ?fields= projection.",
     highlights: [
-      "SHA-256 hashed at rest with one-time secret display",
-      "Granular allowedEndpoints group selection (e.g. Staff Directory without Attendance Policies)",
-      "Live /admin/api-keys/resources catalog & ?fields= PII redaction",
+      "4 Open API resources: Employees, Users, Roles (/rbac/roles*) & Permissions (/rbac/permissions*)",
+      "Granular allowedEndpoints group selection & live View APIs explorer",
+      "SHA-256 hashed secrets, rate limits & ?fields= PII field redaction",
     ],
   },
   {
@@ -711,7 +711,7 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
   },
   {
     capability: "Security & DevSecOps Gates",
-    angkorgate: "5-Tool Pipeline (Gitleaks, Semgrep, Trivy + SBOM, DAST, Cosign) + 652 Tests",
+    angkorgate: "5-Tool Pipeline (Gitleaks, Semgrep, Trivy + SBOM, DAST, Cosign) + 675 Tests",
     keycloak: "Security advisories + external scanners",
     saas: "Managed vendor compliance",
     diy: "Manual ad-hoc audits",
@@ -732,9 +732,9 @@ export const SECURITY_METRICS: SecurityMetricItem[] = [
     detail: "Enforced by Gitleaks (.gitleaks.toml) & Trivy FS/Image strict mode",
   },
   {
-    value: "652",
-    label: "Automated Tests Across 96 Suites",
-    detail: "411 Core Jest + 178 Console tests + 63 across 5 @angkorgate/* SDKs",
+    value: "675",
+    label: "Automated Tests Across 100 Suites",
+    detail: "422 Core Jest + 190 Console tests + 63 across 5 @angkorgate/* SDKs",
   },
   {
     value: "5 Tools",
@@ -808,15 +808,15 @@ export const SECURITY_PIPELINE_GATES: SecurityPipelineGateItem[] = [
 export const VERIFICATION_SUITES: VerificationSuiteItem[] = [
   {
     target: "apps/core (NestJS 12)",
-    suites: "47 Suites Passed",
-    tests: "411 Unit Tests",
-    scope: "Multi-Tenant Workspaces & User Isolation, Workspace Self-Registration Policy, Auth, Employees Open API Parity, Granular API Key allowedEndpoints, Per-App HR Scoping, Cute SVG Avatars, OIDC Discovery/JWKS, Dual-Mode RBAC + JSON Export/Import, Passkeys, Step-Up, plus oxlint & 162-check SQLite E2E smoke",
+    suites: "49 Suites Passed",
+    tests: "422 Unit Tests",
+    scope: "Step-Up Runtime Config & SSRF Hardening, Roles & Permissions Open API Parity, Multi-Tenant Workspaces & User Isolation, Employees Open API Parity, Granular API Key allowedEndpoints, Per-App HR Scoping, Cute SVG Avatars, OIDC Discovery/JWKS, Dual-Mode RBAC + JSON Import/Export, Passkeys, plus oxlint & 168-check SQLite E2E smoke",
   },
   {
     target: "apps/console (Next.js 16)",
-    suites: "43 Suites Passed",
-    tests: "178 Tests",
-    scope: "Workspaces (/tenants) & TenantSwitcher, Platform-Admin Route Guards, Modular /apps/[code], Grouped /employees, /users & /rbac Helpers, HR App Scoping, Hosted /register & /verify-email templates, 5 Login Templates & Customizer, and tsc --noEmit",
+    suites: "45 Suites Passed",
+    tests: "190 Tests",
+    scope: "RBAC Duplicate/Copy Workflows, StepUpVerificationDialog on Runtime Config & K8s Secret Sync, Google Account-Style /account Portal, Workspaces (/tenants) & TenantSwitcher, Platform-Admin Route Guards, Modular /apps/[code], Grouped /employees, /users & /rbac Helpers, Granular API Keys Builder, 5 Login Templates & Customizer, and tsc --noEmit",
   },
   {
     target: "@angkorgate/* SDKs (5 Packages)",
@@ -829,27 +829,27 @@ export const VERIFICATION_SUITES: VerificationSuiteItem[] = [
 export const SECURITY_RUNTIME_CONTROLS: SecurityControlItem[] = [
   {
     title: "Authenticated AES-256-GCM Secret Storage",
-    mechanism: "authTagLength: 16 • CSPRNG IVs",
+    mechanism: "authTagLength: 16 • Fail-Closed Prod Crypto",
     description:
-      "Database/Redis setup credentials, 43 runtime config secrets, TOTP secrets, and Telegram bot tokens are encrypted at rest with strict 16-byte authentication tag validation.",
+      "Database/Redis setup credentials, 43 runtime config secrets, TOTP secrets, and Telegram bot tokens use AES-256-GCM with strict 16-byte auth tag validation, hex checks, prototype-pollution guards, and fail-closed production key enforcement.",
   },
   {
-    title: "5-Minute Step-Up (\"Sudo\") Reveal Guard",
+    title: "5-Minute Step-Up (\"Sudo\") Mutation & Reveal Guard",
     mechanism: "Passkey • Password • TOTP • Email OTP",
     description:
-      "All secrets stay masked (••••••••) across Console APIs; unmasking /system/runtime-config/:key/reveal or client/OAuth secrets requires a verified 5-minute Step-Up session.",
+      "Protects secret reveals plus runtime config edits, K8s Secret linking/syncing, cache purges, and outbound test-mail/sms/telegram calls with 5-minute Step-Up Sudo verification, @Throttle limits, and interactive StepUpVerificationDialog retry flows.",
   },
   {
-    title: "Refresh Token Reuse Detection & Lockout",
-    mechanism: "Family Revocation • 5-Attempt Lock",
+    title: "SSRF, DNS-Rebinding & K8s Secret Guards",
+    mechanism: "url-security.util.ts • k8s-secret-resolver.ts",
     description:
-      "Detects replayed OIDC/Core refresh tokens and revokes the token family immediately, reinforced by 15-minute brute-force account lockout and global AppThrottlerGuard.",
+      "Blocks cloud metadata IPs (169.254.169.254, 169.254.170.2, 100.100.100.200, metadata.google.internal, fe80:*), private link-local hosts, and redirects in outbound webhooks while hardening K8s API tokens and mounted_dir symlinks.",
   },
   {
     title: "Live Audit & Automated Secret Scrubbing",
-    mechanism: "SENSITIVE_KEY_RE • AuditInterceptor",
+    mechanism: "SENSITIVE_KEY_RE • Sanitized Diffs",
     description:
-      "Mutation telemetry strips passwords, secrets, tokens, and private keys before emitting immutable audit records or Dual-Bot Telegram alerts.",
+      "AuditInterceptor and SystemController record verified actor attribution with sanitized before/after diffs ([REDACTED] for secrets, [RESET] for resets) before storing audit records or dispatching Dual-Bot Telegram alerts.",
   },
 ];
 
@@ -1127,7 +1127,7 @@ if (!isAuthorized) {
   throw new Error("Insufficient permissions");
 }
 
-// 2. Query Users & Employees Open API with x-api-key & sparse ?fields projection
+// 2. Query Users, Employees & RBAC Open API with x-api-key & sparse ?fields projection
 const directory = await angkorgate.listUsers(process.env.ANGKORGATE_API_KEY!, {
   page: 1,
   limit: 20,
@@ -1137,6 +1137,8 @@ const staff = await angkorgate.employees.list(process.env.ANGKORGATE_API_KEY!, {
   appCode: "my-hr-app",
   fields: ["id", "employeeCode", "fullName", "employmentType"],
 });
+const roles = await angkorgate.rbac.listRoles(process.env.ANGKORGATE_API_KEY!, "my-hr-app");
+const perms = await angkorgate.rbac.listPermissions(process.env.ANGKORGATE_API_KEY!, "my-hr-app");
 
 // 3. Acquire an M2M service token via client_credentials (M2M Service preset)
 const { access_token } = await angkorgate.getClientCredentialsToken({
@@ -1385,10 +1387,10 @@ export const ANGKORGATE_FAQS: FaqItem[] = [
   },
   {
     q: "What automated security testing and DevSecOps checks does AngkorGate run?",
-    a: "Every AngkorGate Jenkins release pipeline executes a 5-tool open-source DevSecOps stack inside isolated Docker containers alongside 652 automated tests across 96 suites (411 Core Jest unit tests, 178 Console tests, 63 tests across all 5 @angkorgate/* SDKs, plus 162-check SQLite & live container smoke verification): Gitleaks secret scanning, Semgrep SAST (OWASP Top 10, TypeScript, Node.js, React), Trivy FS/Config dependency & Dockerfile auditing, Trivy Image CVE scanning + CycloneDX SBOM generation (sbom-angkorgate.cdx.json), live Nuclei / OWASP ZAP DAST probing against the booted container, and optional Cosign image digest signing. Since v0.8.0–v0.8.2, AngkorGate includes Multi-Tenant Workspaces (/tenants & TenantSwitcher), strict tenant user isolation, workspace-level registration controls, SDK client.tenants & forTenant() scoping, Employees Open API parity across all 12 HR controllers, granular API key allowedEndpoints filtering in dedicated /api-keys/new & /api-keys/[id]/edit flows, redesigned modular /apps/[code], grouped /employees, unified /users, and full-width /rbac Console workspaces, hosted /register & /verify-email templates, deterministic cute SVG default avatars, and a clean MIT-licensed OSS layout (apps/core, apps/console).",
+    a: "Every AngkorGate Jenkins release pipeline executes a 5-tool open-source DevSecOps stack inside isolated Docker containers alongside 675 automated tests across 100 suites (422 Core Jest unit tests, 190 Console tests, 63 tests across all 5 @angkorgate/* SDKs, plus 168-check SQLite & live container smoke verification): Gitleaks secret scanning, Semgrep SAST (OWASP Top 10, TypeScript, Node.js, React), Trivy FS/Config dependency & Dockerfile auditing, Trivy Image CVE scanning + CycloneDX SBOM generation (sbom-angkorgate.cdx.json), live Nuclei / OWASP ZAP DAST probing against the booted container, and optional Cosign image digest signing. Through v0.8.6, AngkorGate includes Google Account-style /account portal navigation (v0.8.4), Step-Up Sudo + SSRF/DNS-rebinding hardening on runtime config & K8s Secret sync (v0.8.5), RBAC (roles & permissions) Open API support + Copy/Duplicate Role & Permission workflows (v0.8.6), Multi-Tenant Workspaces (/tenants & TenantSwitcher), strict tenant user isolation, granular API key allowedEndpoints filtering, redesigned Entra Console workspaces, and a clean MIT-licensed OSS layout (apps/core, apps/console).",
   },
   {
     q: "What is the difference between M2M client_credentials and Scoped API Keys (ag_live_)?",
-    a: "M2M client_credentials exchanges a clientId and clientSecret at /oidc/token for short-lived RS256 OAuth JWTs verified locally by microservices via /oidc/jwks (useJwks: true). Scoped API Keys (x-api-key: ag_live_... or ag_test_...) are SHA-256 hashed machine keys built in dedicated /api-keys/new & /api-keys/[id]/edit flows for direct Core Users & Employees Open API access with per-resource HTTP method matrices, granular allowedEndpoints route group filters, and PII field redaction.",
+    a: "M2M client_credentials exchanges a clientId and clientSecret at /oidc/token for short-lived RS256 OAuth JWTs verified locally by microservices via /oidc/jwks (useJwks: true). Scoped API Keys (x-api-key: ag_live_... or ag_test_...) are SHA-256 hashed machine keys built in dedicated /api-keys/new & /api-keys/[id]/edit flows for direct Core Open API access across Employees, Users, Roles (/rbac/roles*), and Permissions (/rbac/permissions*) with per-resource HTTP method matrices, granular allowedEndpoints route group filters, and PII field redaction.",
   },
 ];
