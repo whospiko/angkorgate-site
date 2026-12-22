@@ -69,6 +69,11 @@ Instead of hardcoding `DB_*`, `REDIS_*`, or `JWT_*` inside `config.json` or YAML
 - **Pod `envFrom` (`pod_env`)**: Inspects keys already injected via `envFrom[].secretRef`.
 - **Live Sync (`POST /system/kubernetes-secret/sync`)**: Click **Sync Now** in **Settings → Environment → System** after rotating keys with `kubectl` to pull new values immediately without restarting Pods. (Endpoints: `GET /system/kubernetes-secret`, `POST /system/kubernetes-secret/test`, `PUT /system/kubernetes-secret`, `POST /system/kubernetes-secret/sync`.)
 
+### Step-Up Sudo Enforcement, Validation & SSRF Hardening (`v0.8.5`)
+- **Step-Up Sudo & Rate Limits on Sensitive System Mutations**: `PATCH /system/runtime-config`, `POST /system/kubernetes-secret/test`, `PUT /system/kubernetes-secret`, `POST /system/kubernetes-secret/sync`, `POST /system/cache/purge`, and outbound test endpoints (`test-mail`, `test-sms`, `test-telegram`) enforce an active **5-minute Step-Up ("Sudo") window** (`StepUpService.assertVerified`) plus `@Throttle` rate limiting, seamlessly prompting Console admins with `StepUpVerificationDialog` when needed.
+- **Actor Attribution & Sanitized Diffs**: `SystemController` records the authenticated `actorId` / `updatedBy` and emits sanitized before/after audit diffs (`[REDACTED]` for secret keys, `[RESET]` for resets).
+- **Strict Validation & Shared SSRF Protection (`url-security.util.ts`)**: Production mode fails closed on missing/weak encryption keys and enforces strict hex checks, prototype-pollution guards, CRLF/control-character rejection, numeric TTL/port bounds, and shared SSRF / DNS-rebinding protections blocking cloud metadata endpoints (`169.254.169.254`, `169.254.170.2`, `100.100.100.200`, `metadata.google.internal`, `fe80:*`) across SMS webhooks (`SmsService.sendViaWebhook`) and K8s Secret resolver (`k8s-secret-resolver.ts`, preventing in-cluster ServiceAccount token leaks to custom `apiServerUrl` hosts and enforcing `mounted_dir` symlink/size guards).
+
 ## 43 Live Runtime Config Keys (`/settings/environment`)
 
 Runtime settings live in PostgreSQL/SQLite (`runtime-config.constants.ts`) and take effect immediately without restarting `angkorgate-core`. Sensitive credentials are encrypted at rest with **AES-256-GCM** using `MFA_ENCRYPTION_KEY` and gated behind a **5-minute Step-Up check** (`GET /system/runtime-config/:key/reveal`).

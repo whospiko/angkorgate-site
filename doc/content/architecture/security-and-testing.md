@@ -1,10 +1,10 @@
 ---
 title: Security Testing & DevSecOps
-description: Verify AngkorGate IAM automated security gates, SAST/SCA/DAST scanners, CycloneDX SBOM generation, Cosign image signing, and 652-test verification suites across 96 suites.
+description: Verify AngkorGate IAM automated security gates, SAST/SCA/DAST scanners, CycloneDX SBOM generation, Cosign image signing, and 675-test verification suites across 100 suites.
 order: 4
 ---
 
-**AngkorGate IAM** {badge.success:DevSecOps verified} {badge.info:v0.8.3} runs a transparent, reproducible security verification pipeline before container images are promoted to GitHub Container Registry (`ghcr.io/whospiko/angkorgate`).
+**AngkorGate IAM** {badge.success:DevSecOps verified} {badge.info:v0.8.6} runs a transparent, reproducible security verification pipeline before container images are promoted to GitHub Container Registry (`ghcr.io/whospiko/angkorgate`).
 
 Instead of relying on manual checklists or opaque security claims, every build in [`Jenkinsfile`](https://github.com/whospiko/angkorgate/blob/main/Jenkinsfile) runs isolated Docker scanners alongside full unit, schema, SDK, SQLite smoke, and live container DAST checks.
 
@@ -16,8 +16,8 @@ Instead of relying on manual checklists or opaque security claims, every build i
 | **SAST Code Analysis** | `semgrep/semgrep` | `p/owasp-top-ten`, `p/typescript`, `p/nodejs`, `p/react` across Core, Console, and SDKs (`--error` in strict mode) | `reports/semgrep.sarif` |
 | **SCA & Dockerfile Audit** | `aquasec/trivy` (`trivy fs`) | Audits all 14 `package-lock.json` lockfiles and `Dockerfile` for fixable `HIGH,CRITICAL` CVEs & misconfigs (`--ignore-unfixed`) | `reports/trivy-fs.sarif` |
 | **Container CVEs & SBOM** | `aquasec/trivy` (`trivy image`) | Scans the compiled single-container production image prior to GHCR push and emits a full CycloneDX BOM | `reports/sbom-angkorgate.cdx.json`, `reports/trivy-image.sarif` |
-| **Core Unit & Protocol Tests** | Jest (`apps/core`) | **47 suites / 411 tests** (incl. Employees Open API, granular `allowedEndpoints`, & API key catalog), TypeScript `nest build`, `oxlint --type-aware`, and `npm run smoke:sqlite` (162/162 checks) | Console / CI pass |
-| **Console UI & Schema Tests** | Node test runner (`apps/console`) | **43 suites / 178 tests** covering Workspaces/TenantSwitcher, Platform-Admin Route Guards, Modular `/apps/[code]` & Grouped `/employees` Navigation, `/users` & `/rbac` Helpers, Granular API Keys Builder & `View APIs` Explorer, Dynamic RBAC Roles, Zod config/app/auth/RBAC/HR schemas, HR app scoping UI, 5 Login Templates & Customizer, and `tsc --noEmit` | Console / CI pass |
+| **Core Unit & Protocol Tests** | Jest (`apps/core`) | **49 suites / 422 tests** (incl. Step-Up runtime config & SSRF hardening, Roles/Permissions & Employees Open API, granular `allowedEndpoints`, & API key catalog), TypeScript `nest build`, `oxlint --type-aware`, and `npm run smoke:sqlite` (168/168 checks) | Console / CI pass |
+| **Console UI & Schema Tests** | Node test runner (`apps/console`) | **45 suites / 190 tests** covering RBAC Copy/Duplicate workflows (`rbac-clone.helpers.test.ts`), Google Account `/account` navigation, `StepUpVerificationDialog` runtime flows, Workspaces/TenantSwitcher, Platform-Admin Route Guards, Modular `/apps/[code]` & Grouped `/employees` Navigation, Granular API Keys Builder, Dynamic RBAC Roles, Zod config/app/auth/RBAC/HR schemas, 5 Login Templates & Customizer, and `tsc --noEmit` | Console / CI pass |
 | **Official TypeScript SDKs** | Node `tsx --test` (`packages/*`) | **6 suites / 63 tests** across `@angkorgate/sdk`, `react`, `nextjs`, `express`, `nestjs` + `npm pack --dry-run` | Published tarball check |
 | **Live Runtime Smoke & DAST** | `projectdiscovery/nuclei` + `OWASP ZAP` | Boots live `start-dev` container on isolated bridge network; verifies OIDC/JWKS, Swagger, `/login`, then probes live HTTP endpoints | `reports/nuclei-dast.jsonl`, `reports/zap-baseline.json` |
 | **Supply-Chain Image Signing** | `ghcr.io/sigstore/cosign` | Signs pushed GHCR digest when `SIGN_IMAGE_COSIGN=true` and embeds `org.opencontainers.image.revision` OCI labels | `cosign verify` signature |
@@ -32,8 +32,8 @@ Instead of relying on manual checklists or opaque security claims, every build i
            │
            ▼
    [Parallel Test & Build in Clean Node 24 Containers]
-   ├──▶ Core: oxlint, 47 Jest suites (411 tests), nest build, smoke:sqlite (162 checks)
-   ├──▶ Console: Next.js standalone build, tsc --noEmit, 43 suites (178 tests)
+   ├──▶ Core: oxlint, 49 Jest suites (422 tests), nest build, smoke:sqlite (168 checks)
+   ├──▶ Console: Next.js standalone build, tsc --noEmit, 45 suites (190 tests)
    └──▶ SDKs: typecheck, 6 suites (63 tests), tsup build, npm pack --dry-run
            │
            ▼
@@ -86,8 +86,9 @@ For production attestation workflows, setting `SIGN_IMAGE_COSIGN=true` signs the
 
 Beyond CI scanners, AngkorGate enforces defense-in-depth inside core runtime modules:
 
-- **Authenticated AES-256-GCM Encryption (`authTagLength: 16`)**: Runtime config secrets (`/data/config.json` DB/Redis setup secrets, 43 Console runtime secrets, TOTP secrets, and Dual-Bot Telegram tokens) use AES-256-GCM with random initialization vectors and strict 16-byte authentication tag validation.
-- **5-Minute Step-Up ("Sudo") Reveal Guard**: Plaintext secrets are never returned on list/read endpoints (masked as `••••••••`). Revealing a runtime key (`GET /system/runtime-config/:key/reveal`), OIDC client secret, or OAuth provider secret requires a recent verified Passkey, Password, TOTP, or Email OTP elevation.
+- **Authenticated AES-256-GCM Encryption (`authTagLength: 16`)**: Runtime config secrets (`/data/config.json` DB/Redis setup secrets, 43 Console runtime secrets, TOTP secrets, and Dual-Bot Telegram tokens) use AES-256-GCM with random initialization vectors, fail-closed production encryption key checks, strict hex validation, prototype-pollution guards, CRLF/control-char rejection, and strict 16-byte authentication tag validation.
+- **5-Minute Step-Up ("Sudo") Reveal & Mutation Guard**: Plaintext secrets are never returned on list/read endpoints (masked as `••••••••`). Revealing secrets plus mutating `PATCH /system/runtime-config`, Kubernetes Secret links (`test`/`put`/`sync`), `POST /system/cache/purge`, and outbound test endpoints (`test-mail`, `test-sms`, `test-telegram`) require an active verified 5-minute Step-Up session (`@Throttle` rate-limited) and record sanitized before/after diffs (`[REDACTED]` / `[RESET]`) with verified `actorId` attribution.
+- **SSRF, DNS-Rebinding & Kubernetes Secret Guards (`url-security.util.ts`)**: Outbound webhook/SMS URLs block cloud metadata IPs (`169.254.169.254`, `169.254.170.2`, `100.100.100.200`, `metadata.google.internal`, `fe80:*`), DNS rebinding, and redirects; `k8s-secret-resolver.ts` blocks forwarding in-cluster ServiceAccount tokens to custom `apiServerUrl` hosts and restricts `mounted_dir` to allowlisted directories with symlink-escape and file-size guards.
 - **Refresh Token Reuse Detection & Account Lockout**: Refresh token rotation invalidates leaked token families on replay detection, paired with a 5-attempt / 15-minute account lockout (`403 Forbidden`) and global `AppThrottlerGuard`.
 - **Automated Secret Redaction (`SENSITIVE_KEY_RE`)**: Audit metadata (`AuditInterceptor`) and live Dual-Bot Telegram alerts scrub `password`, `token`, `secret`, `privateKey`, and `apiKey` fields before persistence or dispatch.
 - **Strict Redirect & Token Verification in SDKs**: `@angkorgate/sdk`, `@angkorgate/react`, and `@angkorgate/nextjs` enforce strict local RS256/PS256/ES256 signature verification against `/oidc/jwks` (`alg=none` rejected), `nonce`/`iss`/`aud`/`exp` validation, and open-redirect sanitization on post-login redirects.
@@ -97,14 +98,14 @@ Beyond CI scanners, AngkorGate enforces defense-in-depth inside core runtime mod
 Inspect and run the same test suites locally against a fresh clone:
 
 @terminal{title="Verify tests, SQLite smoke, and signed image provenance" frame="macos" prompt="$" comment="#"}
-# 1. Verify Core unit tests (47 suites / 411 tests) & lint
+# 1. Verify Core unit tests (49 suites / 422 tests) & lint
 $ npm --prefix apps/core test && npm --prefix apps/core run lint
 
-# 2. Boot SQLite E2E smoke test (setup lock, OIDC discovery, RBAC modes, registration, Employees Open API, allowedEndpoints)
+# 2. Boot SQLite E2E smoke test (setup lock, OIDC discovery, RBAC modes, Step-Up runtime config, Employees/Users/Roles/Permissions Open API)
 $ DB_TYPE=sqlite DB_SQLITE_DATABASE=:memory: REDIS_ENABLED=false \
   npm --prefix apps/core run smoke:sqlite
 
-# 3. Verify Console schemas/UI (43 suites / 178 tests) & all 5 SDKs (63 tests)
+# 3. Verify Console schemas/UI (45 suites / 190 tests) & all 5 SDKs (63 tests)
 $ npm --prefix apps/console run typecheck && npm --prefix apps/console test
 $ for pkg in sdk react next express nestjs; do npm --prefix "packages/$pkg" test; done
 

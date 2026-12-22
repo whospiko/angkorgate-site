@@ -78,7 +78,7 @@ Available directly from **Settings → Content Management** (`/settings/content`
 }
 ```
 
-## Self-Service Account Portal (`/account`) & Cute Default Avatars (`v0.6.4`)
+## Self-Service Account Portal (`/account`, Redesigned in `v0.8.4`) & Cute Avatars (`v0.6.4`)
 
 End users (`CUSTOMER` and non-admin roles, or any signed-in user) can visit `/account` directly or be linked from downstream applications using query parameters:
 
@@ -86,10 +86,13 @@ End users (`CUSTOMER` and non-admin roles, or any signed-in user) can visit `/ac
 http://localhost:4000/account?return_url=https://app.example.com/dashboard&app_name=My+App
 ```
 
-Inside `/account`, users can:
-- **Profile & Cute SVG Avatars**: Update display name, profile details, pick or randomize a self-hosted kawaii SVG avatar (served from public `GET /auth/avatars/cute/:seed` with strict CSP, `nosniff`, and immutable caching headers, automatically assigned on signup, OAuth, invite, and `/setup` and emitted in the OIDC `picture` claim), and initiate verified email changes (`/auth/email/change-request`).
-- **Security**: Change password, enroll or revoke **WebAuthn Passkeys**, enable/disable **TOTP 2FA**, regenerate **10 single-use backup codes**, and inspect/unlink social OAuth providers (`/auth/oauth/me/accounts`).
-- **Active Sessions**: View enriched session cards showing parsed **OS**, **browser**, **device type**, **IP address**, and **last active** timestamp, revoke individual sessions (`DELETE /auth/sessions/:id`), or click **Revoke All Other Sessions** (`POST /auth/sessions/revoke-others`).
+Since **`v0.8.4`**, `AccountPortalShell` delivers a **Google Account-style two-column Fluent 2 portal** (`0px` sharp geometry) featuring a sticky top bar, **`⌘K` interactive account search** (`account-navigation.ts`), and a persistent left navigation rail (`md:` 768px+ desktop rail + mobile quick-nav/drawer):
+
+- **Home (`AccountHomeView`)**: Clean account overview card summarizing profile readiness, security posture, active sessions, and linked OAuth accounts.
+- **Personal Info & Cute SVG Avatars (`AccountProfileTab`)**: Clickable grouped setting rows (`AccountSettingGroup` / `AccountSettingRow`) with focused modal editors for display name, recovery phone, verified email changes (`/auth/email/change-request`), and a **Profile Avatar Picker** (self-hosted kawaii SVG avatars served from public `GET /auth/avatars/cute/:seed` with strict CSP, `nosniff`, and immutable caching headers, emitted via the OIDC `picture` claim).
+- **Security (`AccountSecurityTab`)**: Security posture summary cards, password rotation dialog, complete **TOTP 2FA lifecycle** (QR setup, verification, 10 single-use backup code regeneration, disable), and **WebAuthn Passkeys** (`PasskeyManager`).
+- **Active Sessions (`AccountSessionsTab`)**: Enriched session cards showing parsed **OS**, **browser**, **device type**, **IP address**, and **last active** timestamp, with individual revocation (`DELETE /auth/sessions/:id`) and **Revoke All Other Sessions** (`POST /auth/sessions/revoke-others`).
+- **Linked Accounts (`AccountLinkedTab`)**: Connect and unlink external social OAuth identity providers (`/auth/oauth/me/accounts`, `/auth/oauth/providers`, `/auth/oauth/:provider/link/start`).
 
 ## Hosted Self-Registration, Verification & App Default Roles (`v0.7.0`)
 

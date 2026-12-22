@@ -4,7 +4,7 @@ description: Register an OIDC client in /apps, pick SPA/React, Confidential Web,
 order: 1
 ---
 
-Registering and connecting an external application to **AngkorGate** (`v0.8.3`) takes four steps: switch into your target Workspace in **Console → Workspaces** (or stay in **Default Workspace**), create a client application in **Console → Client Applications** (`/apps`), configure Redirect URIs / Web Origins / Scopes / RBAC / Self-Registration inside the modular `/apps/[code]` vertical rail blades, wire your `.env` and `@angkorgate/*` SDK, and verify OIDC Discovery and secret rotation.
+Registering and connecting an external application to **AngkorGate** (`v0.8.6`) takes four steps: switch into your target Workspace in **Console → Workspaces** (or stay in **Default Workspace**), create a client application in **Console → Client Applications** (`/apps`), configure Redirect URIs / Web Origins / Scopes / RBAC / Self-Registration inside the modular `/apps/[code]` vertical rail blades, wire your `.env` and `@angkorgate/*` SDK, and verify OIDC Discovery and secret rotation.
 
 @note{type="info" title="Clean default client bootstrap"}
 On a clean boot, AngkorGate seeds **only** the first-party `angkorgate-console` client (`demo-app` is opt-in via `SEED_DEMO_APPS=true`, and `clinic-app` is no longer seeded). Always register a dedicated client in `/apps` for each external frontend or backend service.
@@ -28,7 +28,7 @@ See [Client Types & OAuth 2.0 Flows: SPA vs Confidential vs M2M](/guides/oauth-c
 
 - **Local JWT Verification (`useJwks: true`)**: Backend APIs (Express, NestJS, Next.js Route Handlers) verify incoming `Authorization: Bearer <access_token>` headers locally against `/oidc/jwks` using `AngkorGateClient`—zero round-trips per request.
 - **OIDC M2M (`M2M Service` / `client_credentials`)**: Use when a backend service needs a short-lived RS256 OAuth access token from `POST /oidc/token` to call another OIDC-protected API.
-- **Scoped API Keys (`x-api-key: ag_live_...`)**: Issue in **Console → API Keys** (`/api-keys`) when an integration needs long-lived machine credentials scoped to specific Open API resources (`employees`, `users`), HTTP methods (`GET`, `POST`, `PATCH`, `DELETE`), rate limits, and field-level PII redaction. `@angkorgate/sdk`, `@angkorgate/express`, and `@angkorgate/nestjs` accept both `Authorization: Bearer <jwt>` and `x-api-key: ag_live_...`.
+- **Scoped API Keys (`x-api-key: ag_live_...`)**: Issue in **Console → API Keys** (`/api-keys`) when an integration needs long-lived machine credentials scoped to specific Open API resources (`employees`, `users`, `roles`, `permissions`), HTTP methods (`GET`, `POST`, `PATCH`, `PUT`, `DELETE`), granular `allowedEndpoints` allowlists, rate limits, and field-level PII redaction. `@angkorgate/sdk`, `@angkorgate/express`, and `@angkorgate/nestjs` accept both `Authorization: Bearer <jwt>` and `x-api-key: ag_live_...`.
 
 @note{type="warning" title="Keep browser SPAs and backend M2M clients separate"}
 Never embed a `client_secret` in browser JavaScript or reuse a browser `SPA / React` client ID for backend `client_credentials` calls. Register one `SPA / React` client for your frontend and a separate `M2M Service` client (or Scoped API Key) for each backend service.
