@@ -856,8 +856,9 @@ spec:
     secretName: angkorgate-tls
 ```
 
-[Multi-Subdomain IngressRoute (auth / signin / id / profile)]
+[Optional: Multi-Subdomain IngressRoute (auth / signin / id / profile)]
 ```yaml {title="angkorgate-multi-subdomain.yaml"}
+# Optional (single-host auth.yourdomain.com remains the default when omitted).
 # Add to Deployment env alongside TRUST_PROXY="3" & COOKIE_SECURE="true":
 #   CONSOLE_URL=https://auth.yourdomain.com
 #   SIGNIN_URL=https://signin.yourdomain.com

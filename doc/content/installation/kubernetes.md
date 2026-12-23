@@ -240,9 +240,9 @@ spec:
 OpenID Connect authorization redirects, Next.js RSC responses, and session cookies can exceed the default 4 KB Nginx Ingress header buffer. Setting `nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"` prevents `502 Bad Gateway` errors during `/oidc/auth` and `/login` callbacks. If using `cert-manager` DNS-01 behind Cloudflare, keep live API tokens out of tracked YAML (`kubectl create secret generic ...`) and see [TLS & Cloudflare Error 526 Troubleshooting](/installation/kubernetes-vps/#tls--cloudflare-error-526-troubleshooting-k3s--cert-manager) if you see `TRAEFIK DEFAULT CERT`.
 @end
 
-## Multi-Subdomain Ingress (`auth.`, `signin.`, `id.`, `profile.`)
+## Optional: Multi-Subdomain Ingress (`auth.`, `signin.`, `id.`, `profile.`)
 
-To separate the Admin Console, Sign-In Portal, OIDC Issuer, and Account Portal onto dedicated hostnames without splitting Deployments, add those env vars to your `Deployment` (`COOKIE_DOMAIN=.example.com`, `WEBAUTHN_RP_ID=example.com`) and point all four Ingress hosts at the same `angkorgate:8080` Service:
+Single-subdomain (`auth.example.com`) remains the default. If you optionally want to separate the Admin Console, Sign-In Portal, OIDC Issuer, and Account Portal onto dedicated hostnames without splitting Deployments, add those env vars to your `Deployment` (`COOKIE_DOMAIN=.example.com`, `WEBAUTHN_RP_ID=example.com`) and point all four Ingress hosts at the same `angkorgate:8080` Service:
 
 ```yaml {title="angkorgate-multi-subdomain.yaml"}
 # Deployment env additions:

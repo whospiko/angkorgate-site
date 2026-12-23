@@ -138,9 +138,13 @@ Do not use Cloudflare **Flexible** mode—it sends plain HTTP to Nginx `:80`, tr
 Ensure `angkorgate-core` sets `APP_WEB_URL=https://auth.example.com`, `CONSOLE_URL=https://auth.example.com`, `OIDC_ISSUER=https://auth.example.com/oidc`, and `WEBAUTHN_ORIGINS=https://auth.example.com`, while `angkorgate-console` sets `NEXT_PUBLIC_CORE_API_URL=https://auth.example.com`, `NEXT_PUBLIC_CONSOLE_URL=https://auth.example.com`, and `CORE_API_URL=http://angkorgate-core:8080`.
 @end
 
-## Multi-Subdomain Enterprise Topology (`auth.`, `signin.`, `id.`, `profile.`)
+## Optional: Multi-Subdomain Enterprise Topology (`auth.`, `signin.`, `id.`, `profile.`)
 
-For production deployments that separate administrative access, interactive login flows, OIDC protocol endpoints, and self-service user settings across dedicated subdomains, run AngkorGate behind a single wildcard or multi-host TLS server block:
+@note{type="info" title="Optional: Single-Subdomain Remains the Default"}
+Splitting across four subdomains is **completely optional**. If you only configure a single domain (for example `--hostname=https://auth.example.com` or `AG_PUBLIC_URL=https://auth.example.com`) and leave `SIGNIN_URL`, `PROFILE_URL`, and `COOKIE_DOMAIN` unset, AngkorGate continues to serve the Admin Console, Sign-In Portal, Account Portal, and OIDC Issuer from that single host with zero extra settings.
+@end
+
+For production deployments that optionally separate administrative access, interactive login flows, OIDC protocol endpoints, and self-service user settings across dedicated subdomains, run AngkorGate behind a single wildcard or multi-host TLS server block:
 
 | Subdomain | Purpose | Key Variable |
 | --- | --- | --- |
