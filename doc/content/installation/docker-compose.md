@@ -186,6 +186,9 @@ Use `--pull always` (or `docker pull ghcr.io/whospiko/angkorgate:latest` / Compo
 ### Are Passkeys and Magic Link / OTP enabled by default on a fresh boot?
 No. Both `WEBAUTHN_ENABLED` and `PASSWORDLESS_*_ENABLED` default to `false` on a fresh `v0.3.0` boot in `start-dev` and `start` modes. Enable them live from **Settings → Environment** (`/settings/environment`) after configuring your domain, `WEBAUTHN_RP_ID`, and SMTP/SMS transport.
 
+### Can I split Admin Console, Sign-In, OIDC Issuer, and Account Portal across subdomains?
+Yes. On a single container, pass `CONSOLE_URL=https://auth.yourdomain.com`, `SIGNIN_URL=https://signin.yourdomain.com`, `PROFILE_URL=https://profile.yourdomain.com`, `PUBLIC_CORE_URL=https://id.yourdomain.com`, `OIDC_ISSUER=https://id.yourdomain.com/oidc`, `APP_WEB_URL=https://signin.yourdomain.com`, `COOKIE_DOMAIN=.yourdomain.com`, and `WEBAUTHN_RP_ID=yourdomain.com`. The container `entrypoint.sh` automatically expands `WEBAUTHN_ORIGINS` across all four origins when left unset. See [Multi-Subdomain Enterprise Topology](/guides/reverse-proxy/#multi-subdomain-enterprise-topology-auth-signin-id-profile) for the complete Nginx + DNS config.
+
 ## Next Steps: VPS, Edge TLS & Kubernetes
 
 @linkcard{title="VPS Hosting (Ubuntu/Debian + Nginx + Cloudflare)" href="/installation/vps-hosting/" description="Deploy the unified Docker image on a VPS behind UFW, Host Nginx on 127.0.0.1:8080, and Cloudflare Full (Strict) SSL."}

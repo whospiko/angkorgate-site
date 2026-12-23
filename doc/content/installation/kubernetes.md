@@ -240,6 +240,56 @@ spec:
 OpenID Connect authorization redirects, Next.js RSC responses, and session cookies can exceed the default 4 KB Nginx Ingress header buffer. Setting `nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"` prevents `502 Bad Gateway` errors during `/oidc/auth` and `/login` callbacks. If using `cert-manager` DNS-01 behind Cloudflare, keep live API tokens out of tracked YAML (`kubectl create secret generic ...`) and see [TLS & Cloudflare Error 526 Troubleshooting](/installation/kubernetes-vps/#tls--cloudflare-error-526-troubleshooting-k3s--cert-manager) if you see `TRAEFIK DEFAULT CERT`.
 @end
 
+## Multi-Subdomain Ingress (`auth.`, `signin.`, `id.`, `profile.`)
+
+To separate the Admin Console, Sign-In Portal, OIDC Issuer, and Account Portal onto dedicated hostnames without splitting Deployments, add those env vars to your `Deployment` (`COOKIE_DOMAIN=.example.com`, `WEBAUTHN_RP_ID=example.com`) and point all four Ingress hosts at the same `angkorgate:8080` Service:
+
+```yaml {title="angkorgate-multi-subdomain.yaml"}
+# Deployment env additions:
+#   CONSOLE_URL: https://auth.example.com
+#   SIGNIN_URL: https://signin.example.com
+#   PROFILE_URL: https://profile.example.com
+#   PUBLIC_CORE_URL: https://id.example.com
+#   OIDC_ISSUER: https://id.example.com/oidc
+#   APP_WEB_URL: https://signin.example.com
+#   COOKIE_DOMAIN: .example.com
+#   WEBAUTHN_RP_ID: example.com
+#   WEBAUTHN_ORIGINS: https://auth.example.com,https://signin.example.com,https://profile.example.com
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: angkorgate
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - auth.example.com
+        - signin.example.com
+        - id.example.com
+        - profile.example.com
+      secretName: angkorgate-tls
+  rules:
+    - host: auth.example.com
+      http: &angkorgate_paths
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: angkorgate
+                port:
+                  number: 8080
+    - host: signin.example.com
+      http: *angkorgate_paths
+    - host: id.example.com
+      http: *angkorgate_paths
+    - host: profile.example.com
+      http: *angkorgate_paths
+```
+
 ## UAT (SQLite) vs Production (PostgreSQL) Behind Cloudflare
 
 | Setting | UAT (`SQLite` + `/data` PVC) | Production (`PostgreSQL 16` + `Redis 7`) |

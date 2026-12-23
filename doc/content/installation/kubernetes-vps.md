@@ -855,6 +855,39 @@ spec:
   tls:
     secretName: angkorgate-tls
 ```
+
+[Multi-Subdomain IngressRoute (auth / signin / id / profile)]
+```yaml {title="angkorgate-multi-subdomain.yaml"}
+# Add to Deployment env alongside TRUST_PROXY="3" & COOKIE_SECURE="true":
+#   CONSOLE_URL=https://auth.yourdomain.com
+#   SIGNIN_URL=https://signin.yourdomain.com
+#   PROFILE_URL=https://profile.yourdomain.com
+#   PUBLIC_CORE_URL=https://id.yourdomain.com
+#   OIDC_ISSUER=https://id.yourdomain.com/oidc
+#   APP_WEB_URL=https://signin.yourdomain.com
+#   COOKIE_DOMAIN=.yourdomain.com
+#   WEBAUTHN_RP_ID=yourdomain.com
+#   WEBAUTHN_ORIGINS=https://auth.yourdomain.com,https://signin.yourdomain.com,https://profile.yourdomain.com
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: angkorgate
+  namespace: angkorgate
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`auth.yourdomain.com`) || Host(`signin.yourdomain.com`) || Host(`id.yourdomain.com`) || Host(`profile.yourdomain.com`)
+      kind: Rule
+      middlewares:
+        - name: angkorgate-security-headers
+      services:
+        - name: angkorgate
+          port: 8080
+  tls:
+    # Cloudflare Origin CA or cert-manager Secret covering *.yourdomain.com
+    secretName: angkorgate-tls
+```
 @end
 
 Apply the manifests matching your chosen option:

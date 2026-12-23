@@ -114,6 +114,16 @@ services:
     environment:
       # Use 3 behind Cloudflare Proxy + Host Nginx; use 2 for DNS-only (Host Nginx only)
       TRUST_PROXY: "3"
+      # Optional Multi-Subdomain Topology (uncomment to separate auth / signin / id / profile):
+      # CONSOLE_URL: https://auth.yourdomain.com
+      # SIGNIN_URL: https://signin.yourdomain.com
+      # PROFILE_URL: https://profile.yourdomain.com
+      # PUBLIC_CORE_URL: https://id.yourdomain.com
+      # OIDC_ISSUER: https://id.yourdomain.com/oidc
+      # APP_WEB_URL: https://signin.yourdomain.com
+      # COOKIE_DOMAIN: .yourdomain.com
+      # WEBAUTHN_RP_ID: yourdomain.com
+      # WEBAUTHN_ORIGINS: https://auth.yourdomain.com,https://signin.yourdomain.com,https://profile.yourdomain.com
       # Optional: pass DB_*/REDIS_* here for IaC, or leave unset to configure via /setup UI
     volumes:
       - angkorgate_data:/data
@@ -354,8 +364,8 @@ $ sudo nginx -t && sudo systemctl reload nginx
 @end
 @end
 
-@note{type="info" title="Why Host Nginx uses a single upstream"}
-Unlike split-container deployments covered in [Nginx & Cloudflare Reverse Proxy](/guides/reverse-proxy/), the unified container's internal Nginx (`:8080`) already preserves outer `X-Forwarded-Proto`/`X-Forwarded-Host`, sets `proxy_buffering off` on `/oidc/`, `/.well-known/`, and `/auth/`, and splits shared paths such as `/users` and `/webhooks` between Core (`:8081`) and Console (`:4000`). Keep Host Nginx as a single `location /` proxy to `127.0.0.1:8080`.
+@note{type="info" title="Why Host Nginx uses a single upstream (and supports 4 subdomains)"}
+Unlike split-container deployments covered in [Nginx & Cloudflare Reverse Proxy](/guides/reverse-proxy/), the unified container's internal Nginx (`:8080`) already preserves outer `X-Forwarded-Proto`/`X-Forwarded-Host`, sets `proxy_buffering off` on `/oidc/`, `/.well-known/`, and `/auth/`, and splits shared paths such as `/users` and `/webhooks` between Core (`:8081`) and Console (`:4000`). Keep Host Nginx as a single `location /` proxy to `127.0.0.1:8080`—and to serve **multi-subdomain production (`auth.`, `signin.`, `id.`, `profile.`)**, simply list all four hostnames on `server_name auth.yourdomain.com signin.yourdomain.com id.yourdomain.com profile.yourdomain.com;`, use a wildcard `*.yourdomain.com` certificate, and uncomment the multi-subdomain `environment` block in `compose.yaml`.
 @end
 
 ### Configure Cloudflare SSL/TLS, Cache Rules & Verify HTTPS
