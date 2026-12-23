@@ -33,7 +33,9 @@ npm install @angkorgate/react
 
 `.env.local` (Vite example):
 ```env
+# Public Core/OIDC URL (e.g. https://id.example.com in v0.8.8 multi-subdomain, or https://auth.example.com in single-domain)
 VITE_ANGKORGATE_URL=http://localhost:8080
+# Console / Portal URL (Console automatically routes /register -> signin. and /account -> profile. when separated)
 VITE_ANGKORGATE_CONSOLE_URL=http://localhost:4000
 VITE_ANGKORGATE_CLIENT_ID=my-spa-app
 ```
@@ -56,10 +58,11 @@ import {
   UserButton,
   UserProfile,
   useAngkorGate,
-  useAuthFetch,
 } from "@angkorgate/react";
 
 export function App() {
+  // If using react-router / @tanstack/react-router inside a router wrapper,
+  // pass `onNavigate={(path) => navigate(path, { replace: true })}` so callback redirects sync router state.
   return (
     <AngkorGateProvider
       clientId={import.meta.env.VITE_ANGKORGATE_CLIENT_ID}
@@ -72,7 +75,7 @@ export function App() {
 }
 
 function MainShell() {
-  const { user, getToken } = useAngkorGate();
+  const { user } = useAngkorGate();
 
   return (
     <div>
@@ -82,6 +85,9 @@ function MainShell() {
 
       <SignedOut>
         <SignInButton />
+        <SignInButton extraParams={{ screen_hint: "signup" }}>
+          Sign Up (OIDC PKCE)
+        </SignInButton>
         <a
           href={`${import.meta.env.VITE_ANGKORGATE_CONSOLE_URL}/register?app=${import.meta.env.VITE_ANGKORGATE_CLIENT_ID}`}
         >
@@ -109,12 +115,14 @@ function MainShell() {
 ```
 
 ### 2. OAuth/OIDC Callback Handling
-- `<AngkorGateProvider>` automatically detects `?code=...&state=...` on your `/callback` path, exchanges the PKCE code at `POST /oidc/token`, validates the RS256 ID token against `/oidc/jwks`, and restores `redirectTo`.
-- Render `<OidcCallback />` (or check `const { error } = useAngkorGate()`) at `/callback` so users see clear loading/error states.
+- `<AngkorGateProvider>` automatically detects `?code=...&state=...` on your `/callback` path, exchanges the PKCE code at `POST /oidc/token`, validates the RS256 ID token against `/oidc/jwks`, and navigates to `redirectTo` (via `onNavigate` if provided, or `window.history.replaceState`).
+- Render `<OidcCallback />` (imported from `@angkorgate/react`) or check `const { error } = useAngkorGate()` on your `/callback` route so users see clear loading/error states.
 
 ### 3. Calling Protected Backend APIs
 
 ```tsx
+import { useAuthFetch } from "@angkorgate/react";
+
 const authFetch = useAuthFetch();
 const res = await authFetch(`${import.meta.env.VITE_API_URL}/api/todos`);
 ```

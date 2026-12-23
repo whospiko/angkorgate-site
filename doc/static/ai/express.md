@@ -17,13 +17,18 @@
 ## Step 1: Install & Environment Variables
 
 ```bash
-npm install @angkorgate/express
+npm install @angkorgate/express @angkorgate/sdk
 ```
+
+> **Note:** `@angkorgate/express` re-exports `hasRole`, `hasAnyRole`, `hasAllRoles`, `hasPermission`, `hasAnyPermission`, `hasAllPermissions`, and `verifyWebhookSignature` directly. Installing `@angkorgate/sdk` alongside it ensures `resolveRbacMode` works cleanly under strict package managers such as `pnpm`.
 
 `.env`:
 ```env
+# Public Core/OIDC URL (or internal Core URL in Docker/K8s; e.g. https://id.example.com in v0.8.8 multi-subdomain)
 ANGKORGATE_URL=http://localhost:8080
-# Optional (only needed for M2M client_credentials or RFC 7662 introspection):
+# Optional workspace scoping (v0.8.0+):
+# ANGKORGATE_TENANT_SLUG=my-workspace
+# Optional (only needed for M2M client_credentials, RFC 7662 introspection, or HMAC webhooks):
 # ANGKORGATE_CLIENT_ID=my-express-api
 # ANGKORGATE_CLIENT_SECRET=your-secret
 # ANGKORGATE_WEBHOOK_SECRET=whsec_...
@@ -51,6 +56,7 @@ app.use(
 
 const ag = createAngkorGateExpress({
   baseUrl: process.env.ANGKORGATE_URL || "http://localhost:8080",
+  tenantSlug: process.env.ANGKORGATE_TENANT_SLUG,
   useJwks: true,
   webhookSecret: process.env.ANGKORGATE_WEBHOOK_SECRET,
 });
@@ -58,12 +64,13 @@ const ag = createAngkorGateExpress({
 // Public health check
 app.get("/health", (_req, res) => res.json({ status: "ok" }));
 
-// Authenticated user profile (accepts OIDC JWT or x-api-key: ag_live_...)
+// Authenticated principal (accepts OIDC JWT or x-api-key: ag_live_...)
+// Note: x-api-key callers resolve with roles ["DEVELOPER", "API_KEY"] and permissions [].
 app.get("/me", ag.auth, (req, res) => {
   res.json({ user: req.authUser });
 });
 
-// Role-guarded endpoint
+// Role-guarded endpoint (for OIDC user or M2M JWTs carrying roles)
 app.get("/admin", ag.auth, ag.requireRole("ADMIN"), (_req, res) => {
   res.json({ ok: true });
 });
@@ -75,6 +82,19 @@ app.post(
   ag.requirePermission("records:write"),
   (req, res) => {
     res.status(201).json({ createdBy: req.authUser?.id });
+  }
+);
+
+// Role-or-Permission guard
+app.get(
+  "/audit-summary",
+  ag.auth,
+  ag.requireRoleOrPermission({
+    roles: ["ADMIN"],
+    permissions: ["audit:read"],
+  }),
+  (_req, res) => {
+    res.json({ ok: true });
   }
 );
 
@@ -100,6 +120,8 @@ app.post(
   })
 );
 ```
+
+> **Multi-Tenant Open API calls (`v0.8.0+`):** Access the underlying SDK client via `ag.client` or derive a workspace-scoped client with `ag.client.forTenant("sokha-labs")`.
 
 ---
 

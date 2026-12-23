@@ -22,11 +22,14 @@ npm install @angkorgate/nestjs
 
 `.env`:
 ```env
+# Public Core/OIDC URL (or internal Core URL in Docker/K8s; e.g. https://id.example.com in v0.8.8 multi-subdomain)
 ANGKORGATE_URL=http://localhost:8080
 ANGKORGATE_CLIENT_ID=my-m2m-service
 ANGKORGATE_CLIENT_SECRET=your-client-secret
 ANGKORGATE_API_KEY=ag_live_...
 ANGKORGATE_WEBHOOK_SECRET=whsec_...
+# Optional workspace scoping (v0.8.0+):
+# ANGKORGATE_TENANT_SLUG=sokha-labs
 ```
 
 ---
@@ -46,6 +49,7 @@ import { AngkorGateModule } from "@angkorgate/nestjs";
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
         baseUrl: config.get<string>("ANGKORGATE_URL", "http://localhost:8080"),
+        tenantSlug: config.get<string>("ANGKORGATE_TENANT_SLUG"),
         clientId: config.get<string>("ANGKORGATE_CLIENT_ID"),
         clientSecret: config.get<string>("ANGKORGATE_CLIENT_SECRET"),
         apiKey: config.get<string>("ANGKORGATE_API_KEY"),
@@ -82,6 +86,7 @@ import {
 export class ApiController {
   constructor(private readonly angkorGate: AngkorGateService) {}
 
+  // Accepts OIDC Bearer JWT or x-api-key (x-api-key resolves with roles ["DEVELOPER", "API_KEY"] and permissions [])
   @Get("me")
   getMe(@CurrentAuthUser() user: AngkorGateUser) {
     return {
@@ -93,6 +98,7 @@ export class ApiController {
     };
   }
 
+  // @Roles / @RequirePermissions enforce user or M2M JWT claims (x-api-key callers lack user permissions and get 403)
   @Get("users")
   @Roles("ADMIN")
   @RequirePermissions("user:read")
@@ -118,7 +124,24 @@ export class ApiController {
   @Get("employees/:code")
   @RequirePermissions("employee:read")
   getEmployeeByCode(@Param("code") code: string) {
-    return this.angkorGate.getEmployeeByCode(code, ["id", "employeeCode", "fullName", "status"]);
+    return this.angkorGate.getEmployeeByCode(code, [
+      "id",
+      "employeeCode",
+      "fullName",
+      "status",
+    ]);
+  }
+
+  @Get("rbac-catalog")
+  @Roles("ADMIN")
+  async getRbacCatalog() {
+    // Raw SDK resource getters (rbac, tenants, apps, etc.) require an explicit credential:
+    const cred = await this.angkorGate.resolveServiceCredential();
+    const [roles, permissions] = await Promise.all([
+      this.angkorGate.rbac.listRoles(cred, "my-app"),
+      this.angkorGate.rbac.listPermissions(cred, "my-app"),
+    ]);
+    return { roles, permissions };
   }
 
   @Post("webhooks/angkorgate")
@@ -136,8 +159,9 @@ const app = await NestFactory.create(AppModule, { rawBody: true });
 ```
 
 ### Multi-Tenant Scoping & RBAC Open API (`v0.8.0+` / `v0.8.6+`)
-- Pass `tenantId` or `tenantSlug` inside `AngkorGateModule.forRootAsync(...)`, or call `this.angkorGate.forTenant("sokha-labs")` and `this.angkorGate.tenants` to scope REST calls and manage workspaces (`X-Tenant-Id` / `X-Tenant-Slug`).
-- With an API key granting `roles` and `permissions` resources (`ag_live_...`), call `this.angkorGate.rbac.listRoles(undefined, "my-app")` and `this.angkorGate.rbac.listPermissions(undefined, "my-app")` via `resolveServiceCredential()`.
+- Pass `tenantId` or `tenantSlug` inside `AngkorGateModule.forRootAsync(...)`, or call `this.angkorGate.forTenant("sokha-labs")` to scope REST calls (`X-Tenant-Id` / `X-Tenant-Slug`).
+- `this.angkorGate.tenants` manages workspaces using an **Admin Bearer JWT** (`this.angkorGate.tenants.list(adminJwt)` — Core `/tenants` endpoints require Bearer JWT, not `x-api-key`).
+- Top-level service wrappers (`listUsers`, `listEmployees`, `getEmployeeByCode`, etc.) call `resolveServiceCredential()` automatically. Sub-resource getters like `this.angkorGate.rbac` expect the credential as the first argument (`const cred = await this.angkorGate.resolveServiceCredential(); await this.angkorGate.rbac.listRoles(cred, "my-app")`).
 
 ---
 

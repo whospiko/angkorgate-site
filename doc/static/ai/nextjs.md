@@ -9,10 +9,10 @@
 
 1. **Inspect first** before editing files:
    - Check `package.json` (Next.js version `14+`, `15`, or `16`; package manager `npm` / `pnpm` / `yarn` / `bun`).
-   - Check whether the app uses `src/app/` + `src/middleware.ts` (or `src/proxy.ts`) or root `app/` + `middleware.ts`.
+   - Check whether the app uses `src/app/` + `src/middleware.ts` (or `src/proxy.ts` on Next.js 16+) or root `app/` + `middleware.ts` (`proxy.ts`).
    - Ask the user ONLY if the AngkorGate Base URL or Client ID (`appCode`) cannot be found in `.env*` and no default was specified.
 2. **Never hallucinate APIs or violate client/server boundaries**:
-   - Import browser hooks & React components (`AngkorGateProvider`, `useAngkorGate`, `useAuth`, `useUser`, `useAuthFetch`, `SignInButton`, `SignOutButton`, `SignedIn`, `SignedOut`, `Protect`, `UserButton`, `UserProfile`, `buildAuthorizationUrl`) from **`@angkorgate/nextjs`**.
+   - Import browser hooks & React components (`AngkorGateProvider`, `useAngkorGate`, `useAuth`, `useUser`, `useSession`, `useRequireAuth`, `useAuthFetch`, `SignInButton`, `SignOutButton`, `SignedIn`, `SignedOut`, `AuthLoading`, `RedirectToSignIn`, `OidcCallback`, `Protect`, `UserButton`, `UserProfile`, `buildAuthorizationUrl`, `DEFAULT_OIDC_SCOPE`) from **`@angkorgate/nextjs`**.
    - Import server-only middleware & helpers (`angkorgateMiddleware`, `auth`, `currentUser`, `requireAuth`, `verifyAngkorGateRequest`, `withAngkorGateAuth`, `verifyAngkorGateToken`) strictly from **`@angkorgate/nextjs/server`**. Never import `@angkorgate/nextjs/server` inside `"use client"` files.
    - Never expose any `client_secret`, API key, or internal Docker URL in `NEXT_PUBLIC_*` environment variables.
 3. **Preserve existing routes, styling, and auth-exempt endpoints** (e.g., `/api/health`, `/login`, `/callback`, public landing pages).
@@ -52,7 +52,10 @@ npm install @angkorgate/nextjs
 Add environment variables to `.env.local` (and document keys with safe placeholders in `.env.example`, never committing real secrets):
 
 ```env
-# Public browser URLs (Single-container Docker users: set both to the same URL)
+# Public browser URLs
+# - Single-domain / single-container Docker: set both to the same URL
+# - Optional v0.8.8 Multi-Subdomain: NEXT_PUBLIC_ANGKORGATE_URL=https://id.example.com (Core/OIDC),
+#   NEXT_PUBLIC_ANGKORGATE_CONSOLE_URL=https://auth.example.com (Console auto-routes /register -> signin. and /account -> profile.)
 NEXT_PUBLIC_ANGKORGATE_URL=http://localhost:8080
 NEXT_PUBLIC_ANGKORGATE_CONSOLE_URL=http://localhost:4000
 NEXT_PUBLIC_ANGKORGATE_CLIENT_ID=my-nextjs-app
@@ -95,14 +98,14 @@ export default function RootLayout({
 
 > **Note on `localhost` ports:** Browser cookies on `localhost` are shared across ports. `@angkorgate/nextjs` defaults to `angkorgate_oidc_*` cookies specifically to avoid colliding with AngkorGate Console's `angkorgate_token` cookie. If multiple custom Next.js apps run on `localhost`, give each app a distinct `cookiePrefix` in BOTH `<AngkorGateProvider cookiePrefix="...">` and server helpers (`angkorgateMiddleware({ cookiePrefix })`, `auth({ cookiePrefix })`, etc.).
 
-### 2. Protect Routes via Middleware (`middleware.ts` or `src/middleware.ts`)
+### 2. Protect Routes via Middleware (`middleware.ts` / `src/middleware.ts`, or `proxy.ts` on Next.js 16+)
 
 ```ts
 import { NextResponse } from "next/server";
 import { angkorgateMiddleware } from "@angkorgate/nextjs/server";
 
 export default angkorgateMiddleware({
-  protectedRoutes: ["/dashboard/*", "/settings/*"],
+  protectedRoutes: ["/dashboard/*", "/settings/*", "/admin/*"],
   publicRoutes: ["/", "/login", "/register", "/callback", "/api/health"],
   loginPath: "/login",
   callbackPath: "/callback",
@@ -125,6 +128,8 @@ export const config = {
   ],
 };
 ```
+
+> **Next.js 16 `proxy.ts` note:** If the project uses `proxy.ts` instead of `middleware.ts`, export `export const proxy = angkorgateMiddleware({ ... });` (or `export default`) along with `export const config = { ... }`.
 
 ### 3. OIDC Login & Sign-Up Triggers (`app/login/page.tsx` & Optional `app/register/page.tsx`)
 
@@ -180,8 +185,8 @@ export default function LoginPage() {
 ```
 
 - Direct App Self-Registration link (enrolls user into `clientId` with app's `defaultRegisterRoles`):
-  - Option A (Hosted Register URL): link users directly to `${consoleUrl}/register?app=${clientId}`
-  - Option B (OIDC `screen_hint=signup` with PKCE): pass `screenHint: "signup"` into `buildAuthorizationUrl` or a sign-up page that redirects to Hosted Sign-Up!
+  - **Option A (Hosted Register URL):** link users directly to `${consoleUrl}/register?app=${clientId}` (or `${signinUrl}/register?app=${clientId}` in multi-subdomain deployments).
+  - **Option B (OIDC `screen_hint=signup` with PKCE):** pass `extraParams: { screen_hint: "signup" }` to `signIn({ redirectTo: "/dashboard", extraParams: { screen_hint: "signup" } })` (or `<SignInButton extraParams={{ screen_hint: "signup" }}>Create Account</SignInButton>`), or call `buildAuthorizationUrl({ baseUrl, clientId, redirectUri, scope: DEFAULT_OIDC_SCOPE, screenHint: "signup" })`. In `v0.8.8` multi-subdomain setups, Core redirects `screen_hint=signup` directly to `${SIGNIN_URL}/register?interaction=...`.
 
 ### 4. OIDC Callback Page (`app/callback/page.tsx`)
 
@@ -225,7 +230,7 @@ export default function CallbackPage() {
 
 ```tsx
 import { requireAuth } from "@angkorgate/nextjs/server";
-import { UserButton, Protect } from "@angkorgate/nextjs";
+import { UserButton } from "@angkorgate/nextjs";
 
 export default async function DashboardPage() {
   const { user, hasRole, hasPermission } = await requireAuth({
@@ -254,7 +259,7 @@ export default async function DashboardPage() {
 
 ### 6. Protecting API Route Handlers (`app/api/me/route.ts` or `app/api/items/route.ts`)
 
-Supports OIDC Bearer JWTs, session cookies, and Scoped API Keys (`x-api-key: ag_live_...`):
+Supports OIDC Bearer JWTs, session cookies, and Scoped API Keys (`x-api-key: ag_live_...` — note that API keys resolve with `roles: ["DEVELOPER", "API_KEY"]` and `permissions: []`, so `anyRole`/`permission` guards apply to user or M2M JWTs):
 
 ```ts
 import { NextResponse } from "next/server";

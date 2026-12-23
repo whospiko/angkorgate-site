@@ -12,12 +12,13 @@
 npm install @angkorgate/sdk
 ```
 
+> **URL Note (`v0.8.8`):** `baseUrl` should always point to AngkorGate **Core / OIDC** (e.g. `http://localhost:8080`, `https://id.example.com` in multi-subdomain deployments, or your internal Docker/K8s Core URL).
+
 ### 1. Local RS256 JWKS Token Verification & Introspection
 
 ```ts
 import {
   AngkorGateClient,
-  hasRole,
   hasAnyRole,
   hasPermission,
   resolveRbacMode,
@@ -63,7 +64,7 @@ const { url, transaction } = await buildAuthorizationUrl({
   clientId: "my-spa-app",
   redirectUri: "http://localhost:3000/callback",
   scope: "openid profile email roles offline_access",
-  screenHint: "signup", // Omit for normal sign-in; "signup" opens Hosted Register UI
+  screenHint: "signup", // Omit for normal sign-in; "signup" opens Hosted Register UI (routes to SIGNIN_URL in v0.8.8)
 });
 ```
 
@@ -79,7 +80,7 @@ const tenantScoped = new AngkorGateClient({
 // Or derive a workspace-scoped client from an existing instance:
 const sokhaClient = ag.forTenant("sokha-labs");
 
-// Manage workspaces & collaborators:
+// Manage workspaces & collaborators (requires Admin Bearer JWT, not x-api-key):
 const workspaces = await ag.tenants.list(adminToken);
 await ag.tenants.addMember(adminToken, "sokha-labs", {
   email: "dev@sokha.com",
@@ -115,7 +116,8 @@ const oneStaff = await ag.employees.getByCode(
 const appRoles = await ag.rbac.listRoles(process.env.ANGKORGATE_API_KEY!, "my-portal-app");
 const appPerms = await ag.rbac.listPermissions(process.env.ANGKORGATE_API_KEY!, "my-portal-app");
 
-const catalog = await ag.apiKeys.getResources(adminToken); // Discover employees, users, roles & permissions endpoints
+// Discover exposed resources & granular endpoints (requires Admin Bearer JWT):
+const catalog = await ag.apiKeys.getResources(adminToken);
 ```
 
 ---
@@ -123,7 +125,7 @@ const catalog = await ag.apiKeys.getResources(adminToken); // Discover employees
 ## Important Endpoint Notes
 - OIDC Discovery: `GET /.well-known/openid-configuration` (302 -> `/oidc/.well-known/openid-configuration`)
 - UserInfo endpoint: `ALL /oidc/me` (not `/oidc/userinfo`)
-- Multi-Tenant Headers: `X-Tenant-Id` (UUID) or `X-Tenant-Slug` (slug), plus `GET/POST /tenants`, `PATCH/DELETE /tenants/:idOrSlug`, and `/tenants/:idOrSlug/members`
+- Multi-Tenant Headers: `X-Tenant-Id` (UUID) or `X-Tenant-Slug` (slug), plus `GET/POST /tenants`, `PATCH/DELETE /tenants/:idOrSlug`, and `/tenants/:idOrSlug/members` (Bearer JWT)
 - Auth Methods Policy Check: `ag.system.getAuthMethods("my-portal-app")` (`GET /system/auth-methods?app=...`)
 - Avatars: public `GET /auth/avatars/cute/:seed` & `user.picture` OIDC claim (`profile` scope)
 - HR Claim & Employees Open API (`hr:employee`): `employee` object includes `id`, `employeeCode`, `appCode`, `employmentStatus`, `employmentType`, `fullName`, `departmentCode`, and `jobTitleCode`; all 12 HR controllers accept `x-api-key` (`@ApiSecurity('apiKeyAuth')`), granular `allowedEndpoints`, `?fields=` sparse projection, and `?appCode=<appCode|_global>` (`/employees`, `/employees/by-code/:code`, `/departments`, `/job-titles`, `/employees/holidays`, `/attendance-policies`, `/leave-requests`)
