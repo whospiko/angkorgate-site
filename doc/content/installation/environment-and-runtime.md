@@ -14,8 +14,12 @@ AngkorGate splits configuration cleanly into **boot-time `.env` variables** (dat
 | --- | --- | --- |
 | `NODE_ENV` | `development` | Runtime mode (`development` or `production`) |
 | `PORT` | `8080` | NestJS HTTP listen port |
-| `APP_WEB_URL` | `http://localhost:4000` | Public web/console origin for redirects and passwordless links |
-| `CONSOLE_URL` | `http://localhost:4000` | Console origin used for OIDC interactions and OAuth redirect validation |
+| `APP_WEB_URL` | `http://localhost:4000` | Public web/console origin (`https://signin.example.com` in multi-subdomain setups) |
+| `CONSOLE_URL` | `http://localhost:4000` | Admin Console origin (`https://auth.example.com` in multi-subdomain setups) |
+| `SIGNIN_URL` | *(falls back to `CONSOLE_URL`)* | Dedicated Sign-In / OIDC interaction portal origin (`https://signin.example.com`) |
+| `PROFILE_URL` | *(falls back to `CONSOLE_URL`)* | Dedicated Self-Service Account Portal origin (`https://profile.example.com`) |
+| `PUBLIC_CORE_URL` | *(from `AG_PUBLIC_URL`)* | Public Core & OAuth callback origin (`https://id.example.com`) |
+| `COOKIE_DOMAIN` | *(host-only cookie)* | Parent cookie domain (e.g. `.example.com`) for sharing session/OIDC cookies across subdomains |
 | `DB_TYPE` | `sqlite` | Storage engine (`sqlite` or `postgres`) |
 | `DB_SQLITE_DATABASE` | `./dev.sqlite` | SQLite file path or `:memory:` |
 | `DB_LOGGING` | `false` | Enable TypeORM SQL query logging |
@@ -47,7 +51,10 @@ AngkorGate splits configuration cleanly into **boot-time `.env` variables** (dat
 | --- | --- | --- |
 | `CORE_API_URL` | `http://localhost:8080` | Server-side URL used by Next.js Server Actions & Route Handlers |
 | `NEXT_PUBLIC_CORE_API_URL` | `http://localhost:8080` | Browser-facing Core API URL (defaults to `window.location.origin` in single-origin mode) |
-| `NEXT_PUBLIC_CONSOLE_URL` | `http://localhost:4000` | Public Console URL for post-authentication redirects |
+| `NEXT_PUBLIC_CONSOLE_URL` | `http://localhost:4000` | Public Admin Console URL (`https://auth.example.com` when split) |
+| `NEXT_PUBLIC_SIGNIN_URL` | *(falls back to `SIGNIN_URL` / Console)* | Public Sign-In portal URL (`https://signin.example.com`) |
+| `NEXT_PUBLIC_PROFILE_URL` | *(falls back to `PROFILE_URL` / Console)* | Public Account Portal URL (`https://profile.example.com`) |
+| `COOKIE_DOMAIN` | *(host-only cookie)* | Parent cookie domain (e.g. `.example.com`) matching Core `COOKIE_DOMAIN` |
 | `NEXT_PUBLIC_LOGIN_TEMPLATE` | *(optional; falls back to `minimal`)* | Fallback login template ID (`minimal`, `split-editorial`, `glass-aurora`, `enterprise-bento`, `terminal-cyber`) when not overridden by `branding.loginTemplate`, `?template=`, or `template` prop |
 | `COOKIE_SECURE` | Auto (`AG_COOKIE_SECURE_AUTO`) / `false` *(`start-dev`)* | Set explicitly (`true` behind HTTPS, `false` for plain HTTP); in `start` mode without an explicit value, `AG_COOKIE_SECURE_AUTO=true` derives it from `serverUrl` / `--hostname` |
 | `TRUST_PROXY` | `1` *(Docker)* | Proxy trust passed to Express (`true`, hop count like `1`/`2`, or `false`) for `X-Forwarded-*` headers |

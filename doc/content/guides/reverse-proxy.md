@@ -137,3 +137,75 @@ Do not use Cloudflare **Flexible** mode—it sends plain HTTP to Nginx `:80`, tr
 ### Align Environment Variables
 Ensure `angkorgate-core` sets `APP_WEB_URL=https://auth.example.com`, `CONSOLE_URL=https://auth.example.com`, `OIDC_ISSUER=https://auth.example.com/oidc`, and `WEBAUTHN_ORIGINS=https://auth.example.com`, while `angkorgate-console` sets `NEXT_PUBLIC_CORE_API_URL=https://auth.example.com`, `NEXT_PUBLIC_CONSOLE_URL=https://auth.example.com`, and `CORE_API_URL=http://angkorgate-core:8080`.
 @end
+
+## Multi-Subdomain Enterprise Topology (`auth.`, `signin.`, `id.`, `profile.`)
+
+For production deployments that separate administrative access, interactive login flows, OIDC protocol endpoints, and self-service user settings across dedicated subdomains, run AngkorGate behind a single wildcard or multi-host TLS server block:
+
+| Subdomain | Purpose | Key Variable |
+| --- | --- | --- |
+| `https://auth.example.com` | Identity & Access Admin Console (`/dashboard`, `/apps`, `/rbac`) | `CONSOLE_URL` |
+| `https://signin.example.com` | Hosted Login, Registration, Verify Email & OIDC Interactions | `SIGNIN_URL`, `APP_WEB_URL` |
+| `https://id.example.com` | OIDC Issuer (`/.well-known/*`, `/oidc/*`) & Core API Gateway | `OIDC_ISSUER=https://id.example.com/oidc`, `PUBLIC_CORE_URL` |
+| `https://profile.example.com` | Self-Service Account & Security Portal (`/account`) | `PROFILE_URL` |
+
+### 1. Environment Variables (Docker / Compose / K3s)
+
+Set `COOKIE_DOMAIN` to your parent domain (leading dot) so session cookies (`angkorgate_token`, `angkorgate_refresh_token`, `_interaction`, `_session`) roam securely across all four subdomains, and bind `WEBAUTHN_RP_ID` to the registrable parent domain (`example.com`) so Passkeys work consistently on both `signin.example.com` and `profile.example.com`:
+
+```yaml
+services:
+  angkorgate:
+    image: ghcr.io/whospiko/angkorgate:latest
+    ports:
+      - "127.0.0.1:8080:8080"
+    command: ["start"]
+    environment:
+      CONSOLE_URL: https://auth.example.com
+      SIGNIN_URL: https://signin.example.com
+      PROFILE_URL: https://profile.example.com
+      PUBLIC_CORE_URL: https://id.example.com
+      OIDC_ISSUER: https://id.example.com/oidc
+      APP_WEB_URL: https://signin.example.com
+      COOKIE_DOMAIN: .example.com
+      COOKIE_SECURE: "true"
+      WEBAUTHN_RP_ID: example.com
+      WEBAUTHN_ORIGINS: https://auth.example.com,https://signin.example.com,https://profile.example.com
+      TRUST_PROXY: "1"
+```
+
+@note{type="important" title="Passkey RP ID & Parent Domain"}
+If `WEBAUTHN_RP_ID` stays on a single subdomain (e.g. `auth.example.com`), browsers will reject passkey registration or login on `signin.example.com` and `profile.example.com`. Setting `WEBAUTHN_RP_ID=example.com` lets every subdomain under `*.example.com` share passkeys cleanly.
+@end
+
+### 2. Host Nginx & Cloudflare DNS
+
+Create four DNS `A` records (`auth`, `signin`, `id`, `profile`) pointing to your server IP (Cloudflare Proxied + **SSL/TLS → Full (Strict)** + Origin CA cert covering `*.example.com`), and list all four hosts in your Nginx `:443` `server_name`:
+
+```nginx
+server {
+    listen 443 ssl http2;
+    server_name auth.example.com signin.example.com id.example.com profile.example.com;
+
+    ssl_certificate     /etc/nginx/ssl/origin.pem;
+    ssl_certificate_key /etc/nginx/ssl/origin.key;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+    }
+}
+```
+
+### 3. Update OAuth & OIDC Endpoints
+
+When configuring external client applications or inbound social providers (Google, GitHub, Discord, Microsoft), use:
+- **Social OAuth Redirect URIs**: `https://id.example.com/auth/<provider>/callback`
+- **External Client OIDC Issuer / Discovery**: `https://id.example.com/oidc/.well-known/openid-configuration`
