@@ -676,7 +676,7 @@ For a dedicated **UAT / QA namespace** (`angkorgate-uat` at `https://uat-auth.yo
 
 Choose either:
 - **`args: ["start"]` (Production-Parity UAT)**: Complete `/setup` choosing **SQLite** (`/data/angkorgate.sqlite`) and **In-Memory Cache** — tests the exact production flow.
-- **`args: ["start-dev"]` (Seeded QA Sandbox)**: Pre-seeds all 8 RBAC test accounts (`admin@angkorgate.local`, `developer@angkorgate.local`, `customer@angkorgate.local`, etc.). Always override `AG_BOOTSTRAP_ADMIN_PASSWORD` via a Secret when exposing UAT publicly behind Cloudflare.
+- **`args: ["start-dev"]` (Seeded QA Sandbox)**: Pre-seeds all 8 RBAC test accounts (`admin@angkorgate.local`, `developer@angkorgate.local`, `guest@angkorgate.local`, etc.). Always override `AG_BOOTSTRAP_ADMIN_PASSWORD` via a Secret when exposing UAT publicly behind Cloudflare.
 
 ```yaml {title="angkorgate-uat-sqlite.yaml"}
 apiVersion: v1

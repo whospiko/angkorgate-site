@@ -61,7 +61,7 @@ In `/apps/[code]` → **Settings → 3. Capabilities & Flows**, `SUPER_ADMIN` an
 ### Per-App Self-Registration & Default Roles (`v0.7.0`)
 Control how new users sign up directly into your application inside `/apps/[code]` → **Settings → 4. Self-Registration & Default Role Assignment**:
 1. Toggle **Allow Self-Registration** (`registrationEnabled`), **Require Email Verification** (`emailVerificationRequired`), and **Auto-Enroll in Application** (`autoAssignOnRegister`, which adds new users to `user_app_access` for this app automatically).
-2. Choose **Default Role(s) Assigned on Registration** (`defaultRegisterRoles`) from either app-scoped roles (`roles.app_code = <appCode>`) or global roles (falling back to global `defaultRegisterRoles` / `CUSTOMER` when unset).
+2. Choose **Default Role(s) Assigned on Registration** (`defaultRegisterRoles`) from either app-scoped roles (`roles.app_code = <appCode>`) or global roles (falling back to global `defaultRegisterRoles` / `GUEST` when unset).
 3. Link users straight to `/register?app=<appCode>`, or pass **`screen_hint=signup`** in your OIDC authorization URL (`buildAuthorizationUrl({ ..., screenHint: "signup" })`) to open Hosted Sign-Up for that client.
 
 @image{src="/images/console-app-detail.png" alt="AngkorGate Console /apps/[code] modular detail page showing vertical rail navigation (Overview, URLs & CORS, Flows & RBAC, Self-Registration, Danger Zone), Quick App Template presets, and summary cards" expand}

@@ -189,7 +189,7 @@ angkorgate/
   5. `HR` — Employee directory, org structure, schedules, attendance, leave queue, user read/write
   6. `ACCOUNTING` — Staff directory read, audit read
   7. `RECEPTIONIST` — Front-desk staff directory read
-  8. `CUSTOMER` — Self-service `/account` portal access only (0 admin permissions)
+  8. `GUEST` — Self-service `/account` portal access only (0 admin permissions)
 - **17 Default `resource:action` Permissions**:
   - `user:read`, `user:write`, `user:delete`, `role:read`, `role:write`, `permission:read`, `permission:write`, `employee:read`, `employee:write`, `audit:read`, `app:read`, `app:write`, `oauth:read`, `oauth:write`, `apikey:read`, `apikey:write`, `apikey:delete`.
 - **Per-User Permission Overrides**: Explicit `GRANT` or `REVOKE` exceptions computed as `(Role Permissions + User Grants) - User Revocations` (`POST/DELETE /rbac/overrides`, `GET /rbac/users/:userId/permissions`).
@@ -283,7 +283,7 @@ On first SQLite boot (`DB_TYPE=sqlite`, `CREATE_DEV_ADMIN=true`), `DevBootstrapS
   - `HR`: `hr@angkorgate.local`
   - `ACCOUNTING`: `accounting@angkorgate.local`
   - `RECEPTIONIST`: `receptionist@angkorgate.local`
-  - `CUSTOMER`: `customer@angkorgate.local`
+  - `GUEST`: `guest@angkorgate.local`
 - **Pre-Seeded OIDC Client Apps**:
   - `angkorgate-console` (Public SPA client with PKCE — seeded by default)
   - `demo-app` *(opt-in via `SEED_DEMO_APPS=true`)* (Public client configured for `https://oidcdebugger.com/debug` and `http://localhost:3001/callback`; `clinic-app` removed)

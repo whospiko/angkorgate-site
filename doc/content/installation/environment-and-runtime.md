@@ -123,7 +123,7 @@ Follow [Dual-Bot Live Telegram Alerts](/guides/telegram-alerts/) for `@BotFather
 | `passwordless` | `PASSWORDLESS_EMAIL_OTP_ENABLED` | Enable/disable 6-digit email OTP (default `false`) |
 | `passwordless` | `PASSWORDLESS_SMS_OTP_ENABLED` | Enable/disable 6-digit SMS OTP (default `false`) |
 | `passwordless` | `APP_WEB_URL` | Base URL embedded in magic links |
-| `passwordless` | `PASSWORDLESS_AUTO_REGISTER` | Auto-provision new `CUSTOMER` accounts on passwordless sign-in (`false`) |
+| `passwordless` | `PASSWORDLESS_AUTO_REGISTER` | Auto-provision new `GUEST` accounts on passwordless sign-in (`false`) |
 | `passwordless` | `PASSWORDLESS_MAGIC_LINK_TTL_MINUTES` | `15` minutes |
 | `passwordless` | `PASSWORDLESS_OTP_TTL_MINUTES` | `10` minutes |
 | `passwordless` | `PASSWORDLESS_COOLDOWN_SECONDS` | `60` seconds between sends |

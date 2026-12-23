@@ -162,7 +162,7 @@ On first SQLite boot (`DB_TYPE=sqlite`, `CREATE_DEV_ADMIN=true`), `DevBootstrapS
 | `HR` | `hr@angkorgate.local` | Employee directory, org structure, schedules, attendance, leave queue |
 | `ACCOUNTING` | `accounting@angkorgate.local` | Staff directory read, audit read |
 | `RECEPTIONIST` | `receptionist@angkorgate.local` | Front-desk staff directory read |
-| `CUSTOMER` | `customer@angkorgate.local` | Self-service `/account` portal access only (`0` admin permissions) |
+| `GUEST` | `guest@angkorgate.local` | Self-service `/account` portal access only (`0` admin permissions) |
 
 @note{type="warning" title="PostgreSQL mode uses /setup"}
 When running against PostgreSQL (`DB_TYPE=postgres`), schema is managed with `npm run migration:run` and first-time admin onboarding uses the interactive Console `/setup` wizard instead of automatic dev account seeding.

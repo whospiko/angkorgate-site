@@ -1324,7 +1324,7 @@ export const DEV_ACCOUNTS = [
   { role: "HR", email: "hr@angkorgate.local", access: "Staff directory, schedules, attendance & leaves (4 perms)" },
   { role: "ACCOUNTING", email: "accounting@angkorgate.local", access: "Staff directory read & audit visibility (2 perms)" },
   { role: "RECEPTIONIST", email: "receptionist@angkorgate.local", access: "Front-desk staff directory read (1 perm)" },
-  { role: "CUSTOMER", email: "customer@angkorgate.local", access: "Self-service /account portal only (0 admin perms)" },
+  { role: "GUEST", email: "guest@angkorgate.local", access: "Self-service /account portal only (0 admin perms)" },
 ];
 
 export const API_ENVELOPE_SAMPLE = `{

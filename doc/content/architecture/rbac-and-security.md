@@ -22,7 +22,7 @@ AngkorGate combines fine-grained **Role-Based Access Control (RBAC)** with **zer
 | `HR` | People & workforce admin | Employee directory, org chart, schedules, attendance, leave queue, user read/write |
 | `ACCOUNTING` | Finance & audit | Staff directory read, audit read |
 | `RECEPTIONIST` | Front-desk operations | Staff directory read |
-| `CUSTOMER` | End user | Self-service `/account` portal access only (`0` admin permissions) |
+| `GUEST` | End user | Self-service `/account` portal access only (`0` admin permissions) |
 
 ### 17 Default `resource:action` Permissions
 - **Users**: `user:read`, `user:write`, `user:delete`
