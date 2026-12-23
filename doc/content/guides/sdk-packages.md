@@ -6,7 +6,7 @@ order: 1
 
 AngkorGate ships five official TypeScript/JavaScript packages under `packages/`, built with `tsup` as dual ESM + CJS bundles with complete `.d.ts` declarations.
 
-**Current SDK Release:** `v0.9.1`
+**Current SDK Release:** `v0.9.2`
 
 @note{type="tip" title="AI-Ready Integration Playbooks (.md)"}
 Using Cursor, Claude Code, Codex, Windsurf, or Antigravity? Give your coding agent a single ready-made Markdown spec from [AI Agent Integration Playbooks](/guides/ai-agent-integration/) (including raw `/ai/nextjs.md`, `/ai/react.md`, `/ai/express.md`, `/ai/nestjs.md`, and `/ai/sdk.md`) so it wires middleware, callbacks, signup hints, JWKS, and RBAC automatically.
@@ -20,11 +20,11 @@ Follow [Connect Your App](/guides/connect-your-app/) to create an `SPA / React`,
 
 | Package | Version | Target Environment | Key Capabilities |
 | --- | --- | --- | --- |
-| `@angkorgate/sdk` | `0.9.1` | Any JS/TS runtime (Node, Bun, Deno, Edge, Browsers) | **Zero runtime dependencies**. `AngkorGateClient`, `tenants` & `forTenant()` multi-tenant scoping, local JWKS verification, OIDC PKCE helpers, RBAC helpers, `verifyWebhookSignature` |
-| `@angkorgate/react` | `0.9.1` | React 18 / 19 SPAs | `<AngkorGateProvider>`, `<Protect>`, `<UserButton>`, `<UserProfile>`, `<OidcCallback>`, `useAuth()`, `useAuthFetch()` |
-| `@angkorgate/nextjs` | `0.9.1` | Next.js 14+ App Router | `angkorgateMiddleware()`, `auth()`, `currentUser()`, `requireAuth()`, `withAngkorGateAuth()`, `verifyAngkorGateRequest()`, plus all React exports |
-| `@angkorgate/express` | `0.9.1` | Express 4.18+ / 5.x APIs | `createAngkorGateExpress()`, `angkorgateAuth()`, `requireRole()`, `requirePermission()`, `angkorgateWebhook()` |
-| `@angkorgate/nestjs` | `0.9.1` | NestJS 10+ Services | `AngkorGateModule.forRoot()` / `forRootAsync()`, `AngkorGateService`, Guards & Decorators (`@Public()`, `@Roles()`, `@RequirePermissions()`, `@AngkorGateWebhook()`) |
+| `@angkorgate/sdk` | `0.9.2` | Any JS/TS runtime (Node, Bun, Deno, Edge, Browsers) | **Zero runtime dependencies**. `AngkorGateClient`, `tenants` & `forTenant()` multi-tenant scoping, local JWKS verification, OIDC PKCE helpers, RBAC helpers, `verifyWebhookSignature` |
+| `@angkorgate/react` | `0.9.2` | React 18 / 19 SPAs | `<AngkorGateProvider>`, `<Protect>`, `<UserButton>`, `<UserProfile>`, `<OidcCallback>`, `useAuth()`, `useAuthFetch()` |
+| `@angkorgate/nextjs` | `0.9.2` | Next.js 14+ App Router | `angkorgateMiddleware()`, `auth()`, `currentUser()`, `requireAuth()`, `withAngkorGateAuth()`, `verifyAngkorGateRequest()`, plus all React exports |
+| `@angkorgate/express` | `0.9.2` | Express 4.18+ / 5.x APIs | `createAngkorGateExpress()`, `angkorgateAuth()`, `requireRole()`, `requirePermission()`, `angkorgateWebhook()` |
+| `@angkorgate/nestjs` | `0.9.2` | NestJS 10+ Services | `AngkorGateModule.forRoot()` / `forRootAsync()`, `AngkorGateService`, Guards & Decorators (`@Public()`, `@Roles()`, `@RequirePermissions()`, `@AngkorGateWebhook()`) |
 
 @note{type="tip" title="Building all packages in the monorepo"}
 From the `angkorgate/` root directory, run `npm run build:packages` to compile all five packages to `dist/`, and `npm run test:packages` to run their test suites.
