@@ -28,7 +28,7 @@ See [Client Types & OAuth 2.0 Flows: SPA vs Confidential vs M2M](/guides/oauth-c
 
 - **Local JWT Verification (`useJwks: true`)**: Backend APIs (Express, NestJS, Next.js Route Handlers) verify incoming `Authorization: Bearer <access_token>` headers locally against `/oidc/jwks` using `AngkorGateClient`—zero round-trips per request.
 - **OIDC M2M (`M2M Service` / `client_credentials`)**: Use when a backend service needs a short-lived RS256 OAuth access token from `POST /oidc/token` to call another OIDC-protected API.
-- **Scoped API Keys (`x-api-key: ag_live_...`)**: Issue in **Console → API Keys** (`/api-keys`) when an integration needs long-lived machine credentials scoped to specific Open API resources (`employees`, `users`, `roles`, `permissions`), HTTP methods (`GET`, `POST`, `PATCH`, `PUT`, `DELETE`), granular `allowedEndpoints` allowlists, rate limits, and field-level PII redaction. `@angkorgate/sdk`, `@angkorgate/express`, and `@angkorgate/nestjs` accept both `Authorization: Bearer <jwt>` and `x-api-key: ag_live_...`.
+- **Scoped API Keys (`x-api-key: ag_live_...`)**: Issue in **Console → API Keys** (`/api-keys`) when an integration needs long-lived machine credentials scoped to pure IAM Open API resources (`users`, `roles`, `permissions`), HTTP methods (`GET`, `POST`, `PATCH`, `PUT`, `DELETE`), granular `allowedEndpoints` allowlists, rate limits, and field-level PII redaction. `@angkorgate/sdk`, `@angkorgate/express`, and `@angkorgate/nestjs` accept both `Authorization: Bearer <jwt>` and `x-api-key: ag_live_...`.
 
 @note{type="warning" title="Keep browser SPAs and backend M2M clients separate"}
 Never embed a `client_secret` in browser JavaScript or reuse a browser `SPA / React` client ID for backend `client_credentials` calls. Register one `SPA / React` client for your frontend and a separate `M2M Service` client (or Scoped API Key) for each backend service.
@@ -51,7 +51,7 @@ Add every browser origin (scheme + host + port, no trailing slash, e.g. `http://
 ### Allowed OIDC Scopes
 Attach the scopes your application is permitted to request:
 - **Standard defaults**: `openid profile email roles offline_access`
-- **Optional scopes**: `permissions` (effective RBAC strings — auto-attached when `rbacMode` is `CENTRALIZED`), `phone`, and `hr:employee` (HR summary claim including `employeeCode`, `appCode`, `departmentCode`, and `jobTitleCode`)
+- **Optional scopes**: `permissions` (effective RBAC strings — auto-attached when `rbacMode` is `CENTRALIZED`) and `phone`. *(HR/Employee claims moved to companion [AngkorHR](https://github.com/whospiko/angkorhr).)*
 
 ### RBAC & Permission Strategy (`APP_LOCAL` vs `CENTRALIZED`)
 In `/apps/[code]` → **Settings → 3. Capabilities & Flows**, `SUPER_ADMIN` and `DEVELOPER` accounts can switch how your application resolves permissions:
@@ -291,7 +291,7 @@ const tokenSet = await m2mClient.getClientCredentialsToken({
 // 2. Verify incoming Bearer JWT or x-api-key (ag_live_ / ag_test_)
 const user = await m2mClient.verifyToken(incomingToken);
 
-// 3. Call Users & Employees Open APIs with x-api-key + sparse ?fields projection
+// 3. Call Users & RBAC Open APIs with x-api-key + sparse ?fields projection
 const directory = await m2mClient.listUsers(process.env.ANGKORGATE_API_KEY!, {
   page: 1,
   limit: 20,
@@ -345,7 +345,7 @@ Starting in `v0.0.3`, clean installations seed **only** the first-party `angkorg
 **Valid Redirect URIs** (`validRedirectUris`) whitelist the exact `/callback` URL where Core redirects with `?code=...` after login, whereas **Web Origins** (`webOrigins`) whitelist the browser origin (`scheme://host:port`) permitted by `clientBasedCORS` to make cross-origin `POST /oidc/token` PKCE requests from browser JavaScript.
 
 ### When should I use Scoped API Keys vs M2M `client_credentials`?
-Use **`M2M Service` (`client_credentials`)** when a service needs short-lived RS256 OAuth JWTs validated via `/oidc/jwks`. Use **Scoped API Keys (`x-api-key: ag_live_...`)** from `/api-keys` when you need long-lived machine credentials restricted to specific HTTP methods, Open API resources (`employees`, `users`), rate limits, and field-level PII redaction.
+Use **`M2M Service` (`client_credentials`)** when a service needs short-lived RS256 OAuth JWTs validated via `/oidc/jwks`. Use **Scoped API Keys (`x-api-key: ag_live_...`)** from `/api-keys` when you need long-lived machine credentials restricted to specific HTTP methods, IAM Open API resources (`users`, `roles`, `permissions`), rate limits, and field-level PII redaction.
 
 ### How do I isolate which accounts can log into each application on one AngkorGate instance?
 Enable **Require User Assignment** on each client (`/apps/[code]` → **Settings** or **Users** tab), then assign only the accounts allowed in that app. AngkorGate blocks unassigned users at OIDC login, token-login, OAuth brokering callbacks, and silent SSO (`prompt=none`).

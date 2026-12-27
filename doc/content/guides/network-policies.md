@@ -1,10 +1,14 @@
 ---
-title: Attendance Network Policies
-description: Configure Wi-Fi IP CIDR allowlists, GPS geofences, and client IP detection for AngkorGate Attendance when ERP and HR modules are enabled.
+title: Attendance Network Policies (Moved to AngkorHR)
+description: Attendance policies, Wi-Fi IP CIDR allowlists, and GPS geofences have moved out of AngkorGate IAM into the standalone AngkorHR service.
 order: 4
 ---
 
-When **Enable ERP & HR Modules** (`enableErpHrModules`) is active in **Settings → Content Management**, AngkorGate includes an **Attendance Policy Builder** under `/attendance` supporting **Multi-Tenant Workspace & Per-App Client Scoping (`appCode` vs Shared Global)**, multi-session clock-ins, **Wi-Fi / IP CIDR allowlists**, and **GPS geofences** (with an interactive Leaflet map picker). Per-app default policies automatically isolate clinic, hotel, or retail office rules while falling back to the Shared Global default when no app-specific policy is set.
+@note{type="info" title="Moved to AngkorHR"}
+AngkorGate is strictly a pure **Identity & Access Management (IAM)** platform. Employee records, Attendance Policies, Wi-Fi/IP CIDR allowlists, GPS geofences, Schedules, and Leave Queue are out of scope for IAM and are now managed in the standalone **[AngkorHR](https://github.com/whospiko/angkorhr)** companion service, connected to AngkorGate via OAuth 2.0 / OIDC & Shared Users.
+@end
+
+This guide is kept for reference for teams migrating attendance policies to **AngkorHR**.
 
 ## Why `127.0.0.1` Can Be Blocked in Local Dev
 

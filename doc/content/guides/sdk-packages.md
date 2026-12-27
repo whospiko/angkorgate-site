@@ -110,8 +110,8 @@ export function App() {
         <UserButton showRoles />
         <UserProfile showRoles showPermissions />
         <Protect
-          allRoles={["HR"]}
-          allPermissions={["employee:read", "employee:write"]}
+          allRoles={["ADMIN"]}
+          allPermissions={["user:read", "user:write"]}
           fallback={<p>Insufficient permissions</p>}
         >
           <ProtectedDashboard />
@@ -223,23 +223,6 @@ export class DirectoryController {
     return this.angkorGate.getUser(id, ["id", "email", "fullName", "roles"]);
   }
 
-  @Get("employees")
-  @RequirePermissions("employee:read")
-  listEmployees() {
-    return this.angkorGate.listEmployees({
-      appCode: "my-hr-app",
-      employmentType: "FULL_TIME",
-      status: "ACTIVE",
-      fields: ["id", "employeeCode", "fullName", "appCode", "employmentType"],
-    });
-  }
-
-  @Get("employees/code/:code")
-  @RequirePermissions("employee:read")
-  getEmployeeByCode(@Param("code") code: string) {
-    return this.angkorGate.getEmployeeByCode(code, ["id", "employeeCode", "fullName", "status"]);
-  }
-
   @Post("webhooks")
   @Public()
   @AngkorGateWebhook()
@@ -270,7 +253,7 @@ export default async function DashboardPage() {
   return (
     <div>
       <h1>Welcome {user?.name ?? session.userId}</h1>
-      {hasAnyPermission(["employee:read", "user:read"]) && <p>Directory Access Enabled</p>}
+      {hasAnyPermission(["user:read", "role:read"]) && <p>Directory Access Enabled</p>}
     </div>
   );
 }
@@ -285,21 +268,21 @@ export default async function DashboardPage() {
 
 For API Route Handlers, wrap handlers with `withAngkorGateAuth`:
 
-```ts {title="app/api/staff/[id]/route.ts"}
+```ts {title="app/api/users/[id]/route.ts"}
 import { NextResponse } from "next/server";
 import { withAngkorGateAuth } from "@angkorgate/nextjs/server";
 
 export const GET = withAngkorGateAuth<{ id: string }>(
   async (_request, { userId, params, hasPermission }) => {
     return NextResponse.json({
-      staffId: params.id,
+      targetUserId: params.id,
       requestedBy: userId,
-      canEdit: hasPermission("employee:write"),
+      canEdit: hasPermission("user:write"),
     });
   },
   {
-    roles: ["HR", "ADMIN"],
-    permission: "employee:read",
+    roles: ["ADMIN"],
+    permission: "user:read",
   }
 );
 ```
@@ -313,9 +296,9 @@ export const GET = withAngkorGateAuth<{ id: string }>(
 - `client.apps` & `client.scopes` — OIDC client apps (`requireAppAssignment`, `rbacMode`), per-app user assignments (`listUsers`, `setUsers`, `assignUser`, `removeUser`), dual-secret rotation, scopes, plus `client.getClientRbacMode(appCode?)`
 - `client.users` & `client.rbac` — Users Open API (`listUsers` with optional `appCode` / `_global` filter, hydrated `appCodes`, `getUser`, `createUser`/`inviteUser` with optional `appCodes`, `listApps`/`setApps`, `updateUser`, `deleteUser`, `?fields=` projection, sessions; plus `client.listUserApps`/`setUserApps` and `AngkorGateService.listUserApps`/`setUserApps` in `@angkorgate/nestjs`) and app-scoped RBAC roles (`listRoles(token, appCode?)`, `appCode` on roles), `app:resource:action` permissions (`listPermissions(token, appCode?)`, `createPermissionsBulk()`, `deletePermission()`), portable JSON bundle sync (`exportBundle(token, appCode?)`, `importBundle(token, input)`), and `GRANT`/`REVOKE` overrides
 - `resolveRbacMode(user, fallback?)`, `hasRole()`, `hasPermission()` (supports `*` and `prefix:*` wildcards) — exported from `@angkorgate/sdk` (and re-exported by `@angkorgate/nestjs` / `@angkorgate/express`)
-- `client.apiKeys` & `client.webhooks` — Scoped API keys (`employees`, `users`), live `getResources()` endpoint catalog discovery, granular `allowedEndpoints` / `ResourceEndpointMeta` policy support, and webhook deliveries & retries
+- `client.apiKeys` & `client.webhooks` — Scoped API keys (`users`, `roles`, `permissions`), live `getResources()` endpoint catalog discovery, granular `allowedEndpoints` / `ResourceEndpointMeta` policy support, and webhook deliveries & retries
 - `client.audit` & `client.system` — Audit logs, health, branding, runtime config, cache purge
-- `client.employees` — Full Employees Open API & HR Workforce wrapper (`list`, `get`, `getByCode`, `getByUserId`, `getDirectReports`, `getOrgChart`, `create`, `update`, `remove`, `exportCsv`, `importBulk`, plus departments, job titles, positions, schedules, attendance policies/logs, and leave requests with `?appCode=`, `?employmentType=`, and `?fields=` projection; mirrored on `AngkorGateService` in `@angkorgate/nestjs`)
+- *(Note: HR/Employee APIs moved out of AngkorGate IAM into the standalone **[AngkorHR](https://github.com/whospiko/angkorhr)** companion service.)*
 
 ## Dual-Mode RBAC Pattern (`APP_LOCAL` vs `CENTRALIZED`)
 

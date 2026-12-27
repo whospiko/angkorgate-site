@@ -35,8 +35,8 @@ Switching active workspace context (via Console **Tenant Switcher**, `angkorgate
    - `TenantScopeService.getVisibleUserIds()` strictly limits workspace owners and developers to users with `primaryTenantId` in their workspaces or app/tenant membership in their apps—preventing platform admin or cross-tenant directory enumeration.
 4. **Scoped API Keys (`/api-keys`), Webhooks (`/webhooks`), & Audit Logs (`/audit`)**
    - API keys, signed webhook endpoints/deliveries, and audit history stay isolated within the workspace that created them.
-5. **HR & Workforce Portal (`/employees`, `/attendance`)**
-   - Staff Directory, Departments, Job Titles, Public Holidays, Schedules, Leave Requests, and Attendance Policies isolate cleanly per workspace in addition to per-app `appCode` scoping.
+5. **HR & Workforce (Companion: AngkorHR)**
+   - Employee records, Staff Directory, Departments, Job Titles, Public Holidays, Schedules, Leave Requests, and Attendance Policies live in the standalone **[AngkorHR](https://github.com/whospiko/angkorhr)** service and inherit tenant/app scoping via `X-Tenant-Id` and `ANGKORGATE_CLIENT_ID`.
 
 ---
 
@@ -58,7 +58,7 @@ If an app has **Allow Self-Registration** ON in `/apps/[code]` but `POST /auth/r
 ## Context Switching via Console, Cookies, and Headers
 
 - **Console Header (`TenantSwitcher`)**: Updates the `angkorgate_tenant` cookie (`All Workspaces` for platform admins, or a specific workspace ID for focused work).
-- **Direct API Calls**: Pass `X-Tenant-Id: <tenant-uuid>` or `X-Tenant-Slug: <slug>` on REST requests to `/apps`, `/users`, `/rbac`, `/api-keys`, `/webhooks`, `/audit-logs`, `/tenants`, or `/employees/*`.
+- **Direct API Calls**: Pass `X-Tenant-Id: <tenant-uuid>` or `X-Tenant-Slug: <slug>` on REST requests to `/apps`, `/users`, `/rbac`, `/api-keys`, `/webhooks`, `/audit-logs`, or `/tenants`.
 - **TypeScript SDK (`@angkorgate/sdk`, `@angkorgate/nestjs`)**: Configure `tenantId` / `tenantSlug` on `AngkorGateClient`, call `client.forTenant("sokha-labs")` to scope requests dynamically, and manage workspaces/collaborators via `client.tenants` (`list`, `create`, `update`, `delete`, `listMembers`, `addMember`, `updateMemberRole`, `removeMember`).
 
 @api{method="GET" path="/tenants"}
