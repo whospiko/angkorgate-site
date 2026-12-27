@@ -178,7 +178,7 @@ TRUST_PROXY=true
 COOKIE_SECURE=true
 # Shared RS256 signing key from Kubernetes Secret (avoids split-brain JWKS):
 OIDC_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\\n...\\n-----END PRIVATE KEY-----"
-# Optional RWX volume at /app/angkorgate-core/uploads if HR employee documents are enabled
+# Pure-IAM deployment requires zero shared upload PVCs (HR uploads live in companion AngkorHR)
 # Probes: GET /system/setup-status (readiness), GET /oidc/.well-known/openid-configuration (liveness)`;
 
 export const VPS_HOST_NGINX_SNIPPET = `# 1. Define $connection_upgrade & remove default Nginx site (prevents conflicts)
@@ -329,13 +329,13 @@ export const FEATURE_HIGHLIGHTS: FeatureItem[] = [
   {
     id: "apikeys",
     badge: "Open API Keys & Webhooks",
-    title: "Scoped Machine Keys Across Users, HR & RBAC",
+    title: "Scoped Machine Keys Across Users & RBAC",
     description:
-      "Issue SHA-256 hashed ag_live_ and ag_test_ keys across 4 Open API resources (employees, users, roles, permissions) with HTTP method matrices, granular allowedEndpoints filtering, field-level PII projections, rate limits, and HMAC-SHA256 webhooks.",
+      "Issue SHA-256 hashed ag_live_ and ag_test_ keys across 3 pure IAM Open API resources (users, roles, permissions) with HTTP method matrices, granular allowedEndpoints filtering, field-level PII projections, rate limits, and HMAC-SHA256 webhooks.",
     bullets: [
-      "Full Open API coverage for Employees (76 endpoints), Users (17), Roles (10) & Permissions (10)",
+      "Full Open API coverage for Users (17 endpoints), Roles (10) & Permissions (10)",
       "Withhold PII fields via key policy & ?fields= sparse projection without breaking bundle envelopes",
-      "9 signed lifecycle events, delivery history, test pings & one-click retries",
+      "Signed lifecycle events, delivery history, test pings & one-click retries (HR events moved to AngkorHR)",
     ],
     accent: "sky",
   },
@@ -348,7 +348,7 @@ export const FEATURE_HIGHLIGHTS: FeatureItem[] = [
     bullets: [
       "Two-column Fluent 2 /account shell with ⌘K interactive search, Home overview & grouped setting rows",
       "5 Login Templates (minimal, split-editorial, glass-aurora, enterprise-bento, terminal-cyber)",
-      "Drag-and-drop Login Customizer, ?preview=1 switcher pill & enableErpHrModules toggle",
+      "Drag-and-drop Login Customizer, ?preview=1 switcher pill & Pure IAM scope (AngkorHR companion)",
     ],
     accent: "rose",
   },
@@ -442,7 +442,7 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
     image: "/images/console-oidc-discovery.png",
     alt: "AngkorGate OpenID Discovery view showing published issuer, token, JWKS endpoints, supported scopes, and RS256 public key",
     summary:
-      "Inspect published OIDC metadata endpoints, supported scopes (openid, roles, permissions, hr:employee), PKCE S256 capabilities, and active RS256 JWKS keys.",
+      "Inspect published OIDC metadata endpoints, supported scopes (openid, profile, email, phone, roles, permissions, offline_access), PKCE S256 capabilities, and active RS256 JWKS keys.",
     highlights: [
       "One-click copy for Issuer, Token & JWKS URIs",
       "Auto-generated 2048-bit RSA key (angkorgate-key-1)",
@@ -465,23 +465,6 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
     ],
   },
   {
-    id: "employees",
-    label: "HR & Staff",
-    title: "Grouped Organization Hub, Roster & Attendance Portal",
-    route: "/employees",
-    image: "/images/console-employees.png",
-    alt: "AngkorGate HR Portal Organization and Staff directory showing grouped vertical rail (People, Time Off, Structure) and compact HrAppScopeBar filter",
-    summary:
-      "Navigate Staff Directory, Team Roster, Org Chart, Leave Queue, Public Holidays, Departments, and Job Titles via a grouped vertical rail synced to ?tab= URLs, scoped per Tenant Workspace and client app via HrAppScopeBar.",
-    highlights: [
-      "Grouped vertical rail (People, Time Off, Structure) with ?tab= URL sync",
-      "Compact HrAppScopeBar filtering Shared / Global & app-scoped staff",
-      "CSV import/export, Leave Quotas & Attendance Policy cross-links",
-    ],
-    docsPath: "/guides/api-and-audit",
-    docsLabel: "Explore HR & Open APIs",
-  },
-  {
     id: "rbac",
     label: "RBAC Matrix",
     title: "Roles & Permissions with Duplicate, Copy & Scope Isolation",
@@ -499,14 +482,14 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
   {
     id: "api-keys",
     label: "API Keys",
-    title: "Granular API Keys (Employees, Users, Roles & Permissions)",
+    title: "Granular API Keys (Users, Roles & Permissions)",
     route: "/api-keys",
     image: "/images/console-api-keys.png",
     alt: "AngkorGate API Keys and Integrations page showing SHA-256 hashed ag_live_ key, method policies, and field projections",
     summary:
-      "Build ag_live_ or ag_test_ keys in dedicated /api-keys/new & /api-keys/[id]/edit flows across Employees (76 endpoints), Users (17), Roles (10), and Permissions (10) Open APIs with HTTP method matrices, allowedEndpoints filters, and ?fields= projection.",
+      "Build ag_live_ or ag_test_ keys in dedicated /api-keys/new & /api-keys/[id]/edit flows across Users (17 endpoints), Roles (10), and Permissions (10) Open APIs with HTTP method matrices, allowedEndpoints filters, and ?fields= projection.",
     highlights: [
-      "4 Open API resources: Employees, Users, Roles (/rbac/roles*) & Permissions (/rbac/permissions*)",
+      "3 IAM Open API resources: Users, Roles (/rbac/roles*) & Permissions (/rbac/permissions*)",
       "Granular allowedEndpoints group selection & live View APIs explorer",
       "SHA-256 hashed secrets, rate limits & ?fields= PII field redaction",
     ],
@@ -555,7 +538,7 @@ export const CONSOLE_GALLERY: GalleryItem[] = [
     highlights: [
       "Drag-and-drop block reordering (org-badge, announcement, credentials, OAuth, security-badges, legal-footer)",
       "Per-template accent presets/hex, 6 background modes, card radius/shadow/width/blur & button styles",
-      "Granular allowedDashboardRoles, /terms & /privacy CMS & enableErpHrModules toggle",
+      "Granular allowedDashboardRoles, /terms & /privacy CMS & Pure IAM module scope",
     ],
   },
   {
@@ -810,13 +793,13 @@ export const VERIFICATION_SUITES: VerificationSuiteItem[] = [
     target: "apps/core (NestJS 12)",
     suites: "49 Suites Passed",
     tests: "422 Unit Tests",
-    scope: "Step-Up Runtime Config & SSRF Hardening, Roles & Permissions Open API Parity, Multi-Tenant Workspaces & User Isolation, Employees Open API Parity, Granular API Key allowedEndpoints, Per-App HR Scoping, Cute SVG Avatars, OIDC Discovery/JWKS, Dual-Mode RBAC + JSON Import/Export, Passkeys, plus oxlint & 168-check SQLite E2E smoke",
+    scope: "Step-Up Runtime Config & SSRF Hardening, Roles & Permissions Open API Parity, Multi-Tenant Workspaces & User Isolation, Granular API Key allowedEndpoints, Cute SVG Avatars, OIDC Discovery/JWKS, Dual-Mode RBAC + JSON Import/Export, Passkeys, plus oxlint & SQLite E2E smoke",
   },
   {
     target: "apps/console (Next.js 16)",
     suites: "45 Suites Passed",
     tests: "190 Tests",
-    scope: "RBAC Duplicate/Copy Workflows, StepUpVerificationDialog on Runtime Config & K8s Secret Sync, Google Account-Style /account Portal, Workspaces (/tenants) & TenantSwitcher, Platform-Admin Route Guards, Modular /apps/[code], Grouped /employees, /users & /rbac Helpers, Granular API Keys Builder, 5 Login Templates & Customizer, and tsc --noEmit",
+    scope: "RBAC Duplicate/Copy Workflows, StepUpVerificationDialog on Runtime Config & K8s Secret Sync, Google Account-Style /account Portal, Workspaces (/tenants) & TenantSwitcher, Platform-Admin Route Guards, Modular /apps/[code], /users & /rbac Helpers, Granular API Keys Builder, 5 Login Templates & Customizer, and tsc --noEmit",
   },
   {
     target: "@angkorgate/* SDKs (5 Packages)",
@@ -1065,7 +1048,7 @@ export const NESTJS_APP_ENV_SNIPPET = `ANGKORGATE_URL=http://localhost:8080
 # For M2M Service client_credentials & RFC 7662 introspection:
 ANGKORGATE_CLIENT_ID=my-nest-service
 ANGKORGATE_CLIENT_SECRET=ag_secret_...
-# Optional Scoped API Key for Core Users & Employees Open APIs (x-api-key):
+# Optional Scoped API Key for Core Users & RBAC Open APIs (x-api-key):
 ANGKORGATE_API_KEY=ag_live_...
 ANGKORGATE_WEBHOOK_SECRET=whsec_...`;
 
@@ -1127,18 +1110,14 @@ if (!isAuthorized) {
   throw new Error("Insufficient permissions");
 }
 
-// 2. Query Users, Employees & RBAC Open API with x-api-key & sparse ?fields projection
+// 2. Query Users & RBAC Open API with x-api-key & sparse ?fields projection
 const directory = await angkorgate.listUsers(process.env.ANGKORGATE_API_KEY!, {
   page: 1,
   limit: 20,
   fields: ["id", "email", "fullName", "roles", "isActive"],
 });
-const staff = await angkorgate.employees.list(process.env.ANGKORGATE_API_KEY!, {
-  appCode: "my-hr-app",
-  fields: ["id", "employeeCode", "fullName", "employmentType"],
-});
-const roles = await angkorgate.rbac.listRoles(process.env.ANGKORGATE_API_KEY!, "my-hr-app");
-const perms = await angkorgate.rbac.listPermissions(process.env.ANGKORGATE_API_KEY!, "my-hr-app");
+const roles = await angkorgate.rbac.listRoles(process.env.ANGKORGATE_API_KEY!, "my-app");
+const perms = await angkorgate.rbac.listPermissions(process.env.ANGKORGATE_API_KEY!, "my-app");
 
 // 3. Acquire an M2M service token via client_credentials (M2M Service preset)
 const { access_token } = await angkorgate.getClientCredentialsToken({
@@ -1217,7 +1196,7 @@ export function App() {
       </SignedOut>
       <SignedIn>
         <UserButton showRoles />
-        <Protect allPermissions={["employee:read"]} fallback={<p>Denied</p>}>
+        <Protect allPermissions={["user:read"]} fallback={<p>Denied</p>}>
           <ProtectedDashboard />
         </Protect>
       </SignedIn>
@@ -1320,10 +1299,10 @@ export const DEV_ACCOUNTS = [
   { role: "SUPER_ADMIN", email: "super-admin@angkorgate.local", access: "Full platform, RBAC & runtime config (17 perms)" },
   { role: "ADMIN", email: "admin@angkorgate.local", access: "Operational admin across apps, users & audit (17 perms)" },
   { role: "DEVELOPER", email: "developer@angkorgate.local", access: "Apps, OAuth/OIDC, API keys & read-only directory (10 perms)" },
-  { role: "MANAGER", email: "manager@angkorgate.local", access: "Team oversight, staff/leave/attendance & audit (6 perms)" },
-  { role: "HR", email: "hr@angkorgate.local", access: "Staff directory, schedules, attendance & leaves (4 perms)" },
-  { role: "ACCOUNTING", email: "accounting@angkorgate.local", access: "Staff directory read & audit visibility (2 perms)" },
-  { role: "RECEPTIONIST", email: "receptionist@angkorgate.local", access: "Front-desk staff directory read (1 perm)" },
+  { role: "MANAGER", email: "manager@angkorgate.local", access: "Team oversight, user read & audit visibility" },
+  { role: "HR", email: "hr@angkorgate.local", access: "User read/write & AngkorHR SSO access (HR moved to AngkorHR)" },
+  { role: "ACCOUNTING", email: "accounting@angkorgate.local", access: "Audit visibility & AngkorHR SSO access" },
+  { role: "RECEPTIONIST", email: "receptionist@angkorgate.local", access: "Basic account & AngkorHR SSO access" },
   { role: "GUEST", email: "guest@angkorgate.local", access: "Self-service /account portal only (0 admin perms)" },
 ];
 
@@ -1391,6 +1370,6 @@ export const ANGKORGATE_FAQS: FaqItem[] = [
   },
   {
     q: "What is the difference between M2M client_credentials and Scoped API Keys (ag_live_)?",
-    a: "M2M client_credentials exchanges a clientId and clientSecret at /oidc/token for short-lived RS256 OAuth JWTs verified locally by microservices via /oidc/jwks (useJwks: true). Scoped API Keys (x-api-key: ag_live_... or ag_test_...) are SHA-256 hashed machine keys built in dedicated /api-keys/new & /api-keys/[id]/edit flows for direct Core Open API access across Employees, Users, Roles (/rbac/roles*), and Permissions (/rbac/permissions*) with per-resource HTTP method matrices, granular allowedEndpoints route group filters, and PII field redaction.",
+    a: "M2M client_credentials exchanges a clientId and clientSecret at /oidc/token for short-lived RS256 OAuth JWTs verified locally by microservices via /oidc/jwks (useJwks: true). Scoped API Keys (x-api-key: ag_live_... or ag_test_...) are SHA-256 hashed machine keys built in dedicated /api-keys/new & /api-keys/[id]/edit flows for direct Core Open API access across Users, Roles (/rbac/roles*), and Permissions (/rbac/permissions*) with per-resource HTTP method matrices, granular allowedEndpoints route group filters, and PII field redaction.",
   },
 ];

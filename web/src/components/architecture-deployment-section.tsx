@@ -106,7 +106,7 @@ const FAQS = [
   },
   {
     q: "Which volumes should I persist in Docker production?",
-    a: "Mount -v angkorgate_data:/data (for .angkorgate-secrets.env, AES-256-GCM encrypted config.json, SQLite DB if used, and symlinked /data/oidc-keys/private.pem unless OIDC_PRIVATE_KEY or OIDC_JWKS is passed) AND -v angkorgate_uploads:/app/angkorgate-core/uploads if HR employee documents are enabled.",
+    a: "Mount -v angkorgate_data:/data (for .angkorgate-secrets.env, AES-256-GCM encrypted config.json, SQLite DB if used, and symlinked /data/oidc-keys/private.pem unless OIDC_PRIVATE_KEY or OIDC_JWKS is passed).",
   },
   {
     q: "How do I run multiple stateless replicas on Kubernetes without split-brain JWKS or migration races?",
@@ -117,8 +117,8 @@ const FAQS = [
     a: "On fresh boot, Passkeys (WEBAUTHN_ENABLED) and Magic Link / OTP (PASSWORDLESS_*_ENABLED) are disabled (false) by default. Enable them in Console under Settings → Environment (/settings/environment). When Mail/SMS providers are in console mode, DevOutboxService captures generated emails, Magic Links, and 6-digit OTPs in Settings → Dev Outbox (/settings/dev-inbox).",
   },
   {
-    q: "Can I hide the HR & Workforce modules for a pure SSO deployment?",
-    a: "Yes. Toggle Enable ERP & HR Modules (enableErpHrModules) in Settings → Content Management (/settings/content) to switch cleanly between a lean IAM/OIDC gateway and the full Staff Directory, Attendance, and CRM suite.",
+    q: "Where are HR, Employees, Staff Directory, and Attendance managed?",
+    a: "AngkorGate is strictly a pure Identity & Access Management (IAM) platform. Employees, Staff Directory, Attendance, Schedules, Leave Queue, and Departments are out of scope for IAM and live in the standalone AngkorHR companion service, connected via OAuth 2.0 / OIDC & Shared Users.",
   },
 ];
 
@@ -427,21 +427,19 @@ export function ArchitectureDeploymentSection() {
                 <SlidersHorizontal className="size-4" />
               </div>
               <CardTitle className="text-base font-medium">
-                Pure-IAM vs Full ERP/HR Mode
+                Pure IAM Scope + AngkorHR
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 text-xs leading-relaxed text-muted-foreground">
               <p>
-                Toggle{" "}
-                <code className="font-mono text-foreground">
-                  enableErpHrModules
-                </code>{" "}
-                in Content Management (<code className="font-mono">/settings/content</code>)
-                to run strictly as a lean SSO/OIDC gateway.
+                AngkorGate focuses purely on Identity &amp; Access Management
+                (OAuth 2.0 / OIDC, Passkeys, MFA, RBAC, API Keys, and Audit).
               </p>
               <p>
-                Or enable Staff Directory, Attendance (IP allowlist + GPS
-                geofence), and Leave Queue anytime.
+                Workforce &amp; HR modules (Staff Directory, Attendance, Leaves,
+                Org Chart) are decoupled into the standalone{" "}
+                <strong className="text-foreground">AngkorHR</strong> service,
+                connected via OAuth 2.0 / OIDC &amp; Shared Users.
               </p>
             </CardContent>
           </Card>

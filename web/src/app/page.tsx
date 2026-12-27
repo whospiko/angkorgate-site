@@ -24,7 +24,7 @@ import {
 
 const HOME_TITLE = "AngkorGate IAM — One Gateway. Every Identity.";
 const HOME_DESCRIPTION =
-  "Self-hosted multi-tenant Identity & Access Management (IAM) gateway backed by a 5-tool DevSecOps pipeline (Gitleaks, Semgrep SAST, Trivy + CycloneDX SBOM, Nuclei/ZAP DAST, Cosign) and 675 automated tests — pairing Multi-Tenant Workspaces, RBAC Copy/Duplicate & Scoped Open APIs (Users, Employees, Roles, Permissions), Google Account-style /account portal, SSRF-hardened 5-minute Step-Up Sudo, Live Dual-Bot Telegram Alerting, OIDC 1.0, OAuth 2.0, PKCE, App-Scoped Self-Registration, 5 Login Templates, and multi-tenant TypeScript SDKs.";
+  "Self-hosted multi-tenant Identity & Access Management (IAM) gateway backed by a 5-tool DevSecOps pipeline (Gitleaks, Semgrep SAST, Trivy + CycloneDX SBOM, Nuclei/ZAP DAST, Cosign) and 675 automated tests — pairing Multi-Tenant Workspaces, RBAC Copy/Duplicate & Scoped Open APIs (Users, Roles, Permissions), Google Account-style /account portal, SSRF-hardened 5-minute Step-Up Sudo, Live Dual-Bot Telegram Alerting, OIDC 1.0, OAuth 2.0, PKCE, App-Scoped Self-Registration, 5 Login Templates, companion AngkorHR integration, and multi-tenant TypeScript SDKs.";
 
 export const metadata: Metadata = {
   title: HOME_TITLE,
