@@ -1,7 +1,7 @@
 # AngkorGate IAM — Complete Codebase Overview & Technical Reference
 
 > **"One Gateway. Every Identity."**
-> An open-source, self-hostable, multi-tenant Identity & Access Management (IAM) platform built with **NestJS 12**, **TypeORM**, **`oidc-provider`**, **Next.js 16**, and **Tailwind CSS v4** — engineered to provide Keycloak-grade OIDC/OAuth 2.0, Multi-Tenant Workspaces, WebAuthn Passkeys, Step-Up Auth, RBAC, API Keys, Webhooks, and optional Workforce/CRM modules with zero-config local startup.
+> An open-source, self-hostable, multi-tenant Identity & Access Management (IAM) platform built with **NestJS 12**, **TypeORM**, **`oidc-provider`**, **Next.js 16**, and **Tailwind CSS v4** — engineered to provide Keycloak-grade OIDC/OAuth 2.0, Multi-Tenant Workspaces, WebAuthn Passkeys, Step-Up Auth, RBAC, API Keys, and Webhooks with zero-config local startup. HR/Workforce modules live in the standalone companion service **[AngkorHR](https://github.com/whospiko/angkorhr)**.
 
 ---
 
@@ -12,7 +12,7 @@ AngkorGate is a self-hosted **Identity & Access Management (IAM)** and **Federat
 ### Scope, Repository & Design Philosophy
 - **Repository**: `https://github.com/whospiko/angkorgate.git` (Author: `Heng Kakada`, root workspace `v0.8.6`, Core `v0.8.6`, Console `v0.8.6`, SDK packages `v0.8.6`; `MIT License`, external contributions currently closed per `README.md`).
 - **Verified DevSecOps & Test Assurance**: Automated Jenkins pipeline (`Jenkinsfile`) runs a 5-tool open-source DevSecOps stack (**Gitleaks**, **Semgrep SAST**, **Trivy FS/Config + Image CVEs & CycloneDX SBOM**, **Nuclei / OWASP ZAP DAST**, and **Cosign** digest signing) alongside **675 automated tests across 100 suites** (`422` Core Jest + `190` Console + `63` across 5 `@angkorgate/*` SDKs), `smoke:sqlite` (`168` checks), and live single-container boot smoke checks.
-- **Multi-Tenant Workspaces & App Ownership Isolation (`v0.8.0+`)**: Organizes applications, RBAC roles/permissions, users, API keys, webhooks, audit logs, and optional HR/ERP records into isolated workspaces (`tenants` & `tenant_members` with `OWNER`/`ADMIN`/`DEVELOPER`/`MEMBER` collaborator roles, `X-Tenant-Id` / `angkorgate_tenant` switcher, and workspace-level registration controls) while letting platform admins manage all workspaces globally.
+- **Multi-Tenant Workspaces & App Ownership Isolation (`v0.8.0+`)**: Organizes applications, RBAC roles/permissions, users, API keys, webhooks, and audit logs into isolated workspaces (`tenants` & `tenant_members` with `OWNER`/`ADMIN`/`DEVELOPER`/`MEMBER` collaborator roles, `X-Tenant-Id` / `angkorgate_tenant` switcher, and workspace-level registration controls) while letting platform admins manage all workspaces globally.
 - **Zero-Config Local Dev + Production Scale**: Uses `better-sqlite3` (`./dev.sqlite` or `:memory:`) for instant local boot without Docker or PostgreSQL, and TypeORM migrations with PostgreSQL (`pg`) + Redis (`ioredis`) for production.
 - **Modular Monorepo Layout**:
 
@@ -35,7 +35,6 @@ angkorgate/
 │   │   ├── common/               # Filters, TransformInterceptor, RequestIdMiddleware, AppThrottlerGuard, DB helpers
 │   │   ├── config/               # Environment & database configuration loader
 │   │   ├── database/             # TypeORM data-source & 48 incremental migrations (incl. AddUserAppAccess, AddAppRbacModeAndAppPermissions, AddAppCodeToRoles, AddMultiTenantAndAppOwnership, AddApiKeyAllowedEndpoints)
-│   │   ├── employees/            # Optional HR/Workforce: staff, org chart, departments, schedules, attendance, leaves, docs, position schemas
 │   │   ├── notifications/        # Mail (console/SMTP), SMS (console/Twilio/webhook), and DevOutbox capture
 │   │   ├── oauth/                # Inbound Social Identity Brokering (Google, GitHub, Discord, Microsoft, Telegram, Apple)
 │   │   ├── oidc/                 # OpenID Connect 1.0 & OAuth 2.0 Provider (oidc-provider v9 + custom TypeORM adapter)
@@ -101,8 +100,8 @@ angkorgate/
    - Customize block order, visibility, style tokens, copy overrides, and showcase tiles per template in the WordPress-style **Drag-and-Drop Login Customizer** (`/settings/content/customizer`), persisted via `branding.loginCustomization`.
 6. **Drop-In Full-Stack SDKs**:
    - `@angkorgate/sdk` has **zero runtime dependencies** (works on Node, Bun, Deno, Edge, browsers) and pairs with dedicated adapters for React, Next.js App Router, Express, and NestJS.
-7. **Pure-IAM or Full ERP/HR Mode**:
-   - Toggle **Enable ERP & HR Modules** (`enableErpHrModules`) in Content Management (`/settings/content`) to run AngkorGate strictly as a lean SSO/OIDC gateway or unlock full Staff Directory, Attendance (IP allowlist + GPS geofence), Leave Queue, Org Chart, and Customer CRM.
+7. **Pure IAM Scope (Companion: AngkorHR)**:
+   - AngkorGate focuses strictly on **Identity & Access Management** (Users, Roles, Permissions, OAuth 2.0 / OIDC, Passkeys, MFA, API Keys, Webhooks, Audit Logs, Multi-Tenant Workspaces). Workforce features (**Employees**, **Staff Directory**, **Attendance**, **Schedules**, **Leave Queue**, **Org Chart**, **Departments**) are out of scope for IAM and live in the standalone **[AngkorHR](https://github.com/whospiko/angkorhr)** companion service connected via OAuth 2.0 / OIDC & Shared Users. *(The legacy `enableErpHrModules` database column is retained only for migration history and defaults to `false`.)*
 
 ---
 
@@ -160,7 +159,7 @@ angkorgate/
   - RP-Initiated Logout: `GET/POST /oidc/session/end`
   - Reverse Proxy Trust: `oidc.proxy = true` is enabled in `OidcService` to honor `X-Forwarded-Proto` and `X-Forwarded-Host`.
 - **Scopes & Claims (`src/scopes/`, `DevBootstrapService`)**:
-  - Seeded scopes: `openid` (`sub`), `profile` (`name`, `preferred_username`, `given_name`, `family_name`), `email` (`email`, `email_verified`), `phone` (`phone`, `phone_verified`), `roles` (`roles`, `https://angkorgate.com/roles`), `permissions` (`permissions`, `https://angkorgate.com/permissions`), `hr:employee` (`employee`, `https://angkorgate.com/employee`), and `offline_access`.
+  - Seeded scopes: `openid` (`sub`), `profile` (`name`, `preferred_username`, `given_name`, `family_name`), `email` (`email`, `email_verified`), `phone` (`phone`, `phone_verified`), `roles` (`roles`, `https://angkorgate.com/roles`), `permissions` (`permissions`, `https://angkorgate.com/permissions`), and `offline_access`. *(The legacy `hr:employee` scope was removed when HR moved to AngkorHR.)*
   - Admin scope management at `/admin/scopes`.
 - **Google-Aligned Default Token Lifetimes**:
   - Access Token & ID Token TTLs default to **`3600s` (1 hour)**; Refresh Token TTL defaults to **`15552000s` (180 days / 6 months)** — live-configurable in **Settings → Environment** (`/settings/environment`).
@@ -184,14 +183,14 @@ angkorgate/
 - **8 Default System Roles (`SeedRbac`)**:
   1. `SUPER_ADMIN` — Unrestricted platform, security, RBAC, and system config access (all 17 permissions)
   2. `ADMIN` — Full operational access across users, apps, OAuth, audit, and directory (all 17 permissions)
-  3. `DEVELOPER` — Client apps, OAuth/OIDC, API keys, read-only users/directory/audit (`app:*`, `oauth:*`, `apikey:*`, `user:read`, `employee:read`, `audit:read`)
-  4. `MANAGER` — Team oversight, staff/leave/attendance, user read, audit visibility
-  5. `HR` — Employee directory, org structure, schedules, attendance, leave queue, user read/write
-  6. `ACCOUNTING` — Staff directory read, audit read
-  7. `RECEPTIONIST` — Front-desk staff directory read
+  3. `DEVELOPER` — Client apps, OAuth/OIDC, API keys, read-only users/audit (`app:*`, `oauth:*`, `apikey:*`, `user:read`, `audit:read`)
+  4. `MANAGER` — Team oversight, user read, audit visibility
+  5. `HR` — User read/write & AngkorHR SSO access (HR moved to AngkorHR)
+  6. `ACCOUNTING` — Audit visibility & AngkorHR SSO access
+  7. `RECEPTIONIST` — Basic account & AngkorHR SSO access
   8. `GUEST` — Self-service `/account` portal access only (0 admin permissions)
-- **17 Default `resource:action` Permissions**:
-  - `user:read`, `user:write`, `user:delete`, `role:read`, `role:write`, `permission:read`, `permission:write`, `employee:read`, `employee:write`, `audit:read`, `app:read`, `app:write`, `oauth:read`, `oauth:write`, `apikey:read`, `apikey:write`, `apikey:delete`.
+- **Default `resource:action` IAM Permissions**:
+  - `user:read`, `user:write`, `user:delete`, `role:read`, `role:write`, `permission:read`, `permission:write`, `audit:read`, `app:read`, `app:write`, `oauth:read`, `oauth:write`, `apikey:read`, `apikey:write`, `apikey:delete`. *(HR permissions moved to companion AngkorHR.)*
 - **Per-User Permission Overrides**: Explicit `GRANT` or `REVOKE` exceptions computed as `(Role Permissions + User Grants) - User Revocations` (`POST/DELETE /rbac/overrides`, `GET /rbac/users/:userId/permissions`).
 - **Dual-Mode Per-App RBAC (`APP_LOCAL` vs `CENTRALIZED`), Role Scoping & Portable JSON (`v0.6.1`–`v0.6.2`)**:
   - `SUPER_ADMIN`, `ADMIN`, and `DEVELOPER` can select **App-Local Roles (`APP_LOCAL`)** or **Centralized Permissions (`CENTRALIZED`)** per OIDC client in `/apps/[code]` or `PATCH /admin/apps/:code`.
@@ -204,29 +203,29 @@ angkorgate/
 ### 3.7 API Keys Gateway & HMAC Webhooks (`src/api-keys/`, `src/webhooks/`)
 - **Scoped API Keys (`/api-keys`, `/admin/api-keys/*`)**:
   - Generates `ag_live_<64-hex>` or `ag_test_<64-hex>` keys (SHA-256 hashed in DB; secret shown once on creation).
-  - Supports allowed resources (`employees`, `users`), per-resource HTTP method matrices (`GET`, `POST`, `PATCH`, `DELETE`), **field-level PII projections** (e.g., withholding `dateOfBirth`, `phone`, `nationalId`, `address` on `employees`; `email`, `phone` on `users`), sparse `?fields=...` intersection, per-key rate limits, expiration dates, and instant revocation.
+  - Supports allowed IAM resources (`users`, `roles`, `permissions`), per-resource HTTP method matrices (`GET`, `POST`, `PATCH`, `DELETE`), **field-level PII projections** (e.g., withholding `email`, `phone` on `users`), sparse `?fields=...` intersection, per-key rate limits, expiration dates, and instant revocation. *(HR/Employee APIs moved to AngkorHR.)*
 - **HMAC-SHA256 Webhooks (`/webhooks`, `/webhooks/*`)**:
   - Signed with `X-AngkorGate-Signature: sha256=<hex>` using `whsec_*` endpoint secrets.
   - Includes delivery history (`GET /webhooks/:id/deliveries`), connectivity test ping (`POST /webhooks/:id/test`), and delivery retry (`POST /webhooks/deliveries/:deliveryId/retry`).
-  - **Verified Emitted Lifecycle Events**:
-    - Employee/HR: `employee.onboarded`, `employee.updated`, `employee.terminated`
-    - Leave: `leave.requested`, `leave.approved`, `leave.rejected`, `leave.cancelled`
-    - Attendance: `attendance.clocked_in`, `attendance.clocked_out`
+  - **Legacy HR Event Names (DB Compatibility — New Events in AngkorHR)**:
+    - Employee/HR (Legacy): `employee.onboarded`, `employee.updated`, `employee.terminated`
+    - Leave (Legacy): `leave.requested`, `leave.approved`, `leave.rejected`, `leave.cancelled`
+    - Attendance (Legacy): `attendance.clocked_in`, `attendance.clocked_out`
     - Test: `webhook.test`
 
 ### 3.8 Admin Console, Command Palette, Self-Service Portal & White-Label CMS
 - **5 Portal Workspaces (`angkorgate-console/lib/portals.ts`)**:
   - **Admin Center (`/dashboard`)**: Cross-portal overview, live metrics, pending leave alerts, quick actions, and recent audit activity.
-  - **HR & Workforce Portal (`/employees`, `/attendance`)**: Shown when `enableErpHrModules` is enabled.
+  - **HR & Workforce (Companion: [AngkorHR](https://github.com/whospiko/angkorhr))**: Managed outside AngkorGate IAM via OAuth 2.0 / OIDC & Shared Users.
   - **Identity & Access Portal (`/users`, `/rbac`, `/apps`, `/oauth-providers`, `/oidc`)**.
   - **Operations & Governance Portal (`/audit`, `/settings/*`, `/system/*`)**.
   - **Developer & API Portal (`/api-keys`, `/webhooks`, `/docs`, `/api-explorer`)**.
 - **Global Command Palette (`Cmd + K` / `Ctrl + K`)**:
-  - Searches users, employees, and client apps dynamically; jumps to console pages; runs quick actions (**Create API Key**, **Toggle Maintenance Mode**, **Purge Redis/Memory Cache**, **Open Help**).
+  - Searches users and client apps dynamically; jumps to console pages; runs quick actions (**Create API Key**, **Toggle Maintenance Mode**, **Purge Redis/Memory Cache**, **Open Help**).
 - **Self-Service Account Portal (`/account`)**:
-  - For end users and staff: Profile editing, Security (password change, TOTP MFA, WebAuthn Passkeys, linked social OAuth accounts), Active Sessions (OS/browser/IP + **Revoke All Other Sessions**), and Employee Workspace tab. Supports `?return_url=...&app_name=...` return button for downstream apps.
+  - For end users: Profile editing, Security (password change, TOTP MFA, WebAuthn Passkeys, linked social OAuth accounts), and Active Sessions (OS/browser/IP + **Revoke All Other Sessions**). Supports `?return_url=...&app_name=...` return button for downstream apps.
 - **White-Label CMS, Login Templates & Drag-and-Drop Customizer (`/settings/content`, `/settings/content/customizer`, `/terms`, `/privacy`)**:
-  - Configure `appName`, `appDescription`, `organizationName`, `logoUrl`, `faviconUrl`, `supportEmail`, `footerText`, `allowedDashboardRoles`, `enableErpHrModules`, `sidebarGroupRoles`, `loginTemplate`, and `loginCustomization` via `GET/PATCH /system/branding`.
+  - Configure `appName`, `appDescription`, `organizationName`, `logoUrl`, `faviconUrl`, `supportEmail`, `footerText`, `allowedDashboardRoles`, `sidebarGroupRoles`, `loginTemplate`, and `loginCustomization` via `GET/PATCH /system/branding`. *(Legacy `enableErpHrModules` column retained for DB compatibility.)*
   - **5 Switchable Login Templates (`v0.3.0`)**: `minimal` (default), `split-editorial`, `glass-aurora`, `enterprise-bento`, and `terminal-cyber`, resolved in order (`template` prop → `?template=` → `branding.loginTemplate` → `NEXT_PUBLIC_LOGIN_TEMPLATE` → `"minimal"`), with a `?preview=1` floating template & Light/Dark switcher pill.
   - **WordPress-Style Drag-and-Drop Login Customizer (`/settings/content/customizer`)**: Reorder/toggle 8 blocks (`org-badge`, `brand-header`, `announcement`, `credentials-form`, `alternative-auth`, `oauth-providers`, `security-badges`, `legal-footer`) on the live canvas or sidebar, set per-template style overrides (`accentColor`, `backgroundMode`, `backgroundColor`, `cardRadius`, `cardShadow`, `cardWidth`, `cardBlur`, `buttonStyle`), copy overrides (`customHeading`, `customSubheading`, `submitLabel`, `announcementText`, `announcementTone`, `customFooterText`, `showForgotPassword`), `splitDirection` & `showcaseOrder` (`split-editorial` / `enterprise-bento`), and preview across Desktop/Tablet/Mobile & Light/Dark modes.
 - **Operations & Developer Tools**:
@@ -237,10 +236,10 @@ angkorgate/
   - **Interactive Swagger API Explorer (`/api-explorer` in Console, `/api` in Core)**: Includes auto-authorization script on login in Core Swagger UI.
   - **Dev Outbox (`/settings/dev-inbox`, `/system/dev-outbox`)**: Inspects locally captured emails, Magic Links, and Email/SMS OTPs without external mail/SMS providers.
 
-### 3.9 Users Open API & Optional HR/Workforce Modules (`src/users/`, `src/employees/`)
-*(HR & Workforce routes are hidden cleanly from the Console UI when `enableErpHrModules` is disabled)*
+### 3.9 Users Open API (`src/users/`) — HR Moved to AngkorHR
+*(Employee records, Staff Directory, Attendance, Schedules, Leaves, and Org Chart were extracted out of AngkorGate IAM into the standalone **[AngkorHR](https://github.com/whospiko/angkorhr)** companion service.)*
 - **Users Open API (`/users*`)**: Exposes user directory (`GET /users`), detail hydration (`GET /users/:id`), create/invite, status toggles, and admin session controls via `UnifiedAuthGuard` (`x-api-key` + Bearer JWT) and `FieldProjectionInterceptor` (`?fields=...`).
-- **HR & Workforce**: Staff directory, one-click **Assign as Staff**, resignation/termination (with `terminationDate` and automatic deactivation of linked auth accounts), hierarchical Org Chart, Departments tree + template seeding (`POST /departments/seed/:template`), Job Titles, Positions + custom attribute schemas (`/attribute-schemas` for `EMPLOYEE_POSITION`), Work Schedules & Overrides, Team Roster, Attendance Policies (multi-session, Wi-Fi/IP CIDR allowlist + `GET /attendance-policies/client-ip`, GPS geofence with interactive Leaflet map picker), Attendance Log correction + soft-delete/restore, Monthly Timesheet & Overtime Summary + CSV export, Leave Requests/Approvals/Policies, Public Holidays, Expiring Employee Documents upload/download, and Employee Self-Service (`/employees/me/*`).
+  - **HR & Workforce (Moved to AngkorHR)**: Manage Staff Directory, Org Chart, Departments, Job Titles, Schedules, Team Roster, Attendance Policies (IP CIDR allowlist + GPS geofence), Leave Queue, Public Holidays, and Employee Self-Service inside **[AngkorHR](https://github.com/whospiko/angkorhr)** connected to AngkorGate via OAuth 2.0 / OIDC & Shared Users.
 
 ---
 
@@ -343,7 +342,7 @@ NEXT_PUBLIC_CONSOLE_URL=http://localhost:4000
 All 5 packages build dual ESM + CJS + `.d.ts` bundles via `tsup` (`npm run build:packages` from root):
 
 1. **`@angkorgate/sdk`** (`packages/sdk`) — Framework-agnostic client with **zero runtime dependencies**:
-   - `AngkorGateClient`: `verifyToken()` (local JWKS RS*/PS*/ES* verification, `/oidc/me`, `/oidc/introspect`, and `x-api-key` verification), `getDiscovery()`, `getClientCredentialsToken()`, `introspectToken()`, `revokeToken()`, `getOpenApiSpec()`, direct auth (`login`, `loginMfa`, `register`, `refresh`, `logout`, `logoutAll`, `getMe`, `listSessions`, etc.), Users Open API & app-access helpers (`listUsers`, `getUser`, `createUser`, `inviteUser`, `updateUser`, `deleteUser`, `listUserApps`, `setUserApps`, etc.), plus resource namespaces (`.auth`, `.oidc`, `.employees`, `.users`, `.rbac`, `.webhooks`, `.audit`, `.apiKeys`, `.apps`, `.scopes`, `.system`).
+   - `AngkorGateClient`: `verifyToken()` (local JWKS RS*/PS*/ES* verification, `/oidc/me`, `/oidc/introspect`, and `x-api-key` verification), `getDiscovery()`, `getClientCredentialsToken()`, `introspectToken()`, `revokeToken()`, `getOpenApiSpec()`, direct auth (`login`, `loginMfa`, `register`, `refresh`, `logout`, `logoutAll`, `getMe`, `listSessions`, etc.), Users Open API & app-access helpers (`listUsers`, `getUser`, `createUser`, `inviteUser`, `updateUser`, `deleteUser`, `listUserApps`, `setUserApps`, etc.), plus resource namespaces (`.auth`, `.oidc`, `.users`, `.rbac`, `.webhooks`, `.audit`, `.apiKeys`, `.apps`, `.scopes`, `.system`).
    - OIDC/PKCE helpers: `randomBase64Url`, `createPkceChallenge`, `buildAuthorizationUrl`, `exchangeAuthorizationCode`, `refreshAccessToken`, `buildEndSessionUrl`, `decodeJwtPayload`, `isJwtUnexpired`.
    - RBAC & Webhook helpers: `hasRole`, `hasAnyRole`, `hasAllRoles`, `hasPermission`, `hasAnyPermission`, `hasAllPermissions`, `verifyWebhookSignature`.
 
@@ -380,7 +379,7 @@ All 5 packages build dual ESM + CJS + `.d.ts` bundles via `tsup` (`npm run build
   - `runtime`: installs `nginx-light`, `tini`, and `curl`, runs `angkorgate-core` on internal `127.0.0.1:8081`, `angkorgate-console` standalone server (`CORE_API_URL=http://127.0.0.1:8081`) on `127.0.0.1:4000`, and Nginx gateway on `:8080` (`EXPOSE 8080`, `VOLUME ["/data"]`).
 - **Nginx Gateway Routing (`docker/nginx.conf.template`)**:
   - Preserves `X-Forwarded-Proto`, `X-Forwarded-Host`, `X-Forwarded-For`, `X-Real-IP`, WebSocket upgrades, and disables proxy buffering on OIDC/auth redirects.
-  - Exact disambiguation prevents route collisions on `:8080`: Console keeps `= /oidc`, `= /oidc/discovery`, `= /rbac`, `= /system/health`, `= /system/cache`, `/auth/sso`, `/auth/callback`, `/auth/magic-link`, and browser HTML/RSC/Server-Action requests on shared paths (`/users`, `/employees`, `/webhooks`, `/auth/accept-invite`); Core handles `/.well-known/`, `/oidc/*`, `/api`, `/api/*`, `/api-json`, `/admin/*`, `/auth/*`, `/rbac/*`, `/system/*`, and API requests carrying `Authorization`, `x-api-key`, non-GET non-Server-Action methods, or `application/json` without `text/html`/`RSC`.
+  - Exact disambiguation prevents route collisions on `:8080`: Console keeps `= /oidc`, `= /oidc/discovery`, `= /rbac`, `= /system/health`, `= /system/cache`, `/auth/sso`, `/auth/callback`, `/auth/magic-link`, and browser HTML/RSC/Server-Action requests on shared paths (`/users`, `/webhooks`, `/auth/accept-invite`); Core handles `/.well-known/`, `/oidc/*`, `/api`, `/api/*`, `/api-json`, `/admin/*`, `/auth/*`, `/rbac/*`, `/system/*`, and API requests carrying `Authorization`, `x-api-key`, non-GET non-Server-Action methods, or `application/json` without `text/html`/`RSC`.
 - **Keycloak-Style CLI Entrypoint (`docker/entrypoint.sh`)**:
   - Prebuilt multi-arch GHCR image: `ghcr.io/whospiko/angkorgate:latest` (or build locally with `docker build -t angkorgate:latest .`)
   - **Dev Mode (`start-dev`, default)**:
@@ -417,13 +416,13 @@ In `start` mode (`docker/entrypoint.sh`), `CREATE_DEV_ADMIN` is `false` (no seed
      ghcr.io/whospiko/angkorgate:latest start
    ```
 3. **Front with an HTTPS Reverse Proxy** (Nginx / Caddy / Traefik + Cloudflare Full Strict TLS) proxying to `http://127.0.0.1:8080` with `X-Forwarded-Proto`, `X-Forwarded-Host`, `proxy_buffering off` (set `-e TRUST_PROXY=2` if adding an external proxy hop).
-4. **Complete First-Time Onboarding at `/setup`**: Open `https://auth.yourdomain.com/setup` to configure Database Settings + Test Database Connection, Cache Settings + Test Redis Connection, General & Application Settings (`Server Base URL`), and the permanent root `ADMIN` account (`SetupModeService.completeSetup()` persists `/data/config.json`, hot-swaps live into `AppModule`, and locks `/setup` with `403`), then configure Mail/SMS/TTLs in **Settings → Environment** (`/settings/environment`) and branding or `enableErpHrModules` in **Settings → Content Management** (`/settings/content`).
+4. **Complete First-Time Onboarding at `/setup`**: Open `https://auth.yourdomain.com/setup` to configure Database Settings + Test Database Connection, Cache Settings + Test Redis Connection, General & Application Settings (`Server Base URL`), and the permanent root `ADMIN` account (`SetupModeService.completeSetup()` persists `/data/config.json`, hot-swaps live into `AppModule`, and locks `/setup` with `403`), then configure Mail/SMS/TTLs in **Settings → Environment** (`/settings/environment`) and branding in **Settings → Content Management** (`/settings/content`).
 
 #### Kubernetes Multi-Replica Production Blueprint
 When running `ghcr.io/whospiko/angkorgate:latest start` with `replicas >= 2` in Kubernetes:
 1. **Stateless OIDC Signing Keys**: Supply `OIDC_PRIVATE_KEY` or `OIDC_JWKS` via a Kubernetes `Secret` (`OidcService.resolveJwks()` in `angkorgate-core/src/oidc/services/oidc.service.ts` loads `OIDC_JWKS` or `OIDC_PRIVATE_KEY` before falling back to `oidc-keys/private.pem` on disk) so pods do not generate conflicting RSA keys or require a `ReadWriteMany` PVC.
 2. **Race-Free Database Migrations**: Set `AG_SKIP_MIGRATIONS=true` on the `Deployment` pods and run TypeORM migrations once per release in a dedicated Kubernetes `Job` (or init/pre-upgrade hook) executing `node ./node_modules/.bin/typeorm migration:run -d dist/database/data-source.js`.
-3. **Shared Distributed State & HR Uploads**: Enable `REDIS_ENABLED=true` (`REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`) so refresh token families, OAuth ephemeral tickets, and 5-minute step-up sudo windows are shared across all pods. If HR employee document uploads are enabled (`enableErpHrModules=true`), mount shared storage (`RWX` PVC) at `/app/angkorgate-core/uploads` (or `EMPLOYEE_DOCS_DIR`).
+3. **Shared Distributed State**: Enable `REDIS_ENABLED=true` (`REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`) so refresh token families, OAuth ephemeral tickets, and 5-minute step-up sudo windows are shared across all pods. Pure-IAM deployments require zero shared upload PVCs (HR uploads live in companion AngkorHR).
 4. **Proxy, TLS & Cookies**: Set `COOKIE_SECURE=true`, `TRUST_PROXY=true` (or exact proxy hop count such as `2` when fronted by Ingress + internal Nginx), `AG_PUBLIC_URL=https://auth.example.com`, `OIDC_ISSUER=https://auth.example.com/oidc`, `WEBAUTHN_RP_ID=auth.example.com`, and `WEBAUTHN_ORIGINS=https://auth.example.com`.
 5. **Health Probes & Ingress**: Configure `readinessProbe` on `GET /system/setup-status` and `livenessProbe` on `GET /oidc/.well-known/openid-configuration` (port `8080`), terminate TLS via `cert-manager`, and set `nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"` (and `"128k"` if large OIDC/cookie headers are expected) on the Ingress.
 
@@ -431,9 +430,8 @@ When running `ghcr.io/whospiko/angkorgate:latest start` with `replicas >= 2` in 
 - Documents running `angkorgate-core` and `angkorgate-console` inside a private Docker bridge network (`angkorgate-net`) behind Nginx + Cloudflare (`Full (Strict)` SSL mode).
 - Nginx routes `/oidc/`, `/api/`, and `/.well-known/` to `angkorgate-core:8080` with `X-Forwarded-Proto`, `X-Forwarded-Host`, `X-Forwarded-Port`, and `proxy_buffering off`, while routing `/` to `angkorgate-console` — eliminating CORS friction and exposing a single origin (`OIDC_ISSUER=https://your-domain/oidc`).
 
-### 4.8 Attendance Network Policy (`docs/network-policy.md`)
-- When testing Wi-Fi/IP attendance policies locally (`localhost:4000` → `localhost:8080`), browsers connect over loopback (`127.0.0.1`) rather than the machine's Wi-Fi LAN subnet (`192.168.0.x/24`).
-- Core provides `GET /attendance-policies/client-ip` and Console (`/attendance`) includes a **Detect Current IP** button in the Policy Builder so developers can add `127.0.0.1` alongside LAN CIDRs during local testing.
+### 4.8 Attendance Network Policy (Moved to AngkorHR)
+- Attendance policies, Wi-Fi/IP CIDR allowlists, GPS geofences, and `GET /attendance-policies/client-ip` moved out of AngkorGate IAM into **[AngkorHR](https://github.com/whospiko/angkorhr)**.
 
 ### 4.9 Verification & Testing Commands (From `angkorgate/` Root)
 ```bash
@@ -481,7 +479,7 @@ npm run build       # Build SDK packages, Core, and Console
 3. **Distributed Cache**: Enable `REDIS_ENABLED=true` so refresh token families, OAuth ephemeral tickets, and 5-minute step-up sudo windows share state across replicas.
 4. **Domain & WebAuthn Alignment**: Match `OIDC_ISSUER`, `APP_WEB_URL`, `CONSOLE_URL`, `WEBAUTHN_RP_ID`, `WEBAUTHN_ORIGINS`, `NEXT_PUBLIC_CORE_API_URL`, and `NEXT_PUBLIC_CONSOLE_URL` to your single-origin HTTPS domain.
 5. **Reverse Proxy & TLS**: Terminate TLS via Nginx (`proxy_buffering off`, `X-Forwarded-Proto`, `X-Forwarded-Host`, `X-Forwarded-Port`) and Cloudflare **Full (Strict)** SSL (never Flexible).
-6. **Pure-IAM Surface Reduction**: Toggle `enableErpHrModules` off in **Settings → Content Management** (`/settings/content`) if HR/Workforce and CRM menus are not needed.
+6. **Pure-IAM Architecture**: AngkorGate runs purely as an IAM/OIDC gateway; deploy companion **[AngkorHR](https://github.com/whospiko/angkorhr)** separately if you need HR/Workforce modules.
 
 ---
 
@@ -517,17 +515,16 @@ The Console runs on **`http://localhost:4000`** (with Core on **`http://localhos
   - `/webhooks` — HMAC Webhook endpoints & delivery logs
   - `/api-explorer` — Embedded Swagger OpenAPI explorer
   - `/audit` — Immutable audit log viewer
-  - `/settings/content` — White-label branding, `allowedDashboardRoles`, `enableErpHrModules` toggle, `sidebarGroupRoles`, and 5-template Login Picker
+  - `/settings/content` — White-label branding, `allowedDashboardRoles`, `Pure IAM Scope` info card, `sidebarGroupRoles`, and 5-template Login Picker
   - `/settings/content/customizer` — WordPress-style Drag-and-Drop Login Customizer (block ordering, per-template style/copy overrides, split showcase tiles, Desktop/Tablet/Mobile & Light/Dark preview)
   - `/settings/environment` — Entra-styled Live Runtime Config across 7 categories & 43 keys (vertical category rail + mobile pill tabs, live status badges, cross-category search, `?` tooltips, conditional Mail/SMS cards, **Telegram Alerts** dual-bot cards with **Send Test Alert**, live TTL duration pills, sticky save bar)
   - `/settings/dev-inbox` — Dev Outbox viewer for local Magic Links & OTPs
   - `/system/health` & `/system/cache` — Core health & Redis/Memory cache metrics
-  - `/employees` & `/attendance` — HR Staff Directory, Org Chart, Departments, Leave Queue, Attendance & GPS Geofence / IP Policy Builder (when ERP/HR is enabled)
 
 ### 5.4 Local Screenshot Capture Feasibility
 - **Core (`:8080`) and Console (`:4000`) are running locally right now** in SQLite dev mode (`GET http://localhost:8080/system/setup-status` returns `isInitialized: true`, `http://localhost:4000/login` returns HTTP `200`).
 - **Google Chrome** is installed at `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome` (can be launched headless to capture real screenshots using dev credentials `admin@angkorgate.local` / `admin1234` or `super-admin@angkorgate.local` / `admin1234`).
 - **High-value Console screens for showcase & docs**:
   - Already captured in `web/public/images/`: `/dashboard`, `/apps`, `/rbac`, `/api-keys`, `/login`.
-  - Additional high-value screens available to capture for both `web` and `doc`: `/account` (self-service portal), `/oauth-providers` (6 social providers), `/audit` (audit trail), `/settings/content` (White-Label CMS & `enableErpHrModules` toggle), `/settings/environment` (live Runtime Config & TTLs), `/settings/dev-inbox` (Dev Outbox), `/api-explorer` (Swagger UI).
+  - Additional high-value screens available to capture for both `web` and `doc`: `/account` (self-service portal), `/oauth-providers` (6 social providers), `/audit` (audit trail), `/settings/content` (White-Label CMS), `/settings/environment` (live Runtime Config & TTLs), `/settings/dev-inbox` (Dev Outbox), `/api-explorer` (Swagger UI).
 - *Note*: The currently running local SQLite instance has custom test branding (`appName: "AngkorGate Phnom Penh"`), whereas fresh installs default to `"AngkorGate"` and `/logo.jpeg`.
