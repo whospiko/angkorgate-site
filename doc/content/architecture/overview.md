@@ -28,8 +28,7 @@ angkorgate/
         cache/  Redis (ioredis) with automatic in-memory LRU fallback
         common/  Filters, TransformInterceptor, RequestIdMiddleware, AppThrottlerGuard, cute-avatar generator
         config/  Environment & database configuration loader
-        database/  TypeORM data-source & 48 incremental migrations (incl. AddMultiTenantAndAppOwnership & AddApiKeyAllowedEndpoints)
-        employees/  Optional HR/Workforce module (staff, org chart, attendance, leaves, schemas)
+        database/  TypeORM data-source & incremental migrations
         notifications/  Mail (console/SMTP), SMS (console/Twilio/webhook), DevOutbox
         oauth/  Social Identity Brokering (Google, GitHub, Discord, Microsoft, Telegram, Apple)
         oidc/  OpenID Connect 1.0 & OAuth 2.0 Provider (oidc-provider v9) + interaction registration
@@ -96,4 +95,5 @@ In `src/main.ts`, Core loads `<dataDir>/.angkorgate-secrets.env` and `<dataDir>/
 | **Identity & Access** | `/users`, `/rbac`, `/apps`, `/oauth-providers`, `/oidc` | `sidebarGroupRoles` + RBAC permissions |
 | **Developer & API** | `/api-keys`, `/webhooks`, `/docs`, `/api-explorer` | `sidebarGroupRoles` + RBAC permissions |
 | **Operations & Governance** | `/audit`, `/settings/content`, `/settings/content/customizer`, `/settings/environment`, `/settings/dev-inbox`, `/system/health`, `/system/cache` | `sidebarGroupRoles` + RBAC permissions |
-| **HR & Workforce** | `/employees`, `/attendance` | Per-app `appCode` vs Shared Global scoping; shown only when `enableErpHrModules` is enabled |
+
+> **Scope note:** AngkorGate is strictly an **Identity & Access Management (IAM)** platform. HR, employees, staff directory, attendance, schedules, leaves, and organization structure are out of scope for IAM and live in the dedicated **[AngkorHR](https://github.com/whospiko/angkorhr)** companion service, connected via OAuth 2.0 / OIDC & Shared Users.

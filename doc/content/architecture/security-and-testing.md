@@ -16,8 +16,8 @@ Instead of relying on manual checklists or opaque security claims, every build i
 | **SAST Code Analysis** | `semgrep/semgrep` | `p/owasp-top-ten`, `p/typescript`, `p/nodejs`, `p/react` across Core, Console, and SDKs (`--error` in strict mode) | `reports/semgrep.sarif` |
 | **SCA & Dockerfile Audit** | `aquasec/trivy` (`trivy fs`) | Audits all 14 `package-lock.json` lockfiles and `Dockerfile` for fixable `HIGH,CRITICAL` CVEs & misconfigs (`--ignore-unfixed`) | `reports/trivy-fs.sarif` |
 | **Container CVEs & SBOM** | `aquasec/trivy` (`trivy image`) | Scans the compiled single-container production image prior to GHCR push and emits a full CycloneDX BOM | `reports/sbom-angkorgate.cdx.json`, `reports/trivy-image.sarif` |
-| **Core Unit & Protocol Tests** | Jest (`apps/core`) | **49 suites / 422 tests** (incl. Step-Up runtime config & SSRF hardening, Roles/Permissions & Employees Open API, granular `allowedEndpoints`, & API key catalog), TypeScript `nest build`, `oxlint --type-aware`, and `npm run smoke:sqlite` (168/168 checks) | Console / CI pass |
-| **Console UI & Schema Tests** | Node test runner (`apps/console`) | **45 suites / 190 tests** covering RBAC Copy/Duplicate workflows (`rbac-clone.helpers.test.ts`), Google Account `/account` navigation, `StepUpVerificationDialog` runtime flows, Workspaces/TenantSwitcher, Platform-Admin Route Guards, Modular `/apps/[code]` & Grouped `/employees` Navigation, Granular API Keys Builder, Dynamic RBAC Roles, Zod config/app/auth/RBAC/HR schemas, 5 Login Templates & Customizer, and `tsc --noEmit` | Console / CI pass |
+| **Core Unit & Protocol Tests** | Jest (`apps/core`) | Core IAM tests (incl. Step-Up runtime config & SSRF hardening, Users/Roles/Permissions Open API, granular `allowedEndpoints`, & API key catalog), TypeScript `nest build`, `oxlint --type-aware`, and `npm run smoke:sqlite` | Console / CI pass |
+| **Console UI & Schema Tests** | Node test runner (`apps/console`) | Console tests covering RBAC Copy/Duplicate workflows (`rbac-clone.helpers.test.ts`), Google Account `/account` navigation, `StepUpVerificationDialog` runtime flows, Workspaces/TenantSwitcher, Platform-Admin Route Guards, Modular `/apps/[code]`, `/users` & `/rbac` Helpers, Granular API Keys Builder, Dynamic RBAC Roles, Zod config/app/auth/RBAC schemas, 5 Login Templates & Customizer, and `tsc --noEmit` | Console / CI pass |
 | **Official TypeScript SDKs** | Node `tsx --test` (`packages/*`) | **6 suites / 63 tests** across `@angkorgate/sdk`, `react`, `nextjs`, `express`, `nestjs` + `npm pack --dry-run` | Published tarball check |
 | **Live Runtime Smoke & DAST** | `projectdiscovery/nuclei` + `OWASP ZAP` | Boots live `start-dev` container on isolated bridge network; verifies OIDC/JWKS, Swagger, `/login`, then probes live HTTP endpoints | `reports/nuclei-dast.jsonl`, `reports/zap-baseline.json` |
 | **Supply-Chain Image Signing** | `ghcr.io/sigstore/cosign` | Signs pushed GHCR digest when `SIGN_IMAGE_COSIGN=true` and embeds `org.opencontainers.image.revision` OCI labels | `cosign verify` signature |
@@ -101,7 +101,7 @@ Inspect and run the same test suites locally against a fresh clone:
 # 1. Verify Core unit tests (49 suites / 422 tests) & lint
 $ npm --prefix apps/core test && npm --prefix apps/core run lint
 
-# 2. Boot SQLite E2E smoke test (setup lock, OIDC discovery, RBAC modes, Step-Up runtime config, Employees/Users/Roles/Permissions Open API)
+# 2. Boot SQLite E2E smoke test (setup lock, OIDC discovery, RBAC modes, Step-Up runtime config, Users/Roles/Permissions Open API)
 $ DB_TYPE=sqlite DB_SQLITE_DATABASE=:memory: REDIS_ENABLED=false \
   npm --prefix apps/core run smoke:sqlite
 

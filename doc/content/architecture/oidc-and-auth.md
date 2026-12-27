@@ -60,7 +60,6 @@ Core -> App: "6. 200 OK (JWT tokens)"
 | `phone` | `phone`, `phone_verified` | Phone number and verification flag |
 | `roles` | `roles`, `https://angkorgate.com/roles`, `rbac_mode` | Assigned RBAC role codes + active client `rbac_mode` (`APP_LOCAL` \| `CENTRALIZED`) |
 | `permissions` | `permissions`, `https://angkorgate.com/permissions`, `rbac_mode` | Net effective RBAC permission strings (auto-included when `rbacMode === 'CENTRALIZED'`) |
-| `hr:employee` | `employee`, `https://angkorgate.com/employee` | Linked HR employee summary |
 | `offline_access` | *(mints `refresh_token`)* | Long-lived background session renewal |
 
 ### Client `rbac_mode` Claim Delivery (`APP_LOCAL` vs `CENTRALIZED`)

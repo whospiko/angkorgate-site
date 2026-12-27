@@ -15,21 +15,21 @@ AngkorGate combines fine-grained **Role-Based Access Control (RBAC)** with **zer
 
 | Role | Intended Persona | Default Permission Scope |
 | --- | --- | --- |
-| `SUPER_ADMIN` | Platform owner | All 17 permissions + unrestricted security, RBAC & system config |
-| `ADMIN` | Operations administrator | All 17 permissions across users, apps, OAuth, audit & directory |
-| `DEVELOPER` | Application engineer | `app:*`, `oauth:*`, `apikey:*`, plus `user:read`, `employee:read`, `audit:read` |
-| `MANAGER` | Team lead | Staff, leave, attendance oversight, user read, audit visibility |
-| `HR` | People & workforce admin | Employee directory, org chart, schedules, attendance, leave queue, user read/write |
-| `ACCOUNTING` | Finance & audit | Staff directory read, audit read |
-| `RECEPTIONIST` | Front-desk operations | Staff directory read |
+| `SUPER_ADMIN` | Platform owner | Unrestricted security, RBAC & system config |
+| `ADMIN` | Operations administrator | Full access across users, apps, OAuth & audit |
+| `DEVELOPER` | Application engineer | `app:*`, `oauth:*`, `apikey:*`, plus `user:read`, `audit:read` |
+| `MANAGER` | Team lead | Team oversight, user read, audit visibility |
+| `HR` | People & workforce admin | User read/write & AngkorHR SSO access (HR moved to AngkorHR) |
+| `ACCOUNTING` | Finance & audit | Audit visibility & AngkorHR SSO access |
+| `RECEPTIONIST` | Front-desk operations | Basic account & AngkorHR SSO access |
 | `GUEST` | End user | Self-service `/account` portal access only (`0` admin permissions) |
 
-### 17 Default `resource:action` Permissions
+### Default `resource:action` IAM Permissions
 - **Users**: `user:read`, `user:write`, `user:delete`
 - **RBAC**: `role:read`, `role:write`, `permission:read`, `permission:write`
-- **Directory & HR**: `employee:read`, `employee:write`
 - **OIDC & OAuth**: `app:read`, `app:write`, `oauth:read`, `oauth:write`
 - **Developer & Audit**: `apikey:read`, `apikey:write`, `apikey:delete`, `audit:read`
+- *(HR permissions & records moved out of AngkorGate IAM into companion **[AngkorHR](https://github.com/whospiko/angkorhr)**.)*
 
 ### Per-User `GRANT` / `REVOKE` Overrides
 Beyond role inheritance, administrators can attach user-level exceptions via `POST /rbac/overrides` and `DELETE /rbac/overrides`. Effective permissions (`GET /rbac/users/:userId/permissions`) are evaluated deterministically as:
@@ -90,13 +90,13 @@ Managed at **Console → Client Applications** (`/apps` and `/apps/[code]`) and 
 For machine-to-machine data sharing and automated integrations, **Console → API Keys** (`/api-keys`, `/api-keys/new`, `/api-keys/[id]/edit`) issues scoped API keys:
 
 - **Key Format**: `ag_live_<64-hex>` or `ag_test_<64-hex>` (stored as SHA-256 hashes; plaintext secret shown once on creation).
-- **Resource & Method Matrix (`v0.8.6`)**: Restrict keys across **4 Open API resources**:
-  - `employees` (`/employees`, 76 endpoints across directory, departments, job titles, attendance policies, leave requests/policies, attribute schemas — `GET`, `POST`, `PATCH`, `PUT`, `DELETE`)
+- **Resource & Method Matrix**: Restrict keys across **3 pure IAM Open API resources**:
   - `users` (`/users`, 17 endpoints across directory, invitations, lock/activate, roles, apps, sessions — `GET`, `POST`, `PATCH`, `PUT`, `DELETE`)
   - `roles` (`/rbac/roles`, 10 endpoints across Role Directory and Role Permissions & Assignments — `GET`, `POST`, `PATCH`, `PUT`, `DELETE`, deriving `role:read` / `role:write`)
   - `permissions` (`/rbac/permissions`, 10 endpoints across Permission Registry, `/rbac/export`, `/rbac/import`, and `/rbac/overrides` — `GET`, `POST`, `DELETE`, deriving `permission:read` / `permission:write`)
-- **Granular Endpoint Allowlists (`allowedEndpoints`)**: Narrow keys from full resource access down to exact route patterns (e.g. permitting **Staff Directory** `/employees*` while blocking `/attendance-policies*`, or permitting read-only `/rbac/roles` & `/rbac/export` without `/rbac/import`), discovered dynamically via `GET /admin/api-keys/resources` and enforced via specificity-ranked `matchExposedResourceEndpoint()`.
-- **Field-Level PII Projections**: Withhold sensitive attributes per API key (e.g., `dateOfBirth`, `phone`, `nationalId`, `address`, `userId`, `appCode`, `employmentType`, `managerId`, `terminationDate`, leave quotas, `positions`, `schedules` on `employees`; `email`, `phone` on `users`; `tenantId`/`rolePermissions` on `roles`) and support sparse `?fields=...` queries intersected with the key's allowlist (automatically skipping non-entity envelopes like `/rbac/export` and `/rbac/permissions/bulk`).
+- **Granular Endpoint Allowlists (`allowedEndpoints`)**: Narrow keys from full resource access down to exact route patterns (e.g. permitting read-only `/rbac/roles` & `/rbac/export` without `/rbac/import`), discovered dynamically via `GET /admin/api-keys/resources` and enforced via specificity-ranked `matchExposedResourceEndpoint()`.
+- **Field-Level PII Projections**: Withhold sensitive attributes per API key (e.g., `email`, `phone` on `users`; `tenantId`/`rolePermissions` on `roles`) and support sparse `?fields=...` queries intersected with the key's allowlist (automatically skipping non-entity envelopes like `/rbac/export` and `/rbac/permissions/bulk`).
+- *(HR/Employee APIs moved out of AngkorGate IAM into the standalone **[AngkorHR](https://github.com/whospiko/angkorhr)** companion service.)*
 - **Rate Limits, Tenant Scoping & Expiry**: Configure per-key rate limits, workspace/`appCode` isolation via `TenantScopeService`, expiration timestamps, and instant revocation.
 
 @note{type="tip" title="Verifying API keys in your services"}
@@ -110,12 +110,14 @@ Managed at **Console → Webhooks** (`/webhooks`):
 - Every delivery is signed with `X-AngkorGate-Signature: sha256=<hex>` using the endpoint's `whsec_*` secret.
 - Includes delivery history (`GET /webhooks/:id/deliveries`), connectivity test ping (`POST /webhooks/:id/test`), and manual retry (`POST /webhooks/deliveries/:deliveryId/retry`).
 
-### Verified Emitted Lifecycle Events
+### Legacy HR Event Names (Moved to AngkorHR)
+Existing webhook rows referencing HR events (`employee.*`, `leave.*`, `attendance.*`) remain accepted for DB compatibility, while new workforce webhooks originate in **[AngkorHR](https://github.com/whospiko/angkorhr)**.
+
 | Category | Event Names |
 | --- | --- |
-| **Employee / HR** | `employee.onboarded`, `employee.updated`, `employee.terminated` |
-| **Leave** | `leave.requested`, `leave.approved`, `leave.rejected`, `leave.cancelled` |
-| **Attendance** | `attendance.clocked_in`, `attendance.clocked_out` |
+| **Employee / HR (Legacy / AngkorHR)** | `employee.onboarded`, `employee.updated`, `employee.terminated` |
+| **Leave (Legacy / AngkorHR)** | `leave.requested`, `leave.approved`, `leave.rejected`, `leave.cancelled` |
+| **Attendance (Legacy / AngkorHR)** | `attendance.clocked_in`, `attendance.clocked_out` |
 | **Diagnostics** | `webhook.test` |
 
 ## Account Lockout, Rate Limiting & Audit Trail
@@ -124,5 +126,5 @@ Managed at **Console → Webhooks** (`/webhooks`):
 - **Rate Limiting**: Global `AppThrottlerGuard` (default 60 requests/minute/IP).
 - **Audit Trail**: `AuditInterceptor` and `@Audit` metadata record administrative mutations (client registration, secret rotation, role updates, user lock/unlock, Step-Up reveals) in `audit_logs`, searchable at `/audit`.
 
-@linkcard{title="Multi-Tenant Workspaces & Isolation" href="/guides/multi-tenant-workspaces/" description="Isolate apps, roles, permissions, users, API keys, webhooks, and HR records per workspace with OWNER/ADMIN/DEVELOPER/MEMBER delegation."}
+@linkcard{title="Multi-Tenant Workspaces & Isolation" href="/guides/multi-tenant-workspaces/" description="Isolate apps, roles, permissions, users, API keys, and webhooks per workspace with OWNER/ADMIN/DEVELOPER/MEMBER delegation."}
 @linkcard{title="Security Testing & DevSecOps Verification" href="/architecture/security-and-testing/" description="Inspect AngkorGate's 5-tool DevSecOps pipeline (Gitleaks, Semgrep, Trivy + SBOM, Nuclei/ZAP, Cosign) and 675 automated tests across 100 suites."}
