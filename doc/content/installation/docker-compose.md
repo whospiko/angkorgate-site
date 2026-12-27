@@ -49,7 +49,7 @@ $ docker run -d --name angkorgate \
 | `TRUST_PROXY` | Both | Defaults to `1` so Core honors `X-Forwarded-*` headers from the internal Nginx gateway |
 
 @note{type="info" title="Same-origin routing without CORS friction"}
-Inside the unified container, Nginx (`docker/nginx.conf.template`) routes OIDC (`/.well-known/`, `/oidc/auth`, `/oidc/token`, `/oidc/me`, `/oidc/jwks`, etc.), Swagger (`/api`, `/api-json`), and Core REST APIs to `127.0.0.1:8081`, while routing UI pages (`/` , `/login`, `/dashboard`, `/account`, `/oidc`, `/oidc/discovery`, `/system/health`, `/system/cache`, etc.) to Next.js standalone on `127.0.0.1:4000`—with content-negotiation rules for shared prefixes like `/users`, `/webhooks`, `/employees`, and `/attendance`.
+Inside the unified container, Nginx (`docker/nginx.conf.template`) routes OIDC (`/.well-known/`, `/oidc/auth`, `/oidc/token`, `/oidc/me`, `/oidc/jwks`, etc.), Swagger (`/api`, `/api-json`), and Core REST APIs to `127.0.0.1:8081`, while routing UI pages (`/` , `/login`, `/dashboard`, `/account`, `/oidc`, `/oidc/discovery`, `/system/health`, `/system/cache`, etc.) to Next.js standalone on `127.0.0.1:4000`—with content-negotiation rules for shared prefixes like `/users` and `/webhooks`.
 @end
 
 ## Production on Docker (`start`)
@@ -84,7 +84,7 @@ $ docker run -d --name angkorgate-redis \
 
 @tabs
 [Zero-Env (`start` + `/setup` Wizard)]
-Mount `/data` (persists `.angkorgate-secrets.env`, `config.json`, `oidc-keys/private.pem`, and optional SQLite) and `/app/angkorgate-core/uploads` (persists HR `employee-documents`), bind to `127.0.0.1:8080:8080`, and start with **no database or secret env vars**:
+Mount `/data` (persists `.angkorgate-secrets.env`, `config.json`, `oidc-keys/private.pem`, and optional SQLite), bind to `127.0.0.1:8080:8080`, and start with **no database or secret env vars** *(HR document uploads moved to companion AngkorHR)*:
 
 @terminal{title="Step 2: Start production container in Setup Mode" frame="macos" prompt="$" comment="#"}
 $ docker run -d --name angkorgate \
@@ -148,7 +148,7 @@ Open `https://auth.yourdomain.com/setup` (or `http://127.0.0.1:8080/setup` for l
 
 @image{src="/images/console-setup.png" alt="AngkorGate /setup wizard showing Database Settings, Redis Cache Settings, and Test Connection checks" expand}
 
-After onboarding, configure SMTP mail, SMS (Twilio/webhook), and token TTLs under **Settings → Environment** (`/settings/environment`), and toggle `enableErpHrModules` (Pure-IAM vs ERP/HR mode) under **Settings → Content Management** (`/settings/content`).
+After onboarding, configure SMTP mail, SMS (Twilio/webhook), and token TTLs under **Settings → Environment** (`/settings/environment`). AngkorGate runs in Pure IAM mode by default; deploy **[AngkorHR](https://github.com/whospiko/angkorhr)** separately for HR & Workforce features.
 @end
 
 ## Bare-Metal Production Build & Launch

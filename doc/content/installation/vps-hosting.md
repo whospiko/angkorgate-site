@@ -10,7 +10,7 @@ Deploy AngkorGate on a single Ubuntu or Debian VPS using the unified container i
 
 ## Proxy Hop Chain & `TRUST_PROXY`
 
-In production behind Cloudflare and Host Nginx, every request crosses three reverse proxies before reaching NestJS Core (`configure-app.ts`). Setting the exact `TRUST_PROXY` hop count ensures `req.ip` resolves the real client IP for `AppThrottlerGuard` rate limiting, audit logs, and attendance CIDR checks—while `oidc-provider` (`oidc.proxy = true`) honors `X-Forwarded-Proto` and `X-Forwarded-Host`.
+In production behind Cloudflare and Host Nginx, every request crosses three reverse proxies before reaching NestJS Core (`configure-app.ts`). Setting the exact `TRUST_PROXY` hop count ensures `req.ip` resolves the real client IP for `AppThrottlerGuard` rate limiting and audit logs—while `oidc-provider` (`oidc.proxy = true`) honors `X-Forwarded-Proto` and `X-Forwarded-Host`.
 
 ```d2 title="VPS Request Path & X-Forwarded-For Hop Count"
 direction: right

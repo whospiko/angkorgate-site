@@ -44,7 +44,7 @@ AngkorGate splits configuration cleanly into **boot-time `.env` variables** (dat
 | `AG_BOOTSTRAP_ADMIN_EMAIL` | `admin@angkorgate.local` | Override seeded admin email in Docker `start-dev` (maps to `ADMIN_EMAIL`) |
 | `AG_BOOTSTRAP_ADMIN_PASSWORD` | `admin1234` | Override seeded admin password in Docker `start-dev` (maps to `ADMIN_PASSWORD`) |
 | `AG_SKIP_MIGRATIONS` | `false` | Set `true` in Kubernetes `Deployment` pods when running migrations via a separate `Job` |
-| `EMPLOYEE_DOCS_DIR` | `./uploads/employee-documents` | Disk directory for HR document uploads (`/app/angkorgate-core/uploads/employee-documents` in Docker; mount `-v angkorgate_uploads:/app/angkorgate-core/uploads`) |
+| `EMPLOYEE_DOCS_DIR` | `./uploads/employee-documents` | *Legacy (moved to AngkorHR)* — AngkorGate Pure-IAM does not store HR documents. |
 
 [Console (`apps/console/.env`)]
 | Variable | Default | Purpose |
@@ -143,5 +143,5 @@ Configure branding, login appearance, and module surface area in **Settings → 
 
 - **Branding & Legal Pages**: Set `appName`, `appDescription`, `organizationName`, `logoUrl`, `faviconUrl`, `supportEmail`, `footerText`, and CMS-managed `/terms` and `/privacy` routes.
 - **Login Templates & Drag-and-Drop Customizer (`v0.3.0`)**: Pick one of 5 login templates (`loginTemplate` via `GET/PATCH /system/branding`) and launch `/settings/content/customizer` to customize per-template block order, style tokens, copy overrides, and showcase tiles (`loginCustomization`). See [Account Portal, Login Customizer & Passwordless](/guides/auth-and-account-portal/).
-- **`enableErpHrModules` (Pure-IAM Toggle)**: Disable this toggle to run AngkorGate strictly as an SSO/OIDC identity gateway—hiding **Directory** and **HR & Workforce** portal menus cleanly across the Console.
+- **`enableErpHrModules` (Legacy DB Column)**: Retained for migration compatibility only (defaults to `false`). HR & Workforce features live in the standalone **[AngkorHR](https://github.com/whospiko/angkorhr)** companion service.
 - **`allowedDashboardRoles` & `sidebarGroupRoles`**: Control which RBAC roles can access `/dashboard` (non-matching roles route to `/account`) and which sidebar groups appear per role.

@@ -52,7 +52,7 @@ Avoid synchronized microservice restarts when rotating confidential client crede
 In `v0.8.0`, `NODE_ENV=production` and `CREATE_DEV_ADMIN=false` are enforced in Docker `start` mode (no `admin1234` dev accounts are seeded). Choose either **Zero-Env Setup Mode** (`start` boots `SetupAppModule` at `/setup`, tests DB/Redis, runs all 48 TypeORM migrations, persists `/data/config.json`, and locks `/setup` with `403` afterward) or **Explicit Env Provisioning** (`DB_TYPE=postgres` + `npm run migration:run`, or a dedicated Kubernetes migration `Job` with `AG_SKIP_MIGRATIONS=true` on pods, followed by admin onboarding at `/setup`).
 
 ### Persist Signing Keys, Secrets & HR Document Uploads
-In zero-env `start` mode, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `MFA_ENCRYPTION_KEY` are auto-generated and saved to `/data/.angkorgate-secrets.env` (`0600`) on first boot; for IaC/multi-replica deployments, inject explicit 64-character hex secrets (`openssl rand -hex 32`) instead. Mount `-v angkorgate_data:/data` (or pass `OIDC_PRIVATE_KEY` / `OIDC_JWKS` for stateless multi-replica pods) and mount `-v angkorgate_uploads:/app/angkorgate-core/uploads` (or set `EMPLOYEE_DOCS_DIR`) if HR employee document uploads are enabled.
+In zero-env `start` mode, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `MFA_ENCRYPTION_KEY` are auto-generated and saved to `/data/.angkorgate-secrets.env` (`0600`) on first boot; for IaC/multi-replica deployments, inject explicit 64-character hex secrets (`openssl rand -hex 32`) instead. Mount `-v angkorgate_data:/data` (or pass `OIDC_PRIVATE_KEY` / `OIDC_JWKS` for stateless multi-replica pods). HR document uploads moved to companion AngkorHR.
 
 ### Enable Redis Distributed Cache
 Select **Redis** in the `/setup` wizard (with live **Test Redis Connection**) or set `REDIS_ENABLED=true` explicitly via env vars so refresh-token reuse detection families, 60-second OAuth tickets, and 5-minute Step-Up windows stay synchronized across Core replicas.
@@ -64,7 +64,7 @@ Set your **Server Base URL** during `/setup` (or pass `--hostname=https://auth.y
 Keep Core (`:8080`), Console (`:4000`), PostgreSQL, and Redis on a private Docker bridge network behind Nginx (`proxy_buffering off` and `X-Forwarded-*` headers) and Cloudflare **Full (Strict)** SSL (never Flexible).
 
 ### Minimize Unneeded Surface Area
-If you are deploying strictly as an SSO/OIDC gateway, toggle `enableErpHrModules` off under **Settings → Content Management** (`/settings/content`).
+AngkorGate runs strictly as a pure IAM / SSO / OIDC gateway; deploy **[AngkorHR](https://github.com/whospiko/angkorhr)** separately if you need HR/Workforce modules.
 @end
 
 @linkcard{title="Connect Your App Guide" href="/guides/connect-your-app/" description="End-to-end walkthrough for SPA/React, Confidential Web, and M2M Service presets, Redirect URIs, Web Origins, and @angkorgate/* SDKs."}
