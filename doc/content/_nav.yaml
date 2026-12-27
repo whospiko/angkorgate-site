@@ -54,5 +54,3 @@
       link: /guides/examples/
     - label: Nginx & Cloudflare Reverse Proxy
       link: /guides/reverse-proxy/
-    - label: Attendance Network Policies
-      link: /guides/network-policies/

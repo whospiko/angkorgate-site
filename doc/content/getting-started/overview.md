@@ -27,7 +27,7 @@ AngkorGate supports isolated **Tenant Workspaces** (`/tenants` & `TenantSwitcher
 - **5 Login Page Templates & Drag-and-Drop Customizer**: Switch between `minimal`, `split-editorial`, `glass-aurora`, `enterprise-bento`, and `terminal-cyber` (`branding.loginTemplate`), test live via `?preview=1`, and customize block ordering, showcase tiles, style tokens, and copy in **Settings → Content Management → Customizer** (`/settings/content/customizer`).
 - **Environment & Providers Console (`/settings/environment`)**: Responsive vertical category rail and mobile pill tabs across **7 categories and 43 live keys** (`Email`, `SMS`, `Telegram Alerts`, `Passwordless`, `Passkeys`, `Sessions`, `System`) with live status badges, cross-category search, `?` tooltips for raw env keys, conditional Mail/SMS cards, live TTL duration pills, and a sticky unsaved-changes bar.
 - **Zero-Dependency Core SDK & Framework Adapters**: `@angkorgate/sdk` uses standard Web `fetch` and `crypto.subtle` with zero runtime dependencies, complemented by `@angkorgate/react`, `@angkorgate/nextjs`, `@angkorgate/express`, and `@angkorgate/nestjs`.
-- **Pure-IAM or Full HR Mode**: Toggle **Enable ERP & HR Modules** (`enableErpHrModules`) in **Settings → Content Management** (`/settings/content`) to run strictly as an SSO/OIDC + Users Open API gateway or enable Staff Directory, Attendance (IP allowlist + GPS geofence), and Leave Queue.
+- **Pure IAM Scope (Companion: AngkorHR)**: AngkorGate is strictly an **Identity & Access Management (IAM)** gateway (Users, Roles, Permissions, OAuth 2.0/OIDC, Passkeys, MFA, API Keys, Webhooks, Audit Logs, Multi-Tenant Workspaces). HR/Workforce modules (Employees, Staff Directory, Attendance, Schedules, Leave Queue, Org Chart) live in the standalone **[AngkorHR](https://github.com/whospiko/angkorhr)** companion service connected via OAuth 2.0 / OIDC & Shared Users.
 
 ## Capability Comparison
 
@@ -45,7 +45,7 @@ AngkorGate supports isolated **Tenant Workspaces** (`/tenants` & `TenantSwitcher
 | Entra-inspired sharp flat Console UI | ✓ | ✗ |
 | 5 login templates & drag-and-drop customizer | ✓ | ✗ |
 | Multi-tenant Workspaces & delegated ownership | ✓ | ~ |
-| Optional white-label CMS & ERP/HR toggle | ✓ | ✗ |
+| Optional white-label CMS & companion AngkorHR | ✓ | ✗ |
 @end
 
 ## Verified Tech Stack

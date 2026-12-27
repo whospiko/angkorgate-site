@@ -158,10 +158,10 @@ On first SQLite boot (`DB_TYPE=sqlite`, `CREATE_DEV_ADMIN=true`), `DevBootstrapS
 | `SUPER_ADMIN` | `super-admin@angkorgate.local` | Unrestricted platform, security, RBAC, and runtime config (all 17 permissions) |
 | `ADMIN` | `admin@angkorgate.local` | Full operational access across users, apps, OAuth, audit, and directory (all 17 permissions) |
 | `DEVELOPER` | `developer@angkorgate.local` | Client apps, OAuth/OIDC, API keys, and read-only users/directory/audit |
-| `MANAGER` | `manager@angkorgate.local` | Team oversight, staff/leave/attendance, user read, audit read |
-| `HR` | `hr@angkorgate.local` | Employee directory, org structure, schedules, attendance, leave queue |
-| `ACCOUNTING` | `accounting@angkorgate.local` | Staff directory read, audit read |
-| `RECEPTIONIST` | `receptionist@angkorgate.local` | Front-desk staff directory read |
+| `MANAGER` | `manager@angkorgate.local` | Team oversight, user read, audit read |
+| `HR` | `hr@angkorgate.local` | User read/write & AngkorHR SSO access (HR moved to AngkorHR) |
+| `ACCOUNTING` | `accounting@angkorgate.local` | Audit read & AngkorHR SSO access |
+| `RECEPTIONIST` | `receptionist@angkorgate.local` | Basic account & AngkorHR SSO access |
 | `GUEST` | `guest@angkorgate.local` | Self-service `/account` portal access only (`0` admin permissions) |
 
 @note{type="warning" title="PostgreSQL mode uses /setup"}
