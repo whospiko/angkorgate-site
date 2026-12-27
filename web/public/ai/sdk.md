@@ -88,7 +88,7 @@ await ag.tenants.addMember(adminToken, "sokha-labs", {
 });
 ```
 
-### 5. M2M `client_credentials` & Users / Employees / RBAC Open API
+### 5. M2M `client_credentials` & Users / RBAC Open API
 
 ```ts
 const tokenSet = await ag.getClientCredentialsToken({ scope: "openid roles" });
@@ -99,18 +99,6 @@ const users = await ag.listUsers(process.env.ANGKORGATE_API_KEY!, {
   limit: 20,
   fields: ["id", "email", "fullName", "avatarUrl", "roles", "isActive"],
 });
-
-// Employees Open API (via x-api-key with `employees` resource + optional allowedEndpoints)
-const staff = await ag.employees.list(process.env.ANGKORGATE_API_KEY!, {
-  appCode: "my-hr-app",
-  employmentType: "FULL_TIME",
-  fields: ["id", "employeeCode", "fullName", "appCode", "employmentType"],
-});
-const oneStaff = await ag.employees.getByCode(
-  process.env.ANGKORGATE_API_KEY!,
-  "EMP-001",
-  ["id", "employeeCode", "fullName", "status"],
-);
 
 // RBAC Open API (`v0.8.6+`, via x-api-key with `roles` / `permissions` enabled)
 const appRoles = await ag.rbac.listRoles(process.env.ANGKORGATE_API_KEY!, "my-portal-app");
@@ -128,5 +116,5 @@ const catalog = await ag.apiKeys.getResources(adminToken);
 - Multi-Tenant Headers: `X-Tenant-Id` (UUID) or `X-Tenant-Slug` (slug), plus `GET/POST /tenants`, `PATCH/DELETE /tenants/:idOrSlug`, and `/tenants/:idOrSlug/members` (Bearer JWT)
 - Auth Methods Policy Check: `ag.system.getAuthMethods("my-portal-app")` (`GET /system/auth-methods?app=...`)
 - Avatars: public `GET /auth/avatars/cute/:seed` & `user.picture` OIDC claim (`profile` scope)
-- HR Claim & Employees Open API (`hr:employee`): `employee` object includes `id`, `employeeCode`, `appCode`, `employmentStatus`, `employmentType`, `fullName`, `departmentCode`, and `jobTitleCode`; all 12 HR controllers accept `x-api-key` (`@ApiSecurity('apiKeyAuth')`), granular `allowedEndpoints`, `?fields=` sparse projection, and `?appCode=<appCode|_global>` (`/employees`, `/employees/by-code/:code`, `/departments`, `/job-titles`, `/employees/holidays`, `/attendance-policies`, `/leave-requests`)
+- Companion HR Service: Employees, Staff Directory, Attendance, Schedules, Leaves, and Org Chart are out of scope for AngkorGate IAM and live in standalone **[AngkorHR](https://github.com/whospiko/angkorhr)** connected via OAuth 2.0 / OIDC & Shared Users.
 - Webhooks: validate raw request body against `X-AngkorGate-Signature` via `verifyWebhookSignature(rawBody, sig, secret)`

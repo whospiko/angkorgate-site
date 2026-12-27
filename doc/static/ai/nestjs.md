@@ -110,28 +110,6 @@ export class ApiController {
     });
   }
 
-  @Get("employees")
-  @Roles("ADMIN", "HR")
-  @RequirePermissions("employee:read")
-  listEmployees() {
-    return this.angkorGate.listEmployees({
-      appCode: "my-hr-app",
-      employmentType: "FULL_TIME",
-      fields: ["id", "employeeCode", "fullName", "appCode", "employmentType"],
-    });
-  }
-
-  @Get("employees/:code")
-  @RequirePermissions("employee:read")
-  getEmployeeByCode(@Param("code") code: string) {
-    return this.angkorGate.getEmployeeByCode(code, [
-      "id",
-      "employeeCode",
-      "fullName",
-      "status",
-    ]);
-  }
-
   @Get("rbac-catalog")
   @Roles("ADMIN")
   async getRbacCatalog() {
@@ -161,7 +139,7 @@ const app = await NestFactory.create(AppModule, { rawBody: true });
 ### Multi-Tenant Scoping & RBAC Open API (`v0.8.0+` / `v0.8.6+`)
 - Pass `tenantId` or `tenantSlug` inside `AngkorGateModule.forRootAsync(...)`, or call `this.angkorGate.forTenant("sokha-labs")` to scope REST calls (`X-Tenant-Id` / `X-Tenant-Slug`).
 - `this.angkorGate.tenants` manages workspaces using an **Admin Bearer JWT** (`this.angkorGate.tenants.list(adminJwt)` — Core `/tenants` endpoints require Bearer JWT, not `x-api-key`).
-- Top-level service wrappers (`listUsers`, `listEmployees`, `getEmployeeByCode`, etc.) call `resolveServiceCredential()` automatically. Sub-resource getters like `this.angkorGate.rbac` expect the credential as the first argument (`const cred = await this.angkorGate.resolveServiceCredential(); await this.angkorGate.rbac.listRoles(cred, "my-app")`).
+- Top-level service wrappers (`listUsers`, `getUser`, etc.) call `resolveServiceCredential()` automatically. Sub-resource getters like `this.angkorGate.rbac` expect the credential as the first argument (`const cred = await this.angkorGate.resolveServiceCredential(); await this.angkorGate.rbac.listRoles(cred, "my-app")`). HR/Employee modules live in companion [AngkorHR](https://github.com/whospiko/angkorhr).
 
 ---
 
